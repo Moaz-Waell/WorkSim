@@ -1,10 +1,8 @@
-import {
-  CheckCircleIcon,
-  InfoIcon,
-  WarningIcon,
-  XCircleIcon,
-  type Icon,
-} from "@phosphor-icons/react";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
+import { WarningIcon } from "@phosphor-icons/react/dist/ssr/Warning";
+import { XCircleIcon } from "@phosphor-icons/react/dist/ssr/XCircle";
+import type { Icon } from "@phosphor-icons/react";
 
 import type { MessageKind } from "@/lib/messages/recent-messages";
 

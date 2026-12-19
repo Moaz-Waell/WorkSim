@@ -1,6 +1,6 @@
 "use client";
 
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import { createContext, useContext, useId, type ReactNode } from "react";
 
 import { en } from "@/content/strings/en";

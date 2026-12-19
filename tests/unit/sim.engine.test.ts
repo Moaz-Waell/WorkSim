@@ -370,6 +370,23 @@ describe("engine", () => {
     expect((await change()).bio).toBe("New");
   });
 
+  it("reset clears the faults and the latency, and keeps the clock", async () => {
+    const settings = memorySettings();
+    const { api, engine } = start({ settings });
+    settings.write({
+      clockOffset: 60_000,
+      latency: 5_000,
+      faults: {
+        "auth.me": { code: "InternalError", times: 3 },
+        "enrollment.catalog": { code: "RateLimited", times: 1 },
+      },
+    });
+    await engine.reset("default");
+    expect(settings.read()).toEqual({ clockOffset: 60_000, faults: {} });
+    expect((await api.auth.me()).fullName).toBe("Nour Adel");
+    expect(await api.enrollment.catalog({})).toHaveLength(1);
+  });
+
   it("names the operations that are not built yet", async () => {
     const { api } = start();
     expect(await failure(api.review.submit("copy"))).toBeInstanceOf(

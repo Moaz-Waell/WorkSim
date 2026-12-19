@@ -39,9 +39,11 @@ test.describe("Toast", () => {
   }) => {
     await clock.install("2026-12-14T08:00:00Z");
     await open(page);
+    // The code of the toasts comes with the first one, which needs time to pass.
+    await button(page, "Show error toast").click();
+    await expect(page.locator("[data-sonner-toast]")).toHaveCount(1);
     // From here on, time moves only with runFor.
     await page.clock.pauseAt("2026-12-14T09:00:00Z");
-    await button(page, "Show error toast").click();
     await button(page, "Show success toast").click();
     // The pointer must not rest on a toast: that holds its timer.
     await page.mouse.move(0, 0);

@@ -29,7 +29,14 @@ export default function PopoverPanel({
       <PopoverContent
         aria-label={label}
         align="end"
-        className="w-80 p-0"
+        // Below the edge of the top bar.
+        sideOffset={11}
+        className="w-80 p-0 outline-none"
+        // Radix skips links and would start on the first button, which is "Sign out".
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement).focus();
+        }}
         // Radix does not know the button: it would take a press on it for one outside, and
         // would not give the focus back.
         onInteractOutside={(event) => {
@@ -39,7 +46,10 @@ export default function PopoverPanel({
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          anchor.current?.focus();
+          // Another panel may have opened while this one was closing; the focus is its own.
+          const { activeElement } = document;
+          const free = !activeElement || activeElement === document.body;
+          if (free) anchor.current?.focus();
         }}
       >
         {children}

@@ -1,2 +1,2 @@
-/** Loaded on demand by MotionProvider, so that the first load carries only the shell. */
+/** Loaded on demand by MotionScope, with the first part of a page that moves. */
 export { domMax as default } from "motion/react";

@@ -1,6 +1,6 @@
 "use client";
 
-import { XIcon } from "@phosphor-icons/react";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { Dialog as Radix } from "radix-ui";
 import {
   useRef,

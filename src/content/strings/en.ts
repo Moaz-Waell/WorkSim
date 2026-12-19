@@ -53,6 +53,7 @@ export const en = {
   "help.label": "Help",
   "help.recentMessages": "Recent messages",
   "help.noMessages": "No messages yet. They stay here after they close.",
+  "user.button": "Account {initials}",
   "user.label": "Account",
   "user.profile": "Profile",
   "user.settings": "Settings",

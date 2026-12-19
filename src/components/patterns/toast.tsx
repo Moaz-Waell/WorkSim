@@ -1,14 +1,13 @@
 "use client";
 
-import { lazy, Suspense } from "react";
-
+import { onDemand } from "@/lib/on-demand";
 import {
   useRecentMessages,
   type MessageKind,
 } from "@/lib/messages/recent-messages";
 
 const loadView = () => import("./toast-view");
-const ToastView = lazy(loadView);
+const ToastView = onDemand(loadView);
 
 function show(kind: MessageKind, text: string): void {
   useRecentMessages.getState().add(kind, text);
@@ -33,11 +32,5 @@ export const toast = {
 /** Once per page. The code behind it loads with the first toast. */
 export function Toaster() {
   const needed = useRecentMessages(({ messages }) => messages.length > 0);
-  return (
-    needed && (
-      <Suspense fallback={null}>
-        <ToastView />
-      </Suspense>
-    )
-  );
+  return needed && <ToastView />;
 }

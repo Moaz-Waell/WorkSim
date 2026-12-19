@@ -74,7 +74,7 @@ export default defineConfig({
       url: DEV_TOOLS_URL,
       env: {
         NEXT_PUBLIC_DEV_TOOLS: "1",
-        WORKSIM_SEPARATE_DEV_TOOLS_BUILD: "1",
+        WORKSIM_BUILD_VARIANT: "devtools",
       },
       timeout: 240_000,
       reuseExistingServer: useDevServer,

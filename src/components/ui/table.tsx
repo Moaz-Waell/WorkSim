@@ -1,9 +1,7 @@
-import {
-  CaretDownIcon,
-  CaretUpDownIcon,
-  CaretUpIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react/ssr";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";
+import { CaretUpIcon } from "@phosphor-icons/react/dist/ssr/CaretUp";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import type { ComponentProps, ReactNode } from "react";
 
 import { en } from "@/content/strings/en";

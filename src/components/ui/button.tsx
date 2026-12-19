@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleNotchIcon } from "@phosphor-icons/react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/ssr/CircleNotch";
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
 
 import { en } from "@/content/strings/en";

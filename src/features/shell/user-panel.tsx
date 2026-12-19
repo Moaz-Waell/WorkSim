@@ -1,12 +1,15 @@
 "use client";
 
-import { GearSixIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
+import { GearSixIcon } from "@phosphor-icons/react/dist/ssr/GearSix";
+import { SignOutIcon } from "@phosphor-icons/react/dist/ssr/SignOut";
+import { UserIcon } from "@phosphor-icons/react/dist/ssr/User";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { toast } from "@/components/patterns/toast";
 import { en } from "@/content/strings/en";
 import { errors } from "@/content/strings/errors";
+import { endsSession } from "@/lib/api/query/session-errors";
 import { useLogout, useMe } from "@/lib/api/query/use-me";
 
 import type { PanelProps } from "./popover-button";
@@ -24,7 +27,10 @@ export default function UserPanel({ close }: PanelProps) {
     mutate(undefined, {
       // The sign-in page forgets the user; until then the shell stays as it is.
       onSuccess: () => router.replace("/sign-in"),
-      onError: ({ code }) => toast.error(errors[code]),
+      onError: (error) => {
+        // M-14 says it already.
+        if (!endsSession(error)) toast.error(errors[error.code]);
+      },
     });
 
   return (

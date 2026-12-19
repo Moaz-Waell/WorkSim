@@ -17,8 +17,9 @@ interface NavItemProps {
   activeIcon: ReactNode;
   /** The start page of an area: only the page itself is current, not those below it. */
   exact?: boolean;
-  /** Locks the item and says why. */
+  /** Locks the item and says why. On its own pages it is open, of course. */
   lockedReason?: string;
+  lockIcon?: ReactNode;
   /** In the narrow rail of the workspace. */
   compact?: boolean;
 }
@@ -29,13 +30,16 @@ export function NavItem({
   icon,
   activeIcon,
   exact = false,
-  lockedReason,
+  lockedReason: reason,
+  lockIcon,
   compact = false,
 }: NavItemProps) {
   const pathname = usePathname();
   const collapsed = useRailCollapsed() || compact;
   const current =
     pathname === href || (!exact && pathname.startsWith(`${href}/`));
+
+  const lockedReason = current ? undefined : reason;
 
   const className = cn(
     "flex h-10 w-10 items-center gap-3 rounded-sm px-2.5 text-left rail-open:w-full",
@@ -51,6 +55,14 @@ export function NavItem({
         {current ? activeIcon : icon}
       </span>
       <span className="sr-only rail-open:not-sr-only">{label}</span>
+      {lockedReason && (
+        <span
+          aria-hidden
+          className="ml-auto hidden rail-open:inline-flex [&>svg]:size-4"
+        >
+          {lockIcon}
+        </span>
+      )}
     </>
   );
 
@@ -67,7 +79,7 @@ export function NavItem({
           </button>
         ) : (
           <Link
-            href={href}
+            href={reason ? pathname : href}
             // Safari leaves plain links out of the Tab order.
             tabIndex={0}
             aria-current={current ? "page" : undefined}

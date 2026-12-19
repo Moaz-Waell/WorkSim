@@ -1,6 +1,7 @@
 "use client";
 
-import { MagnifyingGlassIcon, PlayIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
 import { useState, type ReactNode } from "react";
 
 import { Button, IconButton } from "@/components/ui/button";

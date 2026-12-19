@@ -2,8 +2,6 @@
 
 import { Slot } from "radix-ui";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useId,
   useRef,
@@ -12,10 +10,11 @@ import {
   type ReactElement,
 } from "react";
 
+import { onDemand } from "@/lib/on-demand";
+
 import type { TooltipPanelProps } from "./tooltip-panel";
 
-const loadPanel = () => import("./tooltip-panel");
-const TooltipPanel = lazy(loadPanel);
+const TooltipPanel = onDemand(() => import("./tooltip-panel"));
 
 /** Hover opens after this long, or at once when another tooltip has just closed. */
 const OPEN_DELAY = 400;
@@ -90,7 +89,7 @@ export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
         aria-describedby={shown ? id : undefined}
         onPointerEnter={({ pointerType }: PointerEvent) => {
           if (pointerType === "touch" || !label) return;
-          void loadPanel();
+          TooltipPanel.preload().catch(() => {});
           const recent = performance.now() - lastClosedAt < SKIP_DELAY;
           if (open) clearTimeout(timer.current);
           else schedule(true, recent ? 0 : OPEN_DELAY);
@@ -118,18 +117,16 @@ export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
         {children}
       </Slot.Root>
       {shown && (
-        <Suspense fallback={null}>
-          <TooltipPanel
-            id={id}
-            anchor={trigger}
-            label={label!}
-            shortcut={shortcut}
-            side={side}
-            onHover={() => clearTimeout(timer.current)}
-            onLeave={() => schedule(false, CLOSE_DELAY)}
-            onDismiss={close}
-          />
-        </Suspense>
+        <TooltipPanel
+          id={id}
+          anchor={trigger}
+          label={label!}
+          shortcut={shortcut}
+          side={side}
+          onHover={() => clearTimeout(timer.current)}
+          onLeave={() => schedule(false, CLOSE_DELAY)}
+          onDismiss={close}
+        />
       )}
     </>
   );

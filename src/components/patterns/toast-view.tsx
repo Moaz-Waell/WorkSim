@@ -1,6 +1,6 @@
 "use client";
 
-import { XIcon } from "@phosphor-icons/react";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { usePathname } from "next/navigation";
 import { Toaster as Sonner, toast as sonner } from "sonner";
 

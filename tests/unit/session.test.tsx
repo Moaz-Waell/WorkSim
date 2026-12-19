@@ -77,6 +77,44 @@ describe("silent refresh (plan §4.5)", () => {
   );
 });
 
+describe("a write that fails", () => {
+  const run = async (code: ApiErrorCode, times: number) => {
+    const update = vi.spyOn(api.auth, "updateProfile");
+    for (let i = 0; i < times; i += 1) {
+      update.mockRejectedValueOnce(new ApiError(code));
+    }
+    const wrapped = withSilentRefresh(api);
+    const { result } = renderHook(useUpdateProfile, {
+      wrapper: ({ children }) => (
+        <QueryProvider api={wrapped}>{children}</QueryProvider>
+      ),
+    });
+    act(() => result.current.mutate({ bio: "New" }));
+    await waitFor(() => expect(result.current.isIdle).toBe(false));
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    return { update, result };
+  };
+
+  it("runs exactly twice after TokenExpired and a refresh", async () => {
+    const { update, result } = await run("TokenExpired", 1);
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(result.current.isSuccess).toBe(true);
+    expect((await api.auth.me()).bio).toBe("New");
+    expect(useSessionEnded.getState().ended).toBe(false);
+  });
+
+  it.each<ApiErrorCode>(["InternalError", "NetworkError", "RateLimited"])(
+    "runs exactly once after %s",
+    async (code) => {
+      const refresh = vi.spyOn(api.auth, "refresh");
+      const { update, result } = await run(code, 1);
+      expect(update).toHaveBeenCalledOnce();
+      expect(refresh).not.toHaveBeenCalled();
+      expect(result.current.error?.code).toBe(code);
+    },
+  );
+});
+
 describe("the mock session", () => {
   it.each([
     ["learner", "Nour Adel"],

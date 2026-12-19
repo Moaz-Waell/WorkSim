@@ -1,15 +1,16 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import type { UserRole } from "@/lib/api/contracts";
 import { isSignedOut } from "@/lib/api/query/session-errors";
 import { useMe } from "@/lib/api/query/use-me";
 import { useShownError } from "@/lib/api/query/use-shown-error";
+import { onDemand } from "@/lib/on-demand";
 import { currentPath, signInPath } from "@/lib/session/roles";
 
-const SessionError = lazy(() => import("./session-error"));
+const SessionError = onDemand(() => import("./session-error"));
 
 interface SessionGuardProps {
   allow: UserRole[];
@@ -43,13 +44,11 @@ export function SessionGuard({ allow, pending, children }: SessionGuardProps) {
   const failed = error && !signedOut && error.code !== "TokenExpired";
   if (!failed) return pending;
   return (
-    <Suspense fallback={pending}>
-      <SessionError
-        error={error}
-        retrying={me.isFetching}
-        onRetry={() => void me.refetch()}
-      />
-    </Suspense>
+    <SessionError
+      error={error}
+      retrying={me.isFetching}
+      onRetry={() => void me.refetch()}
+    />
   );
 }
 

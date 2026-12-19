@@ -13,6 +13,19 @@ const bannedPackages = [
     message: "Use `@phosphor-icons/react` (plan §2.6).",
   },
   {
+    name: "@phosphor-icons/react",
+    allowTypeImports: true,
+    message:
+      "Import one icon from its own module: `@phosphor-icons/react/dist/ssr/Check` (plan §4.6).",
+  },
+  ...["@phosphor-icons/react/ssr", "@phosphor-icons/react/dist/ssr"].map(
+    (name) => ({
+      name,
+      message:
+        "Import one icon from its own module: `@phosphor-icons/react/dist/ssr/Check` (plan §4.6).",
+    }),
+  ),
+  {
     name: "msw",
     message:
       "Mocks live behind the typed ports in SimEngine (ADR-034, D-UI-04).",
@@ -32,8 +45,14 @@ const sonnerImport = {
 };
 
 const bannedPackagePaths = {
-  group: ["framer-motion/*", "lucide-react/*", "msw/*"],
-  message: "This package is banned (ADR-034).",
+  group: [
+    "framer-motion/*",
+    "lucide-react/*",
+    "msw/*",
+    "@phosphor-icons/react/dist/csr/*",
+  ],
+  message:
+    "Banned (ADR-034), or an icon that is not imported from its own SSR module.",
 };
 
 const adapterImports = {
@@ -114,6 +133,7 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     ".next-devtools/**",
+    ".next-http/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

@@ -10,7 +10,13 @@ export function readApiMode(value = process.env.NEXT_PUBLIC_API_MODE): ApiMode {
 }
 
 const ADAPTERS: Record<ApiMode, () => Promise<Api>> = {
-  mock: async () => (await import("./adapters/mock")).createBrowserMockApi(),
+  mock: async () => {
+    // Written out, so that an http build drops the branch, the engine and its demo data.
+    if (process.env.NEXT_PUBLIC_API_MODE !== "http") {
+      return (await import("./adapters/mock")).createBrowserMockApi();
+    }
+    throw new Error("This build has no mock adapter");
+  },
   http: async () => (await import("./adapters/http")).createHttpAdapter(),
 };
 

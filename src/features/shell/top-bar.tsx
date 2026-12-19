@@ -1,4 +1,4 @@
-import { QuestionIcon } from "@phosphor-icons/react/dist/ssr";
+import { QuestionIcon } from "@phosphor-icons/react/dist/ssr/Question";
 
 import { ThemeToggle } from "@/components/patterns/theme-toggle";
 import { Wordmark } from "@/design/glyphs/brand";

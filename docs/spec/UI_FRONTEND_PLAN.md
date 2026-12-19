@@ -297,7 +297,8 @@ No bounce or elastic curves. Exit is faster than enter. Interruptible animations
 
 #### 2.7.2 Division of labour
 
-- **Motion (`motion/react`)** — all in-app UI: `AnimatePresence` for dialogs/toasts/sheets, `layout` / `layoutId` for card moves and tab indicators, gestures and drag visuals, chat arrival, number tickers.
+- **Motion (`motion/react`)** — `layout` / `layoutId` for card moves and tab indicators, gestures and drag visuals, chat arrival, number tickers.
+- **Overlays** — Dialogs, sheets, popovers and menus animate with CSS (Radix data-state) using the motion tokens; Motion is used for layout, list reorder, drag and gesture, loaded lazily on the routes that use it.
 - **GSAP** — timelines: landing ScrollTrigger story, DrawSVG line drawing (stepper, timeline routes, illustrations), SplitText on two display headlines, onboarding sheet unfold, verdict stamps. Always inside `useGSAP` with scoped selectors; never animates an element Motion also animates.
 - **R3F** — the two scenes in §2.8.3.
 - **CSS** — hover/focus transitions, skeleton scan line.

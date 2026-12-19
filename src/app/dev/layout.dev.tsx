@@ -8,9 +8,12 @@ import { BarFrame } from "@/features/shell/bar-frame";
 export default function DevLayout({ children }: { children: ReactNode }) {
   return (
     <AppProviders>
-      <BarFrame>
-        <ThemeToggle />
-      </BarFrame>
+      {/* Not sticky: the gallery is photographed section by section. */}
+      <div className="[&>header]:static">
+        <BarFrame>
+          <ThemeToggle />
+        </BarFrame>
+      </div>
       {children}
     </AppProviders>
   );

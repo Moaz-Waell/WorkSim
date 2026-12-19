@@ -9,7 +9,7 @@ export function PublicLogo() {
   return (
     // As with SystemLink, no router: the public pages have no room for it (§4.6).
     // eslint-disable-next-line @next/next/no-html-link-for-pages
-    <a href="/" tabIndex={0} className="rounded-sm">
+    <a href="/" tabIndex={0} className="inline-flex rounded-sm">
       <Wordmark />
     </a>
   );

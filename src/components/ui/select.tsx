@@ -1,6 +1,7 @@
 "use client";
 
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { Select as Radix } from "radix-ui";
 import type { ComponentProps } from "react";
 

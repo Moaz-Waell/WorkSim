@@ -1,8 +1,6 @@
-import {
-  DesktopIcon,
-  MoonStarsIcon,
-  SunDimIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { DesktopIcon } from "@phosphor-icons/react/dist/ssr/Desktop";
+import { MoonStarsIcon } from "@phosphor-icons/react/dist/ssr/MoonStars";
+import { SunDimIcon } from "@phosphor-icons/react/dist/ssr/SunDim";
 
 import { ThemeToggleButton } from "./theme-toggle-button";
 

@@ -1,16 +1,15 @@
-import {
-  BooksIcon,
-  ClipboardTextIcon,
-  GaugeIcon,
-  GearSixIcon,
-  IdentificationBadgeIcon,
-  KanbanIcon,
-  SealCheckIcon,
-  SidebarSimpleIcon,
-  SquaresFourIcon,
-  StackIcon,
-  UsersIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { BooksIcon } from "@phosphor-icons/react/dist/ssr/Books";
+import { ClipboardTextIcon } from "@phosphor-icons/react/dist/ssr/ClipboardText";
+import { GaugeIcon } from "@phosphor-icons/react/dist/ssr/Gauge";
+import { GearSixIcon } from "@phosphor-icons/react/dist/ssr/GearSix";
+import { IdentificationBadgeIcon } from "@phosphor-icons/react/dist/ssr/IdentificationBadge";
+import { KanbanIcon } from "@phosphor-icons/react/dist/ssr/Kanban";
+import { LockSimpleIcon } from "@phosphor-icons/react/dist/ssr/LockSimple";
+import { SealCheckIcon } from "@phosphor-icons/react/dist/ssr/SealCheck";
+import { SidebarSimpleIcon } from "@phosphor-icons/react/dist/ssr/SidebarSimple";
+import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
+import { StackIcon } from "@phosphor-icons/react/dist/ssr/Stack";
+import { UsersIcon } from "@phosphor-icons/react/dist/ssr/Users";
 import type { ComponentType, ReactNode } from "react";
 
 import { en, type StringKey } from "@/content/strings/en";
@@ -81,6 +80,7 @@ export function NavRail({ roles, compact = false }: NavRailProps) {
                   activeIcon={<Icon weight="bold" />}
                   exact={href === ROLE_HOME[role]}
                   lockedReason={locked && en[locked]}
+                  lockIcon={locked && <LockSimpleIcon />}
                   compact={compact}
                 />
               ))}

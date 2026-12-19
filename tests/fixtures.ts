@@ -7,6 +7,7 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const BLOCKING_IMPACTS = ["critical", "serious"];
 
 export type Theme = "light" | "dark";
+export type Role = "learner" | "admin" | "proctor";
 
 interface A11yOptions {
   /** Limit the scan to these CSS selectors. */
@@ -29,6 +30,9 @@ interface MockHelper {
    * dev-tools build that asks the API for something: production has no hook (FE-R7).
    */
   reset(seedId: string): Promise<void>;
+  /** Changes the session of the mock. Leaves the page on /forbidden; go on from there. */
+  signInAs(role: Role): Promise<void>;
+  signOut(): Promise<void>;
 }
 
 interface ThemeHelper {
@@ -37,6 +41,8 @@ interface ThemeHelper {
 }
 
 interface WorkSimFixtures {
+  /** Browser errors that a test causes on purpose. Everything else still fails it. */
+  allowedErrors: RegExp | undefined;
   consoleGuard: void;
   clock: ClockHelper;
   mock: MockHelper;
@@ -66,8 +72,10 @@ export async function expectNoA11yViolations(
 }
 
 export const test = base.extend<WorkSimFixtures>({
+  allowedErrors: [undefined, { option: true }],
+
   consoleGuard: [
-    async ({ context }, provide) => {
+    async ({ allowedErrors, context }, provide) => {
       const problems: string[] = [];
 
       context.on("console", (message) => {
@@ -95,7 +103,10 @@ export const test = base.extend<WorkSimFixtures>({
 
       await provide();
 
-      expect(problems, "browser errors during the test").toEqual([]);
+      const unexpected = problems.filter(
+        (problem) => !allowedErrors?.test(problem),
+      );
+      expect(unexpected, "browser errors during the test").toEqual([]);
     },
     { auto: true },
   ],
@@ -116,6 +127,8 @@ export const test = base.extend<WorkSimFixtures>({
         await page.evaluate((id) => window.__WORKSIM_MOCK__!.reset(id), seedId);
         await page.reload();
       },
+      signInAs: (role) => setSession(page, role),
+      signOut: () => setSession(page, null),
     });
   },
 
@@ -133,6 +146,17 @@ export const test = base.extend<WorkSimFixtures>({
 });
 
 export { expect };
+
+/** /forbidden asks who is signed in, which loads the mock, and is open to everyone. */
+async function setSession(page: Page, role: Role | null): Promise<void> {
+  await page.goto("/forbidden");
+  // The link comes with the answer, so no request is left that could take a later fault.
+  await page.getByRole("link", { name: /^Go to / }).waitFor();
+  await page.evaluate((next) => {
+    const hook = window.__WORKSIM_MOCK__!;
+    return next ? hook.signInAs(next) : hook.signOut();
+  }, role);
+}
 
 function isNextAsset(url: string): boolean {
   return new URL(url).pathname.startsWith("/_next");

@@ -1,5 +1,6 @@
 .next
 .next-devtools
+.next-http
 out
 pnpm-lock.yaml
 playwright-report

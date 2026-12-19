@@ -1,6 +1,8 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+
+import { onDemand } from "@/lib/on-demand";
 
 import type { ErrorSheetProps } from "./error-sheet";
 
@@ -18,7 +20,7 @@ function PlainSheet({ reference, onRetry }: ErrorSheetProps) {
   );
 }
 
-const ErrorSheet = lazy(() =>
+const ErrorSheet = onDemand<ErrorSheetProps>(() =>
   import("./error-sheet").catch(() => ({ default: PlainSheet })),
 );
 
@@ -50,9 +52,5 @@ export function ErrorBoundaryView({ error, retry }: BoundaryProps) {
     if (!known) console.error(`Reference ${ownId}:`, error);
   }, [error, known, ownId]);
 
-  return (
-    <Suspense fallback={null}>
-      <ErrorSheet reference={reference} onRetry={retry} />
-    </Suspense>
-  );
+  return <ErrorSheet reference={reference} onRetry={retry} />;
 }

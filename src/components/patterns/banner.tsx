@@ -1,16 +1,14 @@
 "use client";
 
-import {
-  ArrowsClockwiseIcon,
-  EnvelopeSimpleIcon,
-  InfoIcon,
-  MoonStarsIcon,
-  PauseCircleIcon,
-  WarningIcon,
-  WarningOctagonIcon,
-  WifiSlashIcon,
-  type Icon,
-} from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
+import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
+import { MoonStarsIcon } from "@phosphor-icons/react/dist/ssr/MoonStars";
+import { PauseCircleIcon } from "@phosphor-icons/react/dist/ssr/PauseCircle";
+import { WarningIcon } from "@phosphor-icons/react/dist/ssr/Warning";
+import { WarningOctagonIcon } from "@phosphor-icons/react/dist/ssr/WarningOctagon";
+import { WifiSlashIcon } from "@phosphor-icons/react/dist/ssr/WifiSlash";
+import type { Icon } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

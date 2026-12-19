@@ -1,13 +1,11 @@
 "use client";
 
-import {
-  CheckCircleIcon,
-  ClockCountdownIcon,
-  GitMergeIcon,
-  HourglassMediumIcon,
-  MoonStarsIcon,
-  XCircleIcon,
-} from "@phosphor-icons/react";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { ClockCountdownIcon } from "@phosphor-icons/react/dist/ssr/ClockCountdown";
+import { GitMergeIcon } from "@phosphor-icons/react/dist/ssr/GitMerge";
+import { HourglassMediumIcon } from "@phosphor-icons/react/dist/ssr/HourglassMedium";
+import { MoonStarsIcon } from "@phosphor-icons/react/dist/ssr/MoonStars";
+import { XCircleIcon } from "@phosphor-icons/react/dist/ssr/XCircle";
 import { useState, type ReactNode } from "react";
 
 import { Avatar } from "@/components/ui/avatar";

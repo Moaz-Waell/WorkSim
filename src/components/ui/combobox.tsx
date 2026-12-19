@@ -1,10 +1,8 @@
 "use client";
 
-import {
-  CaretUpDownIcon,
-  CheckIcon,
-  MagnifyingGlassIcon,
-} from "@phosphor-icons/react";
+import { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import { Command } from "cmdk";
 import { Popover } from "radix-ui";
 import {

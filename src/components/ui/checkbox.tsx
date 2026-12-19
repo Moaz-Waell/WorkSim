@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { MinusIcon } from "@phosphor-icons/react/dist/ssr/Minus";
 import { Checkbox as Radix } from "radix-ui";
 import { useId, type ComponentProps, type ReactNode } from "react";
 

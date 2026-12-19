@@ -67,9 +67,11 @@ export class SimEngine {
     return this.run(operation, work, true);
   }
 
-  /** Starts again from a seed and forgets every change. */
+  /** Starts again from a seed: forgets every change, and the injected faults and latency. */
   async reset(seedId: string): Promise<void> {
     await this.load();
+    const { clockOffset } = this.settings.read();
+    this.settings.write({ clockOffset, faults: {} });
     this.current = createSeed(seedId);
     await this.persistence.save(this.current);
   }

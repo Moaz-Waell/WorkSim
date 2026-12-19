@@ -1,13 +1,15 @@
 /**
- * Checks the first-load JavaScript of each route against plan §4.6. Run it after the builds:
- * `pnpm verify` does so at its end. KB is 1024 bytes, gzip, as in FU-022.
+ * Builds the app for the real backend (`NEXT_PUBLIC_API_MODE=http`) and checks the first-load
+ * JavaScript of each route against plan §4.6. `pnpm verify` runs it at its end, when the mock
+ * builds of Playwright exist; they are shown for comparison. KB is 1024 bytes, gzip.
  *
  * Next.js writes the script files of every route to `diagnostics/route-bundle-stats.json`.
  * They are the files that the page cannot start without. Files that come later (a tooltip, a
  * dialog, the mock engine, the 3D scene) are not in that list; `tests/e2e/bundles.spec.ts`
  * watches those.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -19,22 +21,32 @@ const BUDGETS = [
     name: "public portfolio",
     route: "/portfolio/[slug]/[tab]",
     limit: 140,
-    // The route comes in P9.2. Until then, the shell it will use.
+    // The route comes in P9.2. Until then, the shell it will use. Only the dev-tools build
+    // has it; it asks for no data, so the API mode makes no difference.
     standIn: "/dev/shells/public",
   },
 ];
 
-/** The production build, and the same code with the dev-only pages. */
-const PRODUCTION = ".next";
-const DEV_TOOLS = ".next-devtools";
-
 const root = path.resolve(import.meta.dirname, "..");
+
+function build() {
+  const { status } = spawnSync("pnpm build", {
+    cwd: root,
+    shell: true,
+    stdio: ["ignore", "ignore", "inherit"],
+    env: {
+      ...process.env,
+      NEXT_PUBLIC_API_MODE: "http",
+      NEXT_PUBLIC_DEV_TOOLS: "0",
+      WORKSIM_BUILD_VARIANT: "http",
+    },
+  });
+  if (status !== 0) throw new Error("The http build failed.");
+}
 
 function readStats(folder) {
   const file = path.join(root, folder, "diagnostics/route-bundle-stats.json");
-  if (!existsSync(file)) {
-    throw new Error(`${folder} has no build statistics. Build the app first.`);
-  }
+  if (!existsSync(file)) return undefined;
   return new Map(
     JSON.parse(readFileSync(file, "utf8")).map((entry) => [
       entry.route,
@@ -46,6 +58,7 @@ function readStats(folder) {
 const gzipSizes = new Map();
 
 function sizeOf(chunks) {
+  if (!chunks?.length) return undefined;
   let total = 0;
   for (const chunk of chunks) {
     if (!gzipSizes.has(chunk)) {
@@ -57,37 +70,53 @@ function sizeOf(chunks) {
   return total / 1024;
 }
 
-const production = readStats(PRODUCTION);
+const show = (size) => (size === undefined ? "–" : size.toFixed(1)).padStart(7);
+
+/** The demo data and its engine belong to mock builds only (FE-R1). */
+function hasMockEngine(folder) {
+  const chunks = path.join(root, folder, "static/chunks");
+  return readdirSync(chunks)
+    .filter((file) => file.endsWith(".js"))
+    .some((file) =>
+      readFileSync(path.join(chunks, file), "utf8").includes("worksim-mock-v"),
+    );
+}
+
+build();
+const http = readStats(".next-http");
+const mock = readStats(".next");
+const devTools = readStats(".next-devtools");
 let failed = false;
 
+console.log("First load, KB gzip       http   mock  budget");
 for (const { name, route, limit, standIn } of BUDGETS) {
-  let chunks = production.get(route);
-  let shown = route;
-  if (!chunks && standIn) {
-    chunks = readStats(DEV_TOOLS).get(standIn);
-    shown = `${standIn} for ${route}`;
-  }
-  if (!chunks?.length) {
-    console.error(`✘ ${name}: the build has no ${route}`);
-    failed = true;
-    continue;
-  }
-  const size = sizeOf(chunks);
-  const ok = size <= limit;
+  const real = http.has(route) || !standIn;
+  const size = sizeOf(real ? http.get(route) : devTools?.get(standIn));
+  const compared = sizeOf(real ? mock?.get(route) : devTools?.get(standIn));
+  const ok = size !== undefined && size <= limit;
   if (!ok) failed = true;
   console.log(
-    `${ok ? "✔" : "✘"} ${name.padEnd(17)}${size.toFixed(1).padStart(6)} of ${limit} KB  ${shown}`,
+    `${ok ? "✔" : "✘"} ${name.padEnd(20)}${show(size)}${show(compared)}${String(limit).padStart(8)}  ${real ? route : `${standIn} for ${route}`}`,
   );
 }
 
 if (process.argv.includes("--all")) {
-  console.log("\nEvery route of the production build:");
-  for (const [route, chunks] of production) {
-    console.log(`  ${sizeOf(chunks).toFixed(1).padStart(6)} KB  ${route}`);
+  console.log("\nEvery route");
+  for (const [route, chunks] of http) {
+    console.log(
+      `  ${show(sizeOf(chunks))}${show(sizeOf(mock?.get(route)))}  ${route}`,
+    );
   }
 }
 
+if (hasMockEngine(".next-http")) {
+  console.error("✘ The http build contains the mock engine.");
+  failed = true;
+}
+
 if (failed) {
-  console.error("\nOver budget, or a route is missing (plan §4.6).");
+  console.error(
+    "\nOver budget, or something is missing or should not be there (plan §4.6).",
+  );
   process.exitCode = 1;
 }

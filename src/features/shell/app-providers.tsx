@@ -1,22 +1,17 @@
 "use client";
 
-import { lazy, Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Toaster } from "@/components/patterns/toast";
 import { QueryProvider } from "@/lib/api/query/query-provider";
+import { onDemand } from "@/lib/on-demand";
 import { useSessionEnded } from "@/lib/session/session-ended";
 
-const SessionEndedDialog = lazy(() => import("./session-ended-dialog"));
+const SessionEndedDialog = onDemand(() => import("./session-ended-dialog"));
 
 function SessionEnd() {
   const ended = useSessionEnded((state) => state.ended);
-  return (
-    ended && (
-      <Suspense fallback={null}>
-        <SessionEndedDialog />
-      </Suspense>
-    )
-  );
+  return ended && <SessionEndedDialog />;
 }
 
 /**

@@ -1,25 +1,23 @@
-import {
-  ArrowsClockwiseIcon,
-  CalendarXIcon,
-  ChatCircleTextIcon,
-  CheckCircleIcon,
-  CircleNotchIcon,
-  ClockCountdownIcon,
-  GitMergeIcon,
-  HourglassMediumIcon,
-  MemoryIcon,
-  MoonStarsIcon,
-  PauseCircleIcon,
-  PencilSimpleLineIcon,
-  ProhibitIcon,
-  ScissorsIcon,
-  SealCheckIcon,
-  SirenIcon,
-  TimerIcon,
-  TreeStructureIcon,
-  WarningOctagonIcon,
-  XCircleIcon,
-} from "@phosphor-icons/react/ssr";
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { CalendarXIcon } from "@phosphor-icons/react/dist/ssr/CalendarX";
+import { ChatCircleTextIcon } from "@phosphor-icons/react/dist/ssr/ChatCircleText";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/ssr/CircleNotch";
+import { ClockCountdownIcon } from "@phosphor-icons/react/dist/ssr/ClockCountdown";
+import { GitMergeIcon } from "@phosphor-icons/react/dist/ssr/GitMerge";
+import { HourglassMediumIcon } from "@phosphor-icons/react/dist/ssr/HourglassMedium";
+import { MemoryIcon } from "@phosphor-icons/react/dist/ssr/Memory";
+import { MoonStarsIcon } from "@phosphor-icons/react/dist/ssr/MoonStars";
+import { PauseCircleIcon } from "@phosphor-icons/react/dist/ssr/PauseCircle";
+import { PencilSimpleLineIcon } from "@phosphor-icons/react/dist/ssr/PencilSimpleLine";
+import { ProhibitIcon } from "@phosphor-icons/react/dist/ssr/Prohibit";
+import { ScissorsIcon } from "@phosphor-icons/react/dist/ssr/Scissors";
+import { SealCheckIcon } from "@phosphor-icons/react/dist/ssr/SealCheck";
+import { SirenIcon } from "@phosphor-icons/react/dist/ssr/Siren";
+import { TimerIcon } from "@phosphor-icons/react/dist/ssr/Timer";
+import { TreeStructureIcon } from "@phosphor-icons/react/dist/ssr/TreeStructure";
+import { WarningOctagonIcon } from "@phosphor-icons/react/dist/ssr/WarningOctagon";
+import { XCircleIcon } from "@phosphor-icons/react/dist/ssr/XCircle";
 import type { Icon } from "@phosphor-icons/react";
 
 import type { StringKey } from "@/content/strings/en";
