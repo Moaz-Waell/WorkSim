@@ -1,1 +1,265 @@
-/* Placeholder. P0.2 fills this file with the design tokens from UI_FRONTEND_PLAN.md §2.2. */
+/*
+ * Design tokens, UI_FRONTEND_PLAN.md §2.2, §2.4 and §2.5. This file is the only
+ * place where values are set: DESIGN.md and the contrast test are checked against it.
+ * The comment after each colour is its sRGB hex equivalent.
+ *
+ * Both themes are plain classes, so a ".light" or ".dark" element inside the page
+ * shows that theme whatever the page uses. Aliases such as --chart-1 are repeated in
+ * each block because a var() resolves where it is declared.
+ */
+
+/* Paper */
+:root,
+.light {
+  color-scheme: light;
+
+  /* Surfaces */
+  --canvas: oklch(0.972 0.006 240); /* #F2F6F9 */
+  --surface: oklch(0.992 0.003 240); /* #FBFDFE */
+  --surface-sunken: oklch(0.948 0.008 240); /* #E9EFF3 */
+  --surface-raised: oklch(0.997 0.002 240); /* #FDFEFF */
+
+  /* Ink */
+  --ink: oklch(0.23 0.025 255); /* #151E29 */
+  --ink-muted: oklch(0.46 0.02 255); /* #515963 */
+  --ink-subtle: oklch(0.56 0.016 255); /* #6E757E */
+
+  /* Lines */
+  --line: oklch(0.89 0.01 245); /* #D5DCE1 */
+  --line-strong: oklch(0.8 0.014 245); /* #B7BFC6 */
+  --line-input: oklch(0.62 0.02 250); /* #7D8792 */
+
+  /* Primary */
+  --primary: oklch(0.43 0.12 258); /* #204E90 */
+  --primary-hover: oklch(0.38 0.12 258); /* #114081 */
+  --primary-fg: oklch(0.985 0.004 240); /* #F8FAFD */
+  --primary-soft: oklch(0.935 0.03 255); /* #DDEBFE */
+  --primary-soft-fg: oklch(0.38 0.11 258); /* #18417C */
+
+  /* Signal */
+  --signal: oklch(0.66 0.17 48); /* #E26B1B */
+  --signal-soft: oklch(0.95 0.03 62); /* #FEEBDB */
+  --signal-soft-fg: oklch(0.47 0.13 45); /* #933D08 */
+
+  /* Status */
+  --success: oklch(0.5 0.12 152); /* #1A763F */
+  --success-soft: oklch(0.945 0.04 152); /* #DAF5E0 */
+  --warning: oklch(0.52 0.11 70); /* #915C08 */
+  --warning-soft: oklch(0.955 0.045 88); /* #FDEFCF */
+  --warning-stripe: oklch(0.8 0.15 82); /* #EDB333 */
+  --danger: oklch(0.53 0.19 27); /* #C22826 */
+  --danger-soft: oklch(0.945 0.028 25); /* #FFE6E3 */
+  --dusk: oklch(0.46 0.05 275); /* #505674 */
+  --dusk-soft: oklch(0.94 0.018 275); /* #E7EBF8 */
+
+  /* Focus and drafting grid */
+  --focus: oklch(0.55 0.17 255); /* #1570D1 */
+  --grid: color-mix(in oklch, var(--line) 55%, transparent);
+
+  /* Agent roles (UI-06), named after the AgentRole enum */
+  --role-project-manager-tint: oklch(0.911 0.045 86); /* #EFE0C0 */
+  --role-project-manager-glyph: oklch(0.402 0.083 82); /* #5E4300 */
+  --role-product-owner-tint: oklch(0.911 0.045 184); /* #C1ECE5 */
+  --role-product-owner-glyph: oklch(0.41 0.073 183); /* #00574E */
+  --role-scrum-master-tint: oklch(0.909 0.045 320); /* #EFD8F4 */
+  --role-scrum-master-glyph: oklch(0.4 0.09 320); /* #5D3666 */
+  --role-tech-lead-tint: oklch(0.91 0.044 257); /* #CFE3FF */
+  --role-tech-lead-glyph: oklch(0.4 0.09 258); /* #274777 */
+  --role-peer-developer-tint: oklch(0.91 0.045 131); /* #D7E8C9 */
+  --role-peer-developer-glyph: oklch(0.4 0.09 130); /* #375116 */
+  --role-qa-automation-tint: oklch(0.91 0.045 20); /* #FED6D5 */
+  --role-qa-automation-glyph: oklch(0.4 0.09 20); /* #703133 */
+  --role-technical-mentor-tint: oklch(0.91 0.045 60); /* #F9DBC4 */
+  --role-technical-mentor-glyph: oklch(0.4 0.09 60); /* #6A3A06 */
+
+  /* Diff */
+  --diff-added-line: oklch(0.95 0.045 152); /* #D9F8E0 */
+  --diff-added-gutter: var(--success);
+  --diff-removed-line: oklch(0.95 0.03 25); /* #FFE7E4 */
+  --diff-removed-gutter: var(--danger);
+
+  /* Chart categories; always with direct labels or patterns */
+  --chart-1: var(--primary);
+  --chart-2: var(--signal);
+  --chart-3: var(--success);
+  --chart-4: oklch(0.52 0.1 320); /* #82558D */
+  --chart-5: oklch(0.52 0.08 185); /* #23786F */
+  --chart-6: oklch(0.58 0.11 75); /* #A07020 */
+
+  /* Elevation: hairlines first, shadows second */
+  --elev-1:
+    0 1px 0 oklch(0.23 0.025 255 / 0.05), 0 1px 2px oklch(0.23 0.025 255 / 0.06);
+  --elev-2:
+    0 8px 24px -8px oklch(0.23 0.025 255 / 0.18),
+    0 2px 6px -2px oklch(0.23 0.025 255 / 0.1);
+  --elev-3: 0 24px 64px -16px oklch(0.23 0.025 255 / 0.28);
+  --elev-drag: 0 18px 40px -12px oklch(0.23 0.025 255 / 0.3);
+}
+
+/* Blueprint night */
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --canvas: oklch(0.18 0.018 255); /* #0C1219 */
+  --surface: oklch(0.215 0.02 255); /* #131A23 */
+  --surface-sunken: oklch(0.155 0.016 255); /* #080D13 */
+  --surface-raised: oklch(0.25 0.022 255); /* #1B222C */
+
+  /* Ink */
+  --ink: oklch(0.93 0.01 240); /* #E2E9EE */
+  --ink-muted: oklch(0.75 0.015 245); /* #A6AFB7 */
+  --ink-subtle: oklch(0.63 0.016 245); /* #818A92 */
+
+  /* Lines */
+  --line: oklch(0.31 0.02 255); /* #2A313A */
+  --line-strong: oklch(0.39 0.022 255); /* #3D4651 */
+  --line-input: oklch(0.53 0.025 255); /* #626D7A */
+
+  /* Primary */
+  --primary: oklch(0.74 0.11 250); /* #73B0EE */
+  --primary-hover: oklch(0.79 0.1 250); /* #88C0F9 */
+  --primary-fg: oklch(0.17 0.02 255); /* #091018 */
+  --primary-soft: oklch(0.29 0.05 255); /* #1A2C44 */
+  --primary-soft-fg: oklch(0.84 0.07 250); /* #A8CFF7 */
+
+  /* Signal */
+  --signal: oklch(0.76 0.15 55); /* #F99549 */
+  --signal-soft: oklch(0.29 0.05 50); /* #3F2313 */
+  --signal-soft-fg: oklch(0.84 0.1 60); /* #FBBB87 */
+
+  /* Status */
+  --success: oklch(0.75 0.13 152); /* #68C584 */
+  --success-soft: oklch(0.28 0.045 152); /* #162F1E */
+  --warning: oklch(0.82 0.12 82); /* #EBBC63 */
+  --warning-soft: oklch(0.29 0.045 80); /* #37290F */
+  --warning-stripe: oklch(0.7 0.13 80); /* #C8942D */
+  --danger: oklch(0.71 0.16 25); /* #F5746D */
+  --danger-soft: oklch(0.29 0.06 25); /* #451E1C */
+  --dusk: oklch(0.74 0.06 275); /* #9FA8D1 */
+  --dusk-soft: oklch(0.27 0.035 275); /* #212538 */
+
+  /* Focus and drafting grid */
+  --focus: oklch(0.76 0.12 250); /* #73B6FA */
+  --grid: color-mix(in oklch, var(--line) 70%, transparent);
+
+  /* Agent roles (UI-06), named after the AgentRole enum */
+  --role-project-manager-tint: oklch(0.32 0.05 85); /* #3F3112 */
+  --role-project-manager-glyph: oklch(0.861 0.081 86); /* #E9CE94 */
+  --role-product-owner-tint: oklch(0.32 0.05 185); /* #0C3B36 */
+  --role-product-owner-glyph: oklch(0.86 0.08 185); /* #93E3D8 */
+  --role-scrum-master-tint: oklch(0.32 0.05 319); /* #3E2A43 */
+  --role-scrum-master-glyph: oklch(0.86 0.08 320); /* #E9C1F2 */
+  --role-tech-lead-tint: oklch(0.32 0.05 258); /* #22334C */
+  --role-tech-lead-glyph: oklch(0.857 0.072 255); /* #B1D3FF */
+  --role-peer-developer-tint: oklch(0.32 0.05 130); /* #2A381C */
+  --role-peer-developer-glyph: oklch(0.86 0.08 130); /* #C0DCA5 */
+  --role-qa-automation-tint: oklch(0.32 0.05 20); /* #492828 */
+  --role-qa-automation-glyph: oklch(0.858 0.077 21); /* #FFBDBB */
+  --role-technical-mentor-tint: oklch(0.32 0.05 60); /* #452C17 */
+  --role-technical-mentor-glyph: oklch(0.86 0.08 60); /* #F9C59C */
+
+  /* Diff */
+  --diff-added-line: oklch(0.29 0.055 152); /* #13331D */
+  --diff-added-gutter: var(--success);
+  --diff-removed-line: oklch(0.29 0.06 25); /* #451E1C */
+  --diff-removed-gutter: var(--danger);
+
+  /* Chart categories; always with direct labels or patterns */
+  --chart-1: var(--primary);
+  --chart-2: var(--signal);
+  --chart-3: var(--success);
+  --chart-4: oklch(0.75 0.1 320); /* #CA99D6 */
+  --chart-5: oklch(0.75 0.08 185); /* #70BFB4 */
+  --chart-6: oklch(0.78 0.11 75); /* #E1AD63 */
+
+  /* Elevation: a lighter surface step plus a hairline */
+  --elev-1: 0 0 0 1px var(--line-strong);
+  --elev-2: 0 0 0 1px var(--line-strong), 0 12px 32px -8px oklch(0 0 0 / 0.55);
+  --elev-3: 0 0 0 1px var(--line-strong), 0 28px 72px -12px oklch(0 0 0 / 0.65);
+  --elev-drag:
+    0 0 0 1px var(--line-strong), 0 18px 40px -12px oklch(0 0 0 / 0.6);
+}
+
+/* Theme-independent scales. "static" keeps every variable available to var(). */
+@theme static {
+  --spacing: 4px;
+
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 360px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/* Utilities. The defaults are cleared so that only WorkSim tokens can be used. */
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-input: var(--line-input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-fg: var(--primary-soft-fg);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-signal-soft-fg: var(--signal-soft-fg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-stripe: var(--warning-stripe);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-dusk: var(--dusk);
+  --color-dusk-soft: var(--dusk-soft);
+  --color-focus: var(--focus);
+  --color-grid: var(--grid);
+  --color-role-project-manager-tint: var(--role-project-manager-tint);
+  --color-role-project-manager-glyph: var(--role-project-manager-glyph);
+  --color-role-product-owner-tint: var(--role-product-owner-tint);
+  --color-role-product-owner-glyph: var(--role-product-owner-glyph);
+  --color-role-scrum-master-tint: var(--role-scrum-master-tint);
+  --color-role-scrum-master-glyph: var(--role-scrum-master-glyph);
+  --color-role-tech-lead-tint: var(--role-tech-lead-tint);
+  --color-role-tech-lead-glyph: var(--role-tech-lead-glyph);
+  --color-role-peer-developer-tint: var(--role-peer-developer-tint);
+  --color-role-peer-developer-glyph: var(--role-peer-developer-glyph);
+  --color-role-qa-automation-tint: var(--role-qa-automation-tint);
+  --color-role-qa-automation-glyph: var(--role-qa-automation-glyph);
+  --color-role-technical-mentor-tint: var(--role-technical-mentor-tint);
+  --color-role-technical-mentor-glyph: var(--role-technical-mentor-glyph);
+  --color-diff-added-line: var(--diff-added-line);
+  --color-diff-added-gutter: var(--diff-added-gutter);
+  --color-diff-removed-line: var(--diff-removed-line);
+  --color-diff-removed-gutter: var(--diff-removed-gutter);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  --shadow-*: initial;
+  --shadow-elev-1: var(--elev-1);
+  --shadow-elev-2: var(--elev-2);
+  --shadow-elev-3: var(--elev-3);
+  --shadow-elev-drag: var(--elev-drag);
+}

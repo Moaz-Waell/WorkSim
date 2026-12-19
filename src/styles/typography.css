@@ -1,0 +1,145 @@
+/*
+ * Type scale, UI_FRONTEND_PLAN.md §2.3. Use the "type-*" utilities for all text; the
+ * default Tailwind font sizes are removed. The font files are loaded in src/app/fonts.ts.
+ */
+
+/*
+ * next/font has no metrics for the two newer Atkinson families, so their fallbacks are
+ * defined here. The overrides were measured against the Latin subsets (Next v7, Mono v8)
+ * and keep line boxes and line lengths in place while the web fonts load.
+ */
+@font-face {
+  font-family: "Atkinson Next Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 98.99%;
+  ascent-override: 99.41%;
+  descent-override: 31.92%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Atkinson Mono Fallback";
+  src: local("Courier New"), local("Liberation Mono");
+  size-adjust: 105.32%;
+  ascent-override: 93.43%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+@theme inline {
+  --text-*: initial;
+  --font-display: var(--font-archivo);
+  --font-sans: var(--font-atkinson-next);
+  --font-mono: var(--font-atkinson-mono);
+}
+
+/* Landing hero only */
+@utility type-display-2xl {
+  font-family: var(--font-archivo);
+  font-size: clamp(44px, 6vw, 72px);
+  line-height: 1.02;
+  font-weight: 720;
+  font-stretch: 125%;
+}
+
+@utility type-display-xl {
+  font-family: var(--font-archivo);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 700;
+  font-stretch: 122%;
+}
+
+@utility type-display-lg {
+  font-family: var(--font-archivo);
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 680;
+  font-stretch: 118%;
+}
+
+@utility type-heading-xl {
+  font-family: var(--font-archivo);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 660;
+  font-stretch: 112%;
+}
+
+@utility type-heading-lg {
+  font-family: var(--font-archivo);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 640;
+  font-stretch: 110%;
+}
+
+@utility type-heading-md {
+  font-family: var(--font-atkinson-next);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+@utility type-heading-sm {
+  font-family: var(--font-atkinson-next);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+@utility type-body-lg {
+  font-family: var(--font-atkinson-next);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+/* The minimum for readable text (UI-04) */
+@utility type-body {
+  font-family: var(--font-atkinson-next);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+@utility type-body-strong {
+  font-family: var(--font-atkinson-next);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 650;
+}
+
+/* Title-block labels, column headers and chips; never sentences */
+@utility type-label {
+  font-family: var(--font-archivo);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 640;
+  font-stretch: 118%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@utility type-mono {
+  font-family: var(--font-atkinson-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+@utility type-mono-sm {
+  font-family: var(--font-atkinson-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+@utility type-numeral-xl {
+  font-family: var(--font-archivo);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 700;
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+}

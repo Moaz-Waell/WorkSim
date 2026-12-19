@@ -23,6 +23,14 @@ module.exports = {
       to: { path: "^src/", pathNot: "^src/lib/api/contracts/" },
     },
     {
+      name: "fe-r7-dev-tools-stay-in-dev",
+      comment:
+        "FE-R7: product code never uses the dev-only pages or the stylesheet parser behind them.",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/app/dev/" },
+      to: { path: ["^src/app/dev/", "^src/design/parse-tokens"] },
+    },
+    {
       name: "no-circular",
       severity: "error",
       from: {},

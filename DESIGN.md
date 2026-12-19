@@ -59,27 +59,60 @@ colors:
   dusk-soft-night: "#212538"
   focus-night: "#73B6FA"
 typography:
-  display:
+  display-2xl:
+    fontFamily: "Archivo"
+    fontSize: "clamp(44px, 6vw, 72px)"
+    fontWeight: 720
+    lineHeight: "1.02"
+    fontVariation: "'wdth' 125"
+  display-xl:
     fontFamily: "Archivo"
     fontSize: "48px"
     fontWeight: 700
     lineHeight: "52px"
     fontVariation: "'wdth' 122"
-  headline:
+  display-lg:
+    fontFamily: "Archivo"
+    fontSize: "36px"
+    fontWeight: 680
+    lineHeight: "40px"
+    fontVariation: "'wdth' 118"
+  heading-xl:
     fontFamily: "Archivo"
     fontSize: "28px"
     fontWeight: 660
     lineHeight: "34px"
     fontVariation: "'wdth' 112"
-  title:
+  heading-lg:
+    fontFamily: "Archivo"
+    fontSize: "22px"
+    fontWeight: 640
+    lineHeight: "28px"
+    fontVariation: "'wdth' 110"
+  heading-md:
     fontFamily: "Atkinson Hyperlegible Next"
     fontSize: "18px"
     fontWeight: 700
+    lineHeight: "24px"
+  heading-sm:
+    fontFamily: "Atkinson Hyperlegible Next"
+    fontSize: "15px"
+    fontWeight: 700
+    lineHeight: "20px"
+  body-lg:
+    fontFamily: "Atkinson Hyperlegible Next"
+    fontSize: "16px"
+    fontWeight: 400
     lineHeight: "24px"
   body:
     fontFamily: "Atkinson Hyperlegible Next"
     fontSize: "14px"
     fontWeight: 400
+    lineHeight: "20px"
+  body-strong:
+    fontFamily: "Atkinson Hyperlegible Next"
+    fontSize: "14px"
+    fontWeight: 650
     lineHeight: "20px"
   label:
     fontFamily: "Archivo"
@@ -93,6 +126,17 @@ typography:
     fontSize: "13px"
     fontWeight: 400
     lineHeight: "20px"
+  mono-sm:
+    fontFamily: "Atkinson Hyperlegible Mono"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: "16px"
+  numeral-xl:
+    fontFamily: "Archivo"
+    fontSize: "40px"
+    fontWeight: 700
+    lineHeight: "44px"
+    fontVariation: "'wdth' 112"
 rounded:
   xs: "2px"
   sm: "4px"
@@ -103,7 +147,7 @@ rounded:
 
 # Design System: WorkSim
 
-> Filled from `docs/spec/UI_FRONTEND_PLAN.md` v1.1, §1.3, §1.4 and §2. The plan decides on any conflict. The tokens are implemented in P0.2 and the components in P0.3 and P0.4; until then this file describes the approved target, not existing code. In the frontmatter, plain colour names are the Paper theme and names ending in `-night` are the Blueprint night theme.
+> Filled from `docs/spec/UI_FRONTEND_PLAN.md` v1.1, §1.3, §1.4 and §2. The plan decides on any conflict. The tokens are implemented: values are set in `src/styles/tokens.css` and `src/styles/typography.css`, and `tests/unit/tokens.sync.test.ts` fails when this file differs from them. The components follow in P0.3 and P0.4; until then their sections describe the approved target. In the frontmatter, plain colour names are the Paper theme and names ending in `-night` are the Blueprint night theme.
 
 ## Overview
 
@@ -159,20 +203,20 @@ Tinted paper and ink neutrals, one Prussian primary and one safety-orange accent
 
 ### Domain tokens
 
-| Token group                                    | Paper                                                                                                                 | Blueprint night                       | Use                                             |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------- |
-| Agent role tint / glyph (bg / fg) — **PM** h85 | `#EFE0C0` / `#5E4300`                                                                                                 | `#3F3112` / `#E9CE94`                 | Role avatars (UI-06), chat author chips         |
-| **PO** h185                                    | `#C1ECE5` / `#00574E`                                                                                                 | `#0C3B36` / `#93E3D8`                 |                                                 |
-| **SM** h320                                    | `#EFD8F4` / `#5D3666`                                                                                                 | `#3E2A43` / `#E9C1F2`                 |                                                 |
-| **Tech Lead** h258                             | `#CFE3FF` / `#274777`                                                                                                 | `#22334C` / `#B1D3FF`                 |                                                 |
-| **Peer Developer** h130                        | `#D7E8C9` / `#375116`                                                                                                 | `#2A381C` / `#C0DCA5`                 |                                                 |
-| **QA Automation** h20                          | `#FED6D5` / `#703133`                                                                                                 | `#492828` / `#FFBDBB`                 |                                                 |
-| **Technical Mentor** h60                       | `#F9DBC4` / `#6A3A06`                                                                                                 | `#452C17` / `#F9C59C`                 |                                                 |
-| Diff added line / gutter                       | `oklch(0.95 0.045 152)` / `--success`                                                                                 | `oklch(0.29 0.055 152)` / `--success` | Monaco DiffEditor, portfolio diffs              |
-| Diff removed line / gutter                     | `oklch(0.95 0.03 25)` / `--danger`                                                                                    | `oklch(0.29 0.06 25)` / `--danger`    |                                                 |
-| Learner ticket edge                            | 3 px `--primary` left rule + "You" avatar                                                                             | same                                  | UI-22 (plus avatar and label, not colour alone) |
-| Peer ticket                                    | `--surface-sunken` fill, dashed `--line-strong` border, lock glyph                                                    | same                                  | UI-27                                           |
-| Chart categorical 1–6                          | primary, signal, success, SM plum `oklch(0.52 0.10 320)`, PO teal `oklch(0.52 0.08 185)`, ochre `oklch(0.58 0.11 75)` | dark equivalents at L 0.72–0.78       | Charts always add direct labels or patterns     |
+| Token group                                    | Paper                                                                                                                 | Blueprint night                                                                                                 | Use                                             |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Agent role tint / glyph (bg / fg) — **PM** h85 | `#EFE0C0` / `#5E4300`                                                                                                 | `#3F3112` / `#E9CE94`                                                                                           | Role avatars (UI-06), chat author chips         |
+| **PO** h185                                    | `#C1ECE5` / `#00574E`                                                                                                 | `#0C3B36` / `#93E3D8`                                                                                           |                                                 |
+| **SM** h320                                    | `#EFD8F4` / `#5D3666`                                                                                                 | `#3E2A43` / `#E9C1F2`                                                                                           |                                                 |
+| **Tech Lead** h258                             | `#CFE3FF` / `#274777`                                                                                                 | `#22334C` / `#B1D3FF`                                                                                           |                                                 |
+| **Peer Developer** h130                        | `#D7E8C9` / `#375116`                                                                                                 | `#2A381C` / `#C0DCA5`                                                                                           |                                                 |
+| **QA Automation** h20                          | `#FED6D5` / `#703133`                                                                                                 | `#492828` / `#FFBDBB`                                                                                           |                                                 |
+| **Technical Mentor** h60                       | `#F9DBC4` / `#6A3A06`                                                                                                 | `#452C17` / `#F9C59C`                                                                                           |                                                 |
+| Diff added line / gutter                       | `oklch(0.95 0.045 152)` / `--success`                                                                                 | `oklch(0.29 0.055 152)` / `--success`                                                                           | Monaco DiffEditor, portfolio diffs              |
+| Diff removed line / gutter                     | `oklch(0.95 0.03 25)` / `--danger`                                                                                    | `oklch(0.29 0.06 25)` / `--danger`                                                                              |                                                 |
+| Learner ticket edge                            | 3 px `--primary` left rule + "You" avatar                                                                             | same                                                                                                            | UI-22 (plus avatar and label, not colour alone) |
+| Peer ticket                                    | `--surface-sunken` fill, dashed `--line-strong` border, lock glyph                                                    | same                                                                                                            | UI-27                                           |
+| Chart categorical 1–6                          | primary, signal, success, SM plum `oklch(0.52 0.10 320)`, PO teal `oklch(0.52 0.08 185)`, ochre `oklch(0.58 0.11 75)` | primary, signal, success, plum `oklch(0.75 0.10 320)`, teal `oklch(0.75 0.08 185)`, ochre `oklch(0.78 0.11 75)` | Charts always add direct labels or patterns     |
 
 ### Named Rules
 
@@ -189,6 +233,8 @@ Tinted paper and ink neutrals, one Prussian primary and one safety-orange accent
 | **Atkinson Hyperlegible Mono** (variable 200–800)    | `next/font/google`                   | Monaco (13 px), ticket IDs, timestamps, `main@r42`, kbd hints, console                                |
 
 ### Hierarchy
+
+Each token is a Tailwind utility with the prefix `type-`, for example `type-heading-xl`. The default Tailwind font sizes, colours, radii and shadows are removed.
 
 | Token         | Size / line-height                            | Family · weight · width | Use                                                                      |
 | ------------- | --------------------------------------------- | ----------------------- | ------------------------------------------------------------------------ |
@@ -233,7 +279,7 @@ Small radii give the engineering feel. Only dialogs and sheets use 10 px.
 | `--elev-1`                         | Paper: `0 1px 0 oklch(0.23 0.025 255 / .05), 0 1px 2px oklch(0.23 0.025 255 / .06)` · Night: `0 0 0 1px var(--line-strong)`                                                   | Cards at rest                                                      |
 | `--elev-2`                         | Paper: `0 8px 24px -8px oklch(0.23 0.025 255 / .18), 0 2px 6px -2px oklch(0.23 0.025 255 / .10)` · Night: `0 0 0 1px var(--line-strong), 0 12px 32px -8px oklch(0 0 0 / .55)` | Popovers, menus                                                    |
 | `--elev-3`                         | Paper: `0 24px 64px -16px oklch(0.23 0.025 255 / .28)` · Night: `0 0 0 1px var(--line-strong), 0 28px 72px -12px oklch(0 0 0 / .65)`                                          | Dialogs                                                            |
-| `--elev-drag`                      | Paper: `0 18px 40px -12px oklch(0.23 0.025 255 / .30)` · Night: `… oklch(0 0 0 / .6)` + surface-raised                                                                        | Lifted Kanban card                                                 |
+| `--elev-drag`                      | Paper: `0 18px 40px -12px oklch(0.23 0.025 255 / .30)` · Night: `0 0 0 1px var(--line-strong), 0 18px 40px -12px oklch(0 0 0 / .6)` + surface-raised                          | Lifted Kanban card                                                 |
 | z-index                            | base 0 · sticky 10 · rail 20 · topbar 30 · dropdown 40 · sheet 50 · modal 60 · toast 70 · tooltip 80 · dev-tools 90                                                           | One scale in `src/design/z.ts`                                     |
 
 ## Motion

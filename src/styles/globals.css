@@ -2,5 +2,97 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./tokens.css";
+@import "./typography.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
+
+/*
+ * The in-app Reduce motion setting decides when it is On or Off; System follows the
+ * media query (§2.7.3). These replace the built-in variants, which know only the latter.
+ */
+@custom-variant motion-reduce {
+  &:where([data-reduce-motion="on"], [data-reduce-motion="on"] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:not(:where([data-reduce-motion="off"], [data-reduce-motion="off"] *)) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant motion-safe {
+  &:where([data-reduce-motion="off"], [data-reduce-motion="off"] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:where([data-reduce-motion="on"], [data-reduce-motion="on"] *)) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+
+  html {
+    background-color: var(--canvas);
+    color: var(--ink);
+    accent-color: var(--primary);
+  }
+
+  body {
+    @apply type-body;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 72ch;
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    @apply type-mono;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-fg);
+  }
+}
+
+/* Theme switch (§2.2.4). src/lib/theme/theme.ts draws the circular reveal. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/*
+ * Crossfade for browsers without view transitions. Text colour is left out on purpose:
+ * it is inherited, so a transition would restart at every nesting level and lag behind.
+ */
+[data-theme-crossfade],
+[data-theme-crossfade] * {
+  transition:
+    background-color 280ms,
+    border-color 280ms,
+    box-shadow 280ms !important;
+}

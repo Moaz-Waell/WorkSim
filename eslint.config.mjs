@@ -66,6 +66,7 @@ export default defineConfig([
   },
   globalIgnores([
     ".next/**",
+    ".next-devtools/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

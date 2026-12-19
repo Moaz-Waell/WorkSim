@@ -29,7 +29,7 @@ test.describe("home page smoke", () => {
     await expectNoA11yViolations(page);
   });
 
-  test("harness helpers work before the mock engine and themes exist", async ({
+  test("harness helpers work before the mock engine exists", async ({
     clock,
     mock,
     page,
@@ -48,6 +48,6 @@ test.describe("home page smoke", () => {
     );
 
     await mock.reset("default");
-    expect(await theme.current()).toBeNull();
+    expect(await theme.current()).toMatch(/^(light|dark)$/);
   });
 });

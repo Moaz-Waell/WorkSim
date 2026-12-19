@@ -1,15 +1,27 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
-const baseURL = `http://localhost:${PORT}`;
+import {
+  APP_PORT,
+  APP_URL,
+  DEV_TOOLS_PORT,
+  DEV_TOOLS_URL,
+} from "./tests/servers";
+
 const useDevServer = process.env.PW_DEV === "1";
 
 const viewport = { width: 1280, height: 720 };
+// Snapshot baselines exist for Chromium only.
+const noVisual = { testIgnore: "visual/**" };
+
+const serve = (port: number) =>
+  useDevServer ? `pnpm dev -p ${port}` : `pnpm build && pnpm start -p ${port}`;
 
 export default defineConfig({
   testDir: "./tests",
   testMatch: "{e2e,visual,a11y,contract}/**/*.spec.ts",
   outputDir: "./test-results",
+  snapshotPathTemplate:
+    "{testDir}/visual/__screenshots__/{arg}-{projectName}-{platform}{ext}",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
@@ -22,7 +34,7 @@ export default defineConfig({
     toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
   },
   use: {
-    baseURL,
+    baseURL: APP_URL,
     // Deterministic rendering for snapshots (plan §2.7.3). Motion-on specs opt out with test.use().
     reducedMotion: "reduce",
     trace: "retain-on-failure",
@@ -38,20 +50,34 @@ export default defineConfig({
     },
     {
       name: "firefox-paper",
+      ...noVisual,
       use: { ...devices["Desktop Firefox"], viewport, colorScheme: "light" },
     },
     {
       name: "webkit-paper",
+      ...noVisual,
       use: { ...devices["Desktop Safari"], viewport, colorScheme: "light" },
     },
   ],
-  webServer: {
-    command: useDevServer
-      ? `pnpm dev -p ${PORT}`
-      : `pnpm build && pnpm start -p ${PORT}`,
-    url: baseURL,
-    timeout: 240_000,
-    // Never reuse a server by accident: the default run must test a fresh production build.
-    reuseExistingServer: useDevServer,
-  },
+  // Started one after the other, so the two builds never overlap.
+  webServer: [
+    {
+      command: serve(APP_PORT),
+      url: APP_URL,
+      env: { NEXT_PUBLIC_DEV_TOOLS: "0" },
+      timeout: 240_000,
+      // Never reuse a server by accident: the default run must test a fresh production build.
+      reuseExistingServer: useDevServer,
+    },
+    {
+      command: serve(DEV_TOOLS_PORT),
+      url: DEV_TOOLS_URL,
+      env: {
+        NEXT_PUBLIC_DEV_TOOLS: "1",
+        WORKSIM_SEPARATE_DEV_TOOLS_BUILD: "1",
+      },
+      timeout: 240_000,
+      reuseExistingServer: useDevServer,
+    },
+  ],
 });

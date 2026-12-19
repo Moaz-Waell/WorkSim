@@ -4,6 +4,7 @@
 
 # next.js
 /.next/
+/.next-devtools/
 /out/
 next-env.d.ts
 *.tsbuildinfo

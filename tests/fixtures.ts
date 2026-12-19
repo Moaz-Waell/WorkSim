@@ -27,7 +27,7 @@ interface MockHelper {
 }
 
 interface ThemeHelper {
-  /** The theme class on <html>, or null while no theme is applied (before P0.2). */
+  /** The theme class on <html>, or null while no theme is applied. */
   current(): Promise<Theme | null>;
 }
 
