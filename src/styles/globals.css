@@ -29,6 +29,28 @@
   }
 }
 
+/*
+ * The usual states, plus data-force="hover focus active", which the design-system page
+ * uses to show a state without a pointer.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-force~="hover"] {
+    @slot;
+  }
+}
+
+@custom-variant active {
+  &:active,
+  &[data-force~="active"] {
+    @slot;
+  }
+}
+
 @layer base {
   *,
   ::before,
@@ -64,7 +86,8 @@
     @apply type-mono;
   }
 
-  :focus-visible {
+  :focus-visible,
+  [data-force~="focus"] {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }

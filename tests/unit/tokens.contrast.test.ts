@@ -44,6 +44,10 @@ const PLAN_PAIRS: Pair[] = [
 ];
 
 const EXTRA_PAIRS: Pair[] = [
+  ["primary-fg", "danger", 4.5],
+  ["ink", "primary-soft", 4.5],
+  ["ink-muted", "surface-raised", 4.5],
+  ["danger", "surface-raised", 4.5],
   ["primary-soft-fg", "primary-soft", 4.5],
   ["signal-soft-fg", "signal-soft", 4.5],
 ];

@@ -86,3 +86,70 @@ export const ELEVATIONS = [
     use: "Lifted board card",
   },
 ];
+
+/** Every section of the page, in order. The visual spec takes one snapshot of each. */
+export const SECTIONS = [
+  { id: "colour", title: "Colour" },
+  { id: "type", title: "Type scale" },
+  { id: "radii", title: "Radii" },
+  { id: "elevation", title: "Elevation" },
+  { id: "button", title: "Button" },
+  { id: "input", title: "Input and Textarea" },
+  { id: "select", title: "Select" },
+  { id: "combobox", title: "Combobox" },
+  { id: "checkbox", title: "Checkbox" },
+  { id: "switch", title: "Switch" },
+  { id: "toggle-group", title: "Toggle group" },
+  { id: "tabs", title: "Tabs" },
+  { id: "tooltip", title: "Tooltip and Kbd" },
+  { id: "popover", title: "Popover" },
+  { id: "dialog", title: "Dialog" },
+  { id: "sheet", title: "Sheet" },
+  { id: "avatar", title: "Avatar" },
+  { id: "badge", title: "Badge" },
+  { id: "table", title: "Table" },
+];
+
+export const TRACKS = [
+  { value: "frontend", label: "Frontend Developer" },
+  { value: "backend", label: "Backend Developer" },
+];
+
+export const SQUAD_ROLES = [
+  { value: "tech_lead", label: "Tech Lead" },
+  { value: "scrum_master", label: "Scrum Master" },
+  { value: "product_owner", label: "Product Owner" },
+];
+
+export const TIME_ZONES = [
+  { value: "Africa/Cairo", label: "Africa/Cairo", keywords: ["Egypt"] },
+  { value: "Africa/Lagos", label: "Africa/Lagos", keywords: ["Nigeria"] },
+  { value: "America/New_York", label: "America/New_York" },
+  { value: "America/Sao_Paulo", label: "America/Sao_Paulo" },
+  { value: "Asia/Tokyo", label: "Asia/Tokyo", keywords: ["Japan"] },
+  { value: "Europe/Berlin", label: "Europe/Berlin", keywords: ["Germany"] },
+  { value: "Europe/Paris", label: "Europe/Paris", keywords: ["France"] },
+];
+
+export const WEEKDAYS = [
+  { value: "mon", short: "Mon", full: "Monday" },
+  { value: "tue", short: "Tue", full: "Tuesday" },
+  { value: "wed", short: "Wed", full: "Wednesday" },
+  { value: "thu", short: "Thu", full: "Thursday" },
+  { value: "fri", short: "Fri", full: "Friday" },
+  { value: "sat", short: "Sat", full: "Saturday" },
+  { value: "sun", short: "Sun", full: "Sunday" },
+];
+
+export const TABLE_ROWS = [
+  { name: "Ana Souza", role: "Learner", tickets: 12 },
+  { name: "Ben Okafor", role: "Learner", tickets: 7 },
+  { name: "Chloe Martin", role: "Proctor", tickets: 0 },
+  { name: "Dai Tanaka", role: "Learner", tickets: 104 },
+  { name: "Elif Kaya", role: "Administrator", tickets: 0 },
+];
+
+/** A drawn stand-in for a profile photo, so the page loads no file. */
+export const PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="oklch(0.8 0.05 70)"/><circle cx="20" cy="16" r="7" fill="oklch(0.5 0.06 50)"/><path d="M6 40a14 14 0 0 1 28 0z" fill="oklch(0.5 0.06 50)"/></svg>',
+)}`;

@@ -147,7 +147,7 @@ rounded:
 
 # Design System: WorkSim
 
-> Filled from `docs/spec/UI_FRONTEND_PLAN.md` v1.1, §1.3, §1.4 and §2. The plan decides on any conflict. The tokens are implemented: values are set in `src/styles/tokens.css` and `src/styles/typography.css`, and `tests/unit/tokens.sync.test.ts` fails when this file differs from them. The components follow in P0.3 and P0.4; until then their sections describe the approved target. In the frontmatter, plain colour names are the Paper theme and names ending in `-night` are the Blueprint night theme.
+> Filled from `docs/spec/UI_FRONTEND_PLAN.md` v1.1, §1.3, §1.4 and §2. The plan decides on any conflict. The tokens are implemented: values are set in `src/styles/tokens.css` and `src/styles/typography.css`, and `tests/unit/tokens.sync.test.ts` fails when this file differs from them. The primitives are built in P0.3; the patterns follow in P0.4. In the frontmatter, plain colour names are the Paper theme and names ending in `-night` are the Blueprint night theme.
 
 ## Overview
 
@@ -309,21 +309,27 @@ Phosphor icons: `regular` in the UI, `bold` for active rail items, `duotone` onl
 
 ## Components
 
-Product components live in `src/components/ui` (primitives) and `src/components/patterns` (compositions). Plan §2.9 is the full standard. Only the theme toggle exists so far; the primitives come in P0.3 and the patterns in P0.4.
+Product components live in `src/components/ui` (primitives) and `src/components/patterns` (compositions). Plan §2.9 is the full standard, and `/dev/design-system` shows every variant, size and state in both themes. The primitives are built; the patterns come in P0.4.
 
-Every component has default, hover, focus-visible, active, disabled and loading states, plus selected and invalid where they apply. The focus ring is 2 px `--focus` with a 2 px offset.
+Every control has default, hover, focus-visible, active and disabled states, plus loading, selected and invalid where they apply. The focus ring is 2 px `--focus` with a 2 px offset. Every target is at least 24 × 24 px.
 
 ### Built
 
-- **Theme toggle** (`theme-toggle.tsx`): a 32 px icon button with `--radius-sm`. `--ink-muted` at rest, `--surface-sunken` and `--ink` on hover, `--primary-soft` while pressed. The icon, accessible name and tooltip all state the choice ("Theme: System").
-- **Tooltip** (inside the toggle until P0.3): `--surface-raised` with `--elev-2` and no extra border, because the Night elevation already draws a hairline. 400 ms delay, instant on focus.
+- **Button:** primary, secondary, ghost, danger, link; 28, 32 and 40 px high. Hover uses `--primary-hover`; danger mixes 14 % `--ink` into `--danger`; secondary and ghost use `--surface-sunken`, then `--primary-soft` while pressed. Disabled is `--ink-subtle` on `--surface-sunken`. Loading keeps the label and the width. A button blocked for a reason stays focusable and gives the reason in a tooltip.
+- **Icon button:** square, with a required label that is also its tooltip.
+- **Field:** label above, then the control, helper, error (icon and `--danger` text) and counter. Input, Textarea, Select and Combobox are 32 or 40 px high with a `--line-input` border and `--radius-sm`; an invalid one has a 2 px `--danger` border.
+- **Select and Combobox:** a raised list with 32 px rows. The chosen row has a tick, the current row the focus outline.
+- **Checkbox, Switch, Toggle group:** a 16 px box in a 24 px target; a 40 × 24 px switch with its state in words; a selected toggle has a 2 px `--primary` border and the soft tint.
+- **Tabs:** underline for pages, segmented for panels.
+- **Tooltip, Popover, Kbd:** `--surface-raised` with `--elev-2` and no extra border, because the Night elevation already draws a hairline. Tooltips open after 400 ms, at once on focus.
+- **Dialog and Sheet:** `--elev-3` and `--radius-lg`. Dialogs are 440 (confirm), 560 (form) and 800 px (focus task) wide and do not close on the backdrop; sheets are 420 or 560 px. The backdrop is `--ink` at 40 % in Paper and `--surface-sunken` at 80 % in Night.
+- **Avatar, Badge, Count:** pills for people and counts only. A badge with a tone always has an icon and a word.
+- **Table:** 44 px rows, or 32 px when dense, with a sticky header on `--surface-sunken`. A selected row has a ticked checkbox as well as the tint.
+- **Theme toggle** (`src/components/patterns`): an icon button whose icon, name and tooltip state the choice ("Theme: System").
 
-### Planned
+### Planned (P0.4)
 
-- **Button:** primary (ink fill), secondary (surface with a `--line-input` border), ghost, danger and link; 28, 32 and 40 px high. One primary per region. Loading keeps the label and the width.
-- **Input:** label above, helper text below, inline error with an icon in `--danger`. A placeholder is never the label.
-- **Dialog and sheet:** title block header and `--radius-lg`; sheets are 420 or 560 px wide. Focus returns to the trigger.
-- **Badge and chip:** icon + word. Agents always carry a plain "AI" chip and never an online dot.
+- **Title block** in dialog headers, the **AI badge** and agent avatars, which never carry an online dot.
 - **Toast and banner:** at most three toasts; errors stay until dismissed. A banner has one icon, one sentence and one action.
 - **Skeleton, empty and error states:** skeletons appear after 300 ms and match the final layout. Empty states offer one next action. Errors give the cause and what to do.
 

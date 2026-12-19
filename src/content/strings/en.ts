@@ -5,6 +5,21 @@ export const en = {
   "theme.system": "Theme: System",
   "theme.light": "Theme: Light",
   "theme.dark": "Theme: Dark",
+  "action.close": "Close",
+  "action.tryAgain": "Try again",
+  "state.loading": "Loading…",
+  "state.on": "On",
+  "state.off": "Off",
+  "field.optional": "Optional",
+  "field.counterMin": "{count} of at least {min} characters",
+  "field.counterMax": "{count} of {max} characters",
+  "combobox.search": "Search",
+  "combobox.empty": "No matches. Try a shorter search.",
+  "key.command": "Command",
+  "key.option": "Option",
+  "key.shift": "Shift",
+  "key.ctrl": "Ctrl",
+  "key.alt": "Alt",
 } as const satisfies Record<string, string>;
 
 export type StringKey = keyof typeof en;

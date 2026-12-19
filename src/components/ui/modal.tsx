@@ -1,0 +1,130 @@
+"use client";
+
+import { XIcon } from "@phosphor-icons/react";
+import { Dialog as Radix } from "radix-ui";
+import type { ComponentProps, ReactNode } from "react";
+
+import { en } from "@/content/strings/en";
+import { cn } from "@/lib/utils";
+
+import { IconButton } from "./button";
+import { LayerProvider } from "./layer";
+
+/** The layout that dialogs and sheets share. Not used directly by features. */
+export function ModalFrame({
+  title,
+  children,
+  footer,
+}: {
+  title: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <>
+      <div className="border-b border-line-strong py-3 pr-14 pl-6">{title}</div>
+      <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto overscroll-contain px-6 py-5">
+        {children}
+      </div>
+      {footer && (
+        <div className="flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4">
+          {footer}
+        </div>
+      )}
+    </>
+  );
+}
+
+export const modalTitleStyles = "type-heading-lg break-words";
+
+export interface ModalContentProps {
+  title: string;
+  description?: string;
+  /** What happens if the user goes on, in one bold sentence. */
+  consequence?: string;
+  children?: ReactNode;
+  footer?: ReactNode;
+  /** While a task runs, Escape, the close button and the backdrop do nothing. */
+  busy?: boolean;
+}
+
+interface ModalProps extends ModalContentProps {
+  layer: number;
+  role?: "dialog" | "alertdialog";
+  /** Whether a press on the backdrop closes it. */
+  closeOnBackdrop: boolean;
+  className: string;
+}
+
+export function Modal({
+  title,
+  description,
+  consequence,
+  children,
+  footer,
+  busy = false,
+  layer,
+  role = "dialog",
+  closeOnBackdrop,
+  className,
+}: ModalProps) {
+  const keepOpenWhen =
+    (condition: boolean) => (event: { preventDefault(): void }) => {
+      if (condition) event.preventDefault();
+    };
+  // Radix links a description by itself, and warns when there is none.
+  const content: ComponentProps<typeof Radix.Content> =
+    description || consequence ? {} : { "aria-describedby": undefined };
+
+  return (
+    <Radix.Portal>
+      <Radix.Overlay
+        style={{ zIndex: layer }}
+        className="fixed inset-0 bg-ink/40 dark:bg-surface-sunken/80"
+      />
+      <Radix.Content
+        {...content}
+        role={role}
+        aria-busy={busy || undefined}
+        onEscapeKeyDown={keepOpenWhen(busy)}
+        onInteractOutside={keepOpenWhen(busy || !closeOnBackdrop)}
+        style={{ zIndex: layer }}
+        className={cn(
+          "fixed flex flex-col bg-surface-raised text-ink shadow-elev-3",
+          className,
+        )}
+      >
+        <LayerProvider layer={layer}>
+          <ModalFrame
+            title={
+              <Radix.Title className={modalTitleStyles}>{title}</Radix.Title>
+            }
+            footer={footer}
+          >
+            {(description || consequence) && (
+              <Radix.Description asChild>
+                <div className="grid gap-2">
+                  {consequence && (
+                    <p className="type-body-strong">{consequence}</p>
+                  )}
+                  {description && <p>{description}</p>}
+                </div>
+              </Radix.Description>
+            )}
+            {children}
+          </ModalFrame>
+          {/* Last in the DOM, so that focus starts on the content. */}
+          <div className="absolute top-2.5 right-4">
+            <Radix.Close asChild>
+              <IconButton
+                label={en["action.close"]}
+                icon={<XIcon />}
+                disabled={busy}
+              />
+            </Radix.Close>
+          </div>
+        </LayerProvider>
+      </Radix.Content>
+    </Radix.Portal>
+  );
+}

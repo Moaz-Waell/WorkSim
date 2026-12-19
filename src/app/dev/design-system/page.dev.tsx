@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 
+import { buttonStyles } from "@/components/ui/button-styles";
 import {
   parseThemeTokens,
   parseTypeStyles,
@@ -11,11 +11,20 @@ import {
   type Token,
 } from "@/design/parse-tokens";
 
-import { ELEVATIONS, RADII, THEMES, TYPE_SPECIMENS } from "./specimens";
+import { ControlSections } from "./control-sections";
+import { Section, ThemePair } from "./frame";
+import { PanelSections } from "./panel-sections";
+import {
+  ELEVATIONS,
+  RADII,
+  SECTIONS,
+  THEMES,
+  TYPE_SPECIMENS,
+} from "./specimens";
 
 /*
  * S-75, development only (FE-R7). The ".dev.tsx" extension is a page only when
- * NEXT_PUBLIC_DEV_TOOLS=1, see next.config.ts. P0.3 adds the components.
+ * NEXT_PUBLIC_DEV_TOOLS=1, see next.config.ts.
  */
 
 export const metadata: Metadata = { title: "Design system · WorkSim" };
@@ -55,11 +64,26 @@ export default function DesignSystemPage() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-[1200px] px-6 pb-24">
       <div className="pt-12 pb-10">
-        <h1 className="type-heading-xl">Design tokens</h1>
+        <h1 className="type-heading-xl">Design system</h1>
         <p className="mt-2 text-ink-muted">
-          Read from <code>src/styles</code>. Each table shows both themes,
-          whichever one the page uses.
+          Tokens are read from <code>src/styles</code>. Every specimen shows
+          both themes, whichever one the page uses.
         </p>
+        <nav aria-label="Sections" className="mt-6">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1">
+            {SECTIONS.map(({ id, title }) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  tabIndex={0}
+                  className={buttonStyles({ variant: "link", size: "sm" })}
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
       <Section id="colour" title="Colour">
@@ -169,29 +193,9 @@ export default function DesignSystemPage() {
           )}
         </ThemePair>
       </Section>
+      <ControlSections />
+      <PanelSections />
     </main>
-  );
-}
-
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="grid gap-x-8 gap-y-6 border-t border-line-strong py-10 lg:grid-cols-[160px_minmax(0,1fr)]"
-    >
-      <h2 id={id} className="type-heading-lg">
-        {title}
-      </h2>
-      {children}
-    </section>
   );
 }
 
@@ -215,19 +219,6 @@ function SwatchCell({ theme, token }: { theme: ThemeName; token?: Token }) {
         </div>
       )}
     </td>
-  );
-}
-
-function ThemePair({ children }: { children: () => ReactNode }) {
-  return (
-    <div className="grid border border-line-strong md:grid-cols-2">
-      {THEMES.map(({ theme, label }) => (
-        <div key={theme} className={`${theme} bg-canvas p-6 text-ink`}>
-          <h3 className="type-label mb-6 text-ink-muted">{label}</h3>
-          {children()}
-        </div>
-      ))}
-    </div>
   );
 }
 

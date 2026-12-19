@@ -1,8 +1,10 @@
-import { readText } from "../support/files";
+import type { Page } from "@playwright/test";
 
+import { SECTIONS } from "../../src/app/dev/design-system/specimens";
 import { parseThemeTokens } from "../../src/design/parse-tokens";
 import { expect, expectNoA11yViolations, test } from "../fixtures";
 import { DEV_TOOLS_URL } from "../servers";
+import { readText } from "../support/files";
 
 test.use({ baseURL: DEV_TOOLS_URL });
 
@@ -22,11 +24,56 @@ test("shows a swatch for every colour token", async ({ page }) => {
   expect(shown.toSorted()).toEqual(names.toSorted());
 });
 
-test("token page matches its snapshot", async ({ page }) => {
-  await expect(page).toHaveScreenshot("design-system-tokens.png", {
-    fullPage: true,
-  });
+test("every section matches its snapshot", async ({ page }) => {
+  test.setTimeout(90_000);
+  const ids = await page
+    .locator("main > section")
+    .evaluateAll((sections) => sections.map(({ id }) => id));
+  expect(ids).toEqual(SECTIONS.map(({ id }) => id));
+
+  for (const id of ids) {
+    await expect
+      .soft(page.locator(`#${id}`))
+      .toHaveScreenshot(`design-system-${id}.png`);
+  }
 });
+
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+
+/** Panels that open above the page, in the theme of the project. */
+const OVERLAYS: Record<string, (page: Page) => Promise<void>> = {
+  tooltip: async (page) => {
+    await button(page, "Tooltip with keys").focus();
+    await page.getByRole("tooltip").waitFor();
+  },
+  popover: (page) => button(page, "Open popover").click(),
+  select: async (page) => {
+    await page.getByLabel("Branch, lg, mono").first().scrollIntoViewIfNeeded();
+    await page.getByLabel("Track, default").first().press("Enter");
+  },
+  combobox: async (page) => {
+    await page.getByLabel("Time zone, default").first().press("a");
+  },
+  "dialog-confirm": (page) => button(page, "Open confirm dialog").click(),
+  "dialog-form": (page) => button(page, "Open form dialog").click(),
+  "dialog-focus-task": (page) => button(page, "Open focus-task dialog").click(),
+  "sheet-420": (page) => button(page, "Open 420 px sheet").click(),
+  "sheet-560": (page) => button(page, "Open 560 px sheet").click(),
+};
+
+for (const [name, open] of Object.entries(OVERLAYS)) {
+  test(`open ${name} matches its snapshot and passes axe`, async ({ page }) => {
+    await open(page);
+    await expect(page).toHaveScreenshot(`overlay-${name}.png`);
+    // Radix hides the page behind a Select with aria-hidden but not inert. Focus cannot
+    // leave the list, so only the list itself is checked.
+    await expectNoA11yViolations(
+      page,
+      name === "select" ? { include: ["[role=listbox]"] } : {},
+    );
+  });
+}
 
 test("has no critical or serious axe violations", async ({ page }) => {
   await expectNoA11yViolations(page);
