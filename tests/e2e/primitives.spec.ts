@@ -424,6 +424,20 @@ test("Sheet: is 420 or 560 px wide", async ({ page }) => {
   }
 });
 
+test("Dialog: is 440, 560 or 880 px wide", async ({ page }) => {
+  for (const [kind, width] of [
+    ["confirm", 440],
+    ["form", 560],
+    ["focus-task", 880],
+  ] as const) {
+    await button(page, `Open ${kind} dialog`).click();
+    const panel = page.getByRole(kind === "confirm" ? "alertdialog" : "dialog");
+    expect((await panel.boundingBox())?.width).toBe(width);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+  }
+});
+
 test("Dialog: Escape does nothing while a task is in progress", async ({
   page,
 }) => {

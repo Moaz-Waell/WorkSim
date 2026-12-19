@@ -258,7 +258,7 @@ Rules: prose max-width `72ch` (≤ 90 ch, UI-04); headings use `text-wrap: balan
 | `--elev-2` | Paper: `0 8px 24px -8px oklch(0.23 0.025 255 / .18), 0 2px 6px -2px oklch(0.23 0.025 255 / .10)` · Night: `0 0 0 1px var(--line-strong), 0 12px 32px -8px oklch(0 0 0 / .55)` | Popovers, menus |
 | `--elev-3` | Paper: `0 24px 64px -16px oklch(0.23 0.025 255 / .28)` · Night: `0 0 0 1px var(--line-strong), 0 28px 72px -12px oklch(0 0 0 / .65)` | Dialogs |
 | `--elev-drag` | Paper: `0 18px 40px -12px oklch(0.23 0.025 255 / .30)` · Night: `0 0 0 1px var(--line-strong), 0 18px 40px -12px oklch(0 0 0 / .6)` + surface-raised | Lifted Kanban card |
-| z-index | base 0 · sticky 10 · rail 20 · topbar 30 · dropdown 40 · sheet 50 · modal 60 · toast 70 · tooltip 80 · dev-tools 90 | One scale in `src/design/z.ts` |
+| z-index | base 0 · sticky 10 · rail 20 · topbar 30 · dropdown 40 · sheet 50 · modal 60 · toast 70 · tooltip 80 · dev-tools 90 | One scale in `src/design/z.ts`. A list, menu or popover opened from inside a sheet or dialog takes that container's layer, so it never opens behind it |
 
 In Night, elevation is shown by a lighter surface step plus a hairline; shadows are secondary.
 

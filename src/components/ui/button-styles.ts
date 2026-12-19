@@ -12,7 +12,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   ghost:
     "text-ink-muted hover:bg-surface-sunken hover:text-ink active:bg-primary-soft active:text-primary-soft-fg",
   danger:
-    "bg-danger text-primary-fg hover:bg-[color-mix(in_oklab,var(--danger),var(--ink)_14%)] active:bg-[color-mix(in_oklab,var(--danger),var(--ink)_14%)]",
+    "bg-danger text-primary-fg hover:bg-danger-hover active:bg-danger-hover",
   link: "cursor-pointer text-primary underline underline-offset-3 hover:text-primary-hover hover:decoration-2 active:text-primary-hover",
 };
 

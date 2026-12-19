@@ -16,7 +16,7 @@ export type DialogKind = "confirm" | "form" | "focus-task";
 export const dialogWidths: Record<DialogKind, string> = {
   confirm: "max-w-110",
   form: "max-w-140",
-  "focus-task": "max-w-200",
+  "focus-task": "max-w-220",
 };
 
 interface DialogContentProps extends ModalContentProps {
@@ -25,7 +25,8 @@ interface DialogContentProps extends ModalContentProps {
 
 /**
  * For a confirmation, a short form or a task that needs full attention (WS-SLOP-12).
- * Put Cancel first in the footer: focus starts there when the body has no control.
+ * Put Cancel first in the footer: focus starts there when the body has no control. A
+ * destructive confirmation passes Cancel as `initialFocus`, so focus always starts there.
  */
 export function DialogContent({ kind, ...props }: DialogContentProps) {
   return (

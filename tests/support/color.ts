@@ -42,6 +42,25 @@ export function oklchToRgb(value: string): Rgb {
   return linear.map((c) => Math.round(encode(c) * 255)) as unknown as Rgb;
 }
 
+/**
+ * `color-mix(in oklch, first share, second)` for two opaque oklch() colours, with the
+ * hue on the shorter arc, as CSS Color 5 does it. Returns an oklch() string.
+ */
+export function mixOklch(first: string, share: number, second: string): string {
+  const read = (value: string) => {
+    const match = OKLCH.exec(value);
+    if (!match) throw new Error(`Not an opaque oklch() colour: ${value}`);
+    return match.slice(1).map(Number) as [number, number, number];
+  };
+  const [l1, c1, h1] = read(first);
+  const [l2, c2, h2] = read(second);
+  const arc = ((h2 - h1 + 540) % 360) - 180;
+  const rest = 1 - share;
+  const hue = (h1 + arc * rest + 360) % 360;
+  const parts = [l1 * share + l2 * rest, c1 * share + c2 * rest, hue];
+  return `oklch(${parts.map((part) => part.toFixed(6)).join(" ")})`;
+}
+
 export function rgbToHex(rgb: Rgb): string {
   return `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
 }

@@ -2,7 +2,12 @@
 
 import { XIcon } from "@phosphor-icons/react";
 import { Dialog as Radix } from "radix-ui";
-import type { ComponentProps, ReactNode } from "react";
+import {
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { en } from "@/content/strings/en";
 import { cn } from "@/lib/utils";
@@ -46,6 +51,8 @@ export interface ModalContentProps {
   footer?: ReactNode;
   /** While a task runs, Escape, the close button and the backdrop do nothing. */
   busy?: boolean;
+  /** Gets the focus on opening, instead of the first control. */
+  initialFocus?: RefObject<HTMLElement | null>;
 }
 
 interface ModalProps extends ModalContentProps {
@@ -63,11 +70,13 @@ export function Modal({
   children,
   footer,
   busy = false,
+  initialFocus,
   layer,
   role = "dialog",
   closeOnBackdrop,
   className,
 }: ModalProps) {
+  const openedFrom = useRef<Element | null>(null);
   const keepOpenWhen =
     (condition: boolean) => (event: { preventDefault(): void }) => {
       if (condition) event.preventDefault();
@@ -80,12 +89,28 @@ export function Modal({
     <Radix.Portal>
       <Radix.Overlay
         style={{ zIndex: layer }}
-        className="fixed inset-0 bg-ink/40 dark:bg-surface-sunken/80"
+        className="fixed inset-0 bg-backdrop"
       />
       <Radix.Content
         {...content}
         role={role}
         aria-busy={busy || undefined}
+        onOpenAutoFocus={(event) => {
+          openedFrom.current = document.activeElement;
+          if (!initialFocus?.current) return;
+          event.preventDefault();
+          initialFocus.current.focus();
+        }}
+        // Radix returns focus to its own trigger only. This also covers a dialog that is
+        // opened from code.
+        onCloseAutoFocus={(event) => {
+          const origin = openedFrom.current;
+          // Safari does not focus a clicked button; Radix then finds the trigger itself.
+          if (!(origin instanceof HTMLElement) || origin === document.body)
+            return;
+          event.preventDefault();
+          origin.focus();
+        }}
         onEscapeKeyDown={keepOpenWhen(busy)}
         onInteractOutside={keepOpenWhen(busy || !closeOnBackdrop)}
         style={{ zIndex: layer }}

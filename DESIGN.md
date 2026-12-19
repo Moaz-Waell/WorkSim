@@ -315,14 +315,14 @@ Every control has default, hover, focus-visible, active and disabled states, plu
 
 ### Built
 
-- **Button:** primary, secondary, ghost, danger, link; 28, 32 and 40 px high. Hover uses `--primary-hover`; danger mixes 14 % `--ink` into `--danger`; secondary and ghost use `--surface-sunken`, then `--primary-soft` while pressed. Disabled is `--ink-subtle` on `--surface-sunken`. Loading keeps the label and the width. A button blocked for a reason stays focusable and gives the reason in a tooltip.
+- **Button:** primary, secondary, ghost, danger, link; 28, 32 and 40 px high. Hover uses `--primary-hover`; danger uses `--danger-hover`; secondary and ghost use `--surface-sunken`, then `--primary-soft` while pressed. Disabled is `--ink-subtle` on `--surface-sunken`. Loading keeps the label and the width. A button blocked for a reason stays focusable and gives the reason in a tooltip.
 - **Icon button:** square, with a required label that is also its tooltip.
 - **Field:** label above, then the control, helper, error (icon and `--danger` text) and counter. Input, Textarea, Select and Combobox are 32 or 40 px high with a `--line-input` border and `--radius-sm`; an invalid one has a 2 px `--danger` border.
 - **Select and Combobox:** a raised list with 32 px rows. The chosen row has a tick, the current row the focus outline.
 - **Checkbox, Switch, Toggle group:** a 16 px box in a 24 px target; a 40 × 24 px switch with its state in words; a selected toggle has a 2 px `--primary` border and the soft tint.
 - **Tabs:** underline for pages, segmented for panels.
 - **Tooltip, Popover, Kbd:** `--surface-raised` with `--elev-2` and no extra border, because the Night elevation already draws a hairline. Tooltips open after 400 ms, at once on focus.
-- **Dialog and Sheet:** `--elev-3` and `--radius-lg`. Dialogs are 440 (confirm), 560 (form) and 800 px (focus task) wide and do not close on the backdrop; sheets are 420 or 560 px. The backdrop is `--ink` at 40 % in Paper and `--surface-sunken` at 80 % in Night.
+- **Dialog and Sheet:** `--elev-3` and `--radius-lg`. Dialogs are 440 (confirm), 560 (form) and 880 px (focus task) wide and do not close on a backdrop press; a destructive confirmation opens with focus on Cancel; sheets are 420 or 560 px. Both use `--backdrop`.
 - **Avatar, Badge, Count:** pills for people and counts only. A badge with a tone always has an icon and a word.
 - **Table:** 44 px rows, or 32 px when dense, with a sticky header on `--surface-sunken`. A selected row has a ticked checkbox as well as the tint.
 - **Theme toggle** (`src/components/patterns`): an icon button whose icon, name and tooltip state the choice ("Theme: System").

@@ -2,17 +2,38 @@ import { describe, expect, it } from "vitest";
 
 import { parseThemeTokens, type ThemeName } from "@/design/parse-tokens";
 
-import { contrast, oklchToRgb, rgbToHex, type Rgb } from "../support/color";
+import {
+  contrast,
+  mixOklch,
+  oklchToRgb,
+  rgbToHex,
+  type Rgb,
+} from "../support/color";
 import { readText } from "../support/files";
 
 const themes = parseThemeTokens(readText("src/styles/tokens.css"));
 
-function rgbOf(theme: ThemeName, name: string): Rgb {
+const MIX =
+  /^color-mix\(in oklch, var\(--([\w-]+)\) (\d+)%, var\(--([\w-]+)\)\)$/;
+
+/** The opaque oklch() value of a token, through aliases and mixes. */
+function resolve(theme: ThemeName, name: string): string {
   const token = themes[theme].find((entry) => entry.name === name);
   if (!token) throw new Error(`--${name} is missing in the ${theme} theme`);
   const alias = /^var\(--([\w-]+)\)$/.exec(token.value)?.[1];
-  return alias ? rgbOf(theme, alias) : oklchToRgb(token.value);
+  if (alias) return resolve(theme, alias);
+  const [, first, share, second] = MIX.exec(token.value) ?? [];
+  return first && second
+    ? mixOklch(
+        resolve(theme, first),
+        Number(share) / 100,
+        resolve(theme, second),
+      )
+    : token.value;
 }
+
+const rgbOf = (theme: ThemeName, name: string): Rgb =>
+  oklchToRgb(resolve(theme, name));
 
 type Pair = [foreground: string, background: string, minimum: number];
 
@@ -44,7 +65,9 @@ const PLAN_PAIRS: Pair[] = [
 ];
 
 const EXTRA_PAIRS: Pair[] = [
+  // The label of a danger button, at rest and hovered or pressed.
   ["primary-fg", "danger", 4.5],
+  ["primary-fg", "danger-hover", 4.5],
   ["ink", "primary-soft", 4.5],
   ["ink-muted", "surface-raised", 4.5],
   ["danger", "surface-raised", 4.5],
@@ -77,6 +100,24 @@ describe.each<ThemeName>(["light", "dark"])("%s theme contrast", (theme) => {
         rgbOf(theme, background),
       );
       expect(ratio).toBeGreaterThanOrEqual(minimum);
+    },
+  );
+});
+
+describe("danger hover and backdrop", () => {
+  it.each<ThemeName>(["light", "dark"])(
+    "use the planned mixes (%s)",
+    (theme) => {
+      const value = (name: string) =>
+        themes[theme].find((token) => token.name === name)?.value;
+      expect(value("danger-hover")).toBe(
+        "color-mix(in oklch, var(--danger) 86%, var(--ink))",
+      );
+      expect(value("backdrop")).toBe(
+        theme === "light"
+          ? "color-mix(in oklch, var(--ink) 40%, transparent)"
+          : "color-mix(in oklch, var(--surface-sunken) 80%, transparent)",
+      );
     },
   );
 });

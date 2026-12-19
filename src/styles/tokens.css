@@ -18,6 +18,7 @@
   --surface: oklch(0.992 0.003 240); /* #FBFDFE */
   --surface-sunken: oklch(0.948 0.008 240); /* #E9EFF3 */
   --surface-raised: oklch(0.997 0.002 240); /* #FDFEFF */
+  --backdrop: color-mix(in oklch, var(--ink) 40%, transparent);
 
   /* Ink */
   --ink: oklch(0.23 0.025 255); /* #151E29 */
@@ -48,6 +49,7 @@
   --warning-soft: oklch(0.955 0.045 88); /* #FDEFCF */
   --warning-stripe: oklch(0.8 0.15 82); /* #EDB333 */
   --danger: oklch(0.53 0.19 27); /* #C22826 */
+  --danger-hover: color-mix(in oklch, var(--danger) 86%, var(--ink));
   --danger-soft: oklch(0.945 0.028 25); /* #FFE6E3 */
   --dusk: oklch(0.46 0.05 275); /* #505674 */
   --dusk-soft: oklch(0.94 0.018 275); /* #E7EBF8 */
@@ -105,6 +107,7 @@
   --surface: oklch(0.215 0.02 255); /* #131A23 */
   --surface-sunken: oklch(0.155 0.016 255); /* #080D13 */
   --surface-raised: oklch(0.25 0.022 255); /* #1B222C */
+  --backdrop: color-mix(in oklch, var(--surface-sunken) 80%, transparent);
 
   /* Ink */
   --ink: oklch(0.93 0.01 240); /* #E2E9EE */
@@ -135,6 +138,7 @@
   --warning-soft: oklch(0.29 0.045 80); /* #37290F */
   --warning-stripe: oklch(0.7 0.13 80); /* #C8942D */
   --danger: oklch(0.71 0.16 25); /* #F5746D */
+  --danger-hover: color-mix(in oklch, var(--danger) 86%, var(--ink));
   --danger-soft: oklch(0.29 0.06 25); /* #451E1C */
   --dusk: oklch(0.74 0.06 275); /* #9FA8D1 */
   --dusk-soft: oklch(0.27 0.035 275); /* #212538 */
@@ -207,6 +211,7 @@
   --color-surface: var(--surface);
   --color-surface-sunken: var(--surface-sunken);
   --color-surface-raised: var(--surface-raised);
+  --color-backdrop: var(--backdrop);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-subtle: var(--ink-subtle);
@@ -227,6 +232,7 @@
   --color-warning-soft: var(--warning-soft);
   --color-warning-stripe: var(--warning-stripe);
   --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
   --color-danger-soft: var(--danger-soft);
   --color-dusk: var(--dusk);
   --color-dusk-soft: var(--dusk-soft);

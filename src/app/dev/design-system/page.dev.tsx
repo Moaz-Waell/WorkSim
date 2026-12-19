@@ -33,7 +33,7 @@ const stylesheet = (file: string) =>
   readFileSync(path.join(process.cwd(), "src/styles", file), "utf8");
 
 const COLOUR_GROUPS: [title: string, pattern: RegExp][] = [
-  ["Surfaces", /^(canvas|surface)/],
+  ["Surfaces", /^(canvas|surface|backdrop)/],
   ["Ink and lines", /^(ink|line)/],
   ["Primary and focus", /^(primary|focus)/],
   ["Signal", /^signal/],
