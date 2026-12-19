@@ -7,13 +7,13 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest", "--caps=testing"],
+      "args": ["-y", "@playwright/mcp@0.0.88", "--caps=testing"],
       "env": {}
     },
     "next-devtools": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "next-devtools-mcp@latest"],
+      "args": ["-y", "next-devtools-mcp@0.4.2"],
       "env": {}
     }
   }

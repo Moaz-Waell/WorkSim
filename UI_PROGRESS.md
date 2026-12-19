@@ -99,8 +99,8 @@ Apart from `next`, `react`, `react-dom` and the styling packages (`tw-animate-cs
 | K-7  | GSAP skills: core, react, scrolltrigger, plugins                                     | Installed                                                                                                                                     | `.claude/skills/gsap-*`, `skills-lock.json`                    |
 | K-8  | Motion docs MCP                                                                      | Configured, server answers; needs approval in Claude Code (FU-001)                                                                            | `.mcp.json`                                                    |
 | K-9  | threejs-react-three-fiber                                                            | Installed                                                                                                                                     | `.claude/skills/threejs-react-three-fiber`, `skills-lock.json` |
-| K-10 | Playwright MCP (`--caps=testing`)                                                    | Configured, server starts with 30 tools; needs approval in Claude Code (FU-001)                                                               | `.mcp.json`                                                    |
-| K-11 | Next.js DevTools MCP                                                                 | Configured, server starts with 4 tools; needs approval in Claude Code (FU-001)                                                                | `.mcp.json`                                                    |
+| K-10 | Playwright MCP 0.0.88 (`--caps=testing`)                                             | Configured, server starts with 30 tools; needs approval in Claude Code (FU-001)                                                               | `.mcp.json`                                                    |
+| K-11 | Next.js DevTools MCP 0.4.2                                                           | Configured, server starts with 4 tools; needs approval in Claude Code (FU-001)                                                                | `.mcp.json`                                                    |
 
 ## 3. Task Log (newest first)
 
@@ -254,6 +254,7 @@ No UI or functional requirement is implemented yet. P0.1 delivers the harness on
 | 2026-12-19 | TypeScript stays on 5.9.3 as planned: `typescript-eslint` supports versions below 6.1 only                                                                                                                                                     | Pending     | §1.2                  |
 | 2026-12-19 | The skip link has an explicit `tabIndex={0}`, because Safari leaves plain links out of the Tab order                                                                                                                                           | Pending     | §4.7                  |
 | 2026-12-19 | Of the GSAP skills, only the four named in K-7 were installed                                                                                                                                                                                  | Pending     | §1.1                  |
+| 2026-12-19 | The Playwright and Next.js DevTools MCP servers are pinned to exact versions in `.mcp.json` instead of `@latest`, so a new release never runs unreviewed                                                                                       | Pending     | §1.1 (K-10, K-11)     |
 
 ## 9. Contract Gaps (frontend ↔ backend)
 
