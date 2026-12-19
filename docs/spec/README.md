@@ -2,6 +2,8 @@
 
 Copies of the approved WorkSim specification files. They are read-only inputs for the frontend: change the originals, then copy the new version here.
 
+Exception: UI_FRONTEND_PLAN.md — the repo copy is the original. Edit it here; Moaz uploads it to the Project at each phase end.
+
 **Authority order on any conflict:** `WorkSim_SRS_v1.1.md` > `ARCHITECTURE.md` (ADR-034) > `UI_FRONTEND_PLAN.md`.
 
 | File | Content | Used for |
