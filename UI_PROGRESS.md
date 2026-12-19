@@ -276,6 +276,7 @@ No UI or functional requirement is implemented yet. P0.1 delivers the harness on
 | 2026-12-19 | The Playwright and Next.js DevTools MCP servers are pinned to exact versions in `.mcp.json` instead of `@latest`, so a new release never runs unreviewed                                                                                       | Approved (2026-12-19, Moaz)  | §1.1 (K-10, K-11)     |
 | 2026-12-19 | unslop removed from the project settings: the repository has no release tags and ships executable scripts. It becomes a per-person install at reviewed commit `7b01aa91a3f0`, required by the P1.1 acceptance criteria                         | Team (request of 2026-12-19) | §1.1 (K-2), §5 (P1.1) |
 | 2026-12-19 | K-7 and K-9 install commands pinned to reviewed commits (`aed9cfd32777`, `0e181866f095`) with the `#<commit>` form of the `skills` CLI, tested with version 1.11.0. Closes FU-008                                                              | Team (request of 2026-12-19) | §1.1 (K-7, K-9)       |
+| 2026-12-19 | `skills-lock.json` refreshed by re-running the pinned K-7 and K-9 installs (`skills` 1.11.0; K-7 limited to its four named skills). The lock file now records the pinned `ref` for all five skills; the installed files are byte-identical     | Team (request of 2026-12-19) | §1.1 (K-7, K-9)       |
 
 ## 9. Contract Gaps (frontend ↔ backend)
 
