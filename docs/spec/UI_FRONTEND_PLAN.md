@@ -28,7 +28,7 @@
 | K-12 | **Context7** (connected in claude.ai; not available to Claude Code without its own sign-in) | Optional in Claude Code; fallback is the official docs site for the pinned version, cited in the Completion Report | Pin-accurate docs for Next 16, Tailwind 4, shadcn, dnd-kit, Monaco | All |
 | K-13 | **superpowers:verification-before-completion** and **superpowers:test-driven-development** (already installed) | already installed | No "done" without passing evidence; mock-engine rules written test-first | All |
 
-Supply-chain rule: committed project configuration never runs unpinned third-party code. MCP servers started through `npx` use an exact version, never `@latest`; skill sources installed with `npx skills add` are pinned to a tag or commit. A third-party plugin is enabled in project settings only when it is pinned to a reviewed release tag; a plugin that has no release tags, or that ships executable hooks or scripts, is installed per person at a reviewed commit SHA. Reviewed versions and SHAs are recorded in `UI_PROGRESS.md` §2, and the diff is reviewed before any of them changes. Version bumps happen only at a phase close and are logged in `UI_PROGRESS.md` §8; security patch releases are the exception and are applied as soon as they are reviewed. pnpm's release-age protection (`minimumReleaseAge`) stays on; a package newer than that window waits rather than getting an exemption.
+Supply-chain rule: committed project configuration never runs unpinned third-party code. MCP servers started through `npx` use an exact version, never `@latest`; skill sources installed with `npx skills add` are pinned to a tag or commit. A third-party plugin is enabled in project settings only when it is pinned to a reviewed release tag; a plugin that has no release tags, or that ships executable hooks or scripts, is installed per person at a reviewed commit SHA. Reviewed versions and SHAs are recorded in `UI_PROGRESS.md` §2, and the diff is reviewed before any of them changes. Version bumps happen only at a phase close and are logged in `UI_PROGRESS.md` §8; security patch releases are the exception and are applied as soon as they are reviewed. pnpm's release-age protection (`minimumReleaseAge` with `minimumReleaseAgeStrict: true` in `pnpm-workspace.yaml`) stays on; a package newer than that window waits rather than getting an exemption.
 
 Rule for Claude Code: a skill gives advice; this plan and the SRS decide. Where a skill contradicts §2 (for example, it suggests a font or colour outside the tokens), §2 wins and the conflict is noted in the Completion Report.
 
@@ -977,7 +977,7 @@ Each task is one Claude Code prompt. A task is complete only when its acceptance
 ### Phase 5 — Editor & console
 | Task | Scope | Acceptance criteria |
 |---|---|---|
-| **P5.1** Editor | S-24c Monaco (lazy), themes, file tree, tabs, autosave, restore, M-04 stale save, read-only, limits | Editor specs |
+| **P5.1** Editor | S-24c Monaco (lazy), themes, file tree, tabs, autosave, restore, M-04 stale save, read-only, limits | Editor specs; `pnpm audit` shows 0 high/critical advisories in the Monaco dependency chain (FU-009) |
 | **P5.2** Console & runs | S-24e, SandboxSim with predicate tests, queue position, statuses, rate limit, MO-06 | Run lifecycle specs incl. every terminal status |
 | **P5.3** Sync, conflicts, Submit PR | Main-advanced banner, update from main, S-24d, M-05, card → Code Review | Conflict and submit-gate specs |
 

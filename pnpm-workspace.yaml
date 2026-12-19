@@ -1,0 +1,3 @@
+# Never add a package newer than pnpm's minimum release age (plan §1.1, supply-chain rule).
+# Without this, pnpm installs it and writes an exemption on its own.
+minimumReleaseAgeStrict: true
