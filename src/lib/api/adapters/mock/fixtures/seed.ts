@@ -1,3 +1,4 @@
+import type { UserRole } from "../../../contracts";
 import type { PeerStep } from "../engine/kanban-rules";
 import { createIds, createRandom } from "../engine/random";
 import type { EngineState, TicketRow, VersionRow } from "../engine/tables";
@@ -292,6 +293,23 @@ export function createSeed(seedId: string): EngineState {
     }),
   );
 
+  /** For the other shells. They own no data yet (P10.1, P11.1). */
+  const staff = [
+    { role: "administrator", fullName: "Mariam Hassan", at: "admin" },
+    { role: "proctor", fullName: "Karim Samir", at: "proctor" },
+  ].map(({ role, fullName, at }) => ({
+    id: id(),
+    role: role as UserRole,
+    fullName,
+    email: `${at}@example.com`,
+    emailVerifiedAt: START,
+    skillTags: [],
+    theme: "system" as const,
+    emailDigestEnabled: false,
+    status: "active" as const,
+    shiftVersions: [],
+  }));
+
   // Cloned, so that two engines never share an object of this module.
   return structuredClone<EngineState>({
     seedId,
@@ -318,6 +336,7 @@ export function createSeed(seedId: string): EngineState {
             },
           ],
         },
+        ...Object.fromEntries(staff.map((user) => [user.id, user])),
       },
       simulations: {
         [simulationId]: {

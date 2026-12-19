@@ -6,10 +6,12 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 import { useLayer } from "./layer";
-import { floatingStyles } from "./styles";
+import { floatingStyles, overlayMotion } from "./styles";
 
 export const Popover = Radix.Root;
 export const PopoverTrigger = Radix.Trigger;
+/** Places the panel when its button is not the Radix trigger. */
+export const PopoverAnchor = Radix.Anchor;
 export const PopoverClose = Radix.Close;
 
 export const popoverStyles = cn(floatingStyles, "max-w-80 p-4");
@@ -32,7 +34,7 @@ export function PopoverContent({
         collisionPadding={8}
         {...props}
         style={{ zIndex: layer, ...style }}
-        className={cn(popoverStyles, className)}
+        className={cn(popoverStyles, overlayMotion.floating, className)}
       />
     </Radix.Portal>
   );

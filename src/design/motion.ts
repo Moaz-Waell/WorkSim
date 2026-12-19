@@ -41,6 +41,8 @@ export const moment = {
   skeletonScan: 1600,
   /** UI-57 */
   toastLife: 5000,
+  /** §2.7.3: the longest crossfade that replaces a movement under reduced motion. */
+  reduced: 120,
 } as const;
 
 export const seconds = (milliseconds: number) => milliseconds / 1000;

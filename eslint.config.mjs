@@ -100,7 +100,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/components/patterns/toast.tsx"],
+    files: ["src/components/patterns/toast-view.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",

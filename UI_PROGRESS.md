@@ -1,6 +1,6 @@
 # WorkSim UI — Progress Tracker
 
-> Plan: docs/spec/UI_FRONTEND_PLAN.md (v1.1) · SRS rev. i · Last updated: 2026-12-19 · Current task: P0.5 · API mode: mock
+> Plan: docs/spec/UI_FRONTEND_PLAN.md (v1.1) · SRS rev. i · Last updated: 2026-12-19 · Current task: P0.6 · API mode: mock
 
 ## 1. Status Overview
 
@@ -140,6 +140,12 @@ claude plugin list                          # must show unslop version 7b01aa91a
 Review of that commit: one skill with reference files and images, plus three Node.js scripts (`snapshot.mjs`, `story.mjs`, `story-path.mjs`). No hooks, MCP servers, commands or agents, and no release tags. The scripts run only when the skill calls them: they open a page in Playwright, write files to the given output path, and `story.mjs` also serves files on localhost and runs `ffmpeg`. To move to a newer commit, review the diff first, then change the SHA here. Use it for audits only; where its advice differs from the plan (uppercase labels, heading weights, Lucide icons), the plan wins.
 
 ## 3. Task Log (newest first)
+
+### P0.6 — Shells & system pages — Partial — 2026-12-19
+
+- Scope delivered so far: shells and minimal pages for every route group, session guard, silent refresh, M-14, S-70, S-71, S-72, S-74, help and user menus, overlay motion in CSS, on-demand tooltips, toasts, dialogs and Motion, budget check in `pnpm verify`
+- First-load JavaScript (gzip, KB of 1024 bytes): landing 191.6 before, 147.4 now; dashboard 168.8 of 170; workspace 169.0 of 300; public shell 136.8 of 140
+- Not done: all P0.6 browser specs and shell snapshots, the existing e2e and visual suites against this code, a look at the pages in a browser, axe, the Impeccable critique and audit, WS-SLOP, and the rest of this file (§1, §4, §7, §8, §9)
 
 ### P0.5 — API contracts & mock engine skeleton — Done — 2026-12-19
 

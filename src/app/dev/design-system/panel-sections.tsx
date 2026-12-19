@@ -49,7 +49,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, tooltipStyles } from "@/components/ui/tooltip";
+import { tooltipStyles } from "@/components/ui/styles";
+import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 import { Group, Section, ThemePair } from "./frame";

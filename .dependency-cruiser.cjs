@@ -61,8 +61,10 @@ module.exports = {
       comment:
         "FE-R7: product code never uses the dev-only pages or the stylesheet parser behind them.",
       severity: "error",
-      from: { path: "^src/", pathNot: "^src/app/dev/" },
-      to: { path: ["^src/app/dev/", "^src/design/parse-tokens"] },
+      from: { path: "^src/", pathNot: ["^src/app/dev/", "\\.dev\\.tsx$"] },
+      to: {
+        path: ["^src/app/dev/", "\\.dev\\.tsx$", "^src/design/parse-tokens"],
+      },
     },
     {
       name: "no-circular",

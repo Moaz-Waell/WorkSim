@@ -1,69 +1,136 @@
 "use client";
 
-import { Tooltip as Radix } from "radix-ui";
+import { Slot } from "radix-ui";
 import {
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
   useRef,
   useState,
-  type ComponentProps,
+  type PointerEvent,
   type ReactElement,
-  type ReactNode,
 } from "react";
 
-import { z } from "@/design/z";
-import { cn } from "@/lib/utils";
+import type { TooltipPanelProps } from "./tooltip-panel";
 
-import { Kbd } from "./kbd";
-import { floatingStyles } from "./styles";
+const loadPanel = () => import("./tooltip-panel");
+const TooltipPanel = lazy(loadPanel);
 
-/** Once in the root layout, so that neighbouring tooltips share the open delay. */
-export function TooltipProvider({ children }: { children: ReactNode }) {
-  return <Radix.Provider delayDuration={400}>{children}</Radix.Provider>;
-}
+/** Hover opens after this long, or at once when another tooltip has just closed. */
+const OPEN_DELAY = 400;
+const SKIP_DELAY = 300;
+/** Time to cross the gap between the control and its tooltip. */
+const CLOSE_DELAY = 100;
 
-export const tooltipStyles = cn(
-  floatingStyles,
-  "type-body flex max-w-72 items-center gap-2 rounded-sm px-2 py-1",
-);
+let lastClosedAt = -Infinity;
+/** At most one tooltip is open on the page. */
+let closeOpenOne: (() => void) | undefined;
 
 interface TooltipProps {
   /** Without a label the tooltip stays closed. */
   label: string | undefined;
   shortcut?: string[];
-  side?: ComponentProps<typeof Radix.Content>["side"];
+  side?: TooltipPanelProps["side"];
   /** The one element that the tooltip describes. */
   children: ReactElement;
 }
 
-/** Opens after 400 ms on hover and at once on focus. */
+/**
+ * Opens after 400 ms on hover and at once on focus. Only the triggers are part of a page's
+ * first load; the panel and its positioning code come with the first hover or focus. A
+ * control that calls `preventDefault` on a press keeps its tooltip open.
+ */
 export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
-  const [open, setOpen] = useState(false);
+  const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pressed = useRef(false);
+  const [open, setOpen] = useState(false);
+  const shown = open && Boolean(label);
 
-  const changeOpen = (next: boolean) => {
-    // Radix closes a tooltip when the page scrolls. Tabbing to a control outside the view
-    // scrolls it in, so the tooltip would vanish for keyboard users at once.
-    const closedByScroll = !next && window.event?.type === "scroll";
-    if (closedByScroll && trigger.current?.matches(":focus-visible")) return;
-    setOpen(next);
+  const schedule = (next: boolean, delay: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(next), delay);
+  };
+  const show = () => {
+    clearTimeout(timer.current);
+    setOpen(true);
+  };
+  const close = () => {
+    clearTimeout(timer.current);
+    setOpen(false);
   };
 
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (!shown) return;
+    const closeThis = () => setOpen(false);
+    closeOpenOne?.();
+    closeOpenOne = closeThis;
+
+    const onScroll = ({ target }: Event) => {
+      const moved = target instanceof Node && target.contains(trigger.current);
+      // Tabbing to a control outside the view scrolls it in; its tooltip has to stay.
+      if (moved && !trigger.current?.matches(":focus-visible")) closeThis();
+    };
+    window.addEventListener("scroll", onScroll, { capture: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      if (closeOpenOne === closeThis) closeOpenOne = undefined;
+      lastClosedAt = performance.now();
+    };
+  }, [shown]);
+
   return (
-    <Radix.Root open={open && Boolean(label)} onOpenChange={changeOpen}>
-      <Radix.Trigger asChild ref={trigger}>
+    <>
+      <Slot.Root
+        ref={trigger}
+        aria-describedby={shown ? id : undefined}
+        onPointerEnter={({ pointerType }: PointerEvent) => {
+          if (pointerType === "touch" || !label) return;
+          void loadPanel();
+          const recent = performance.now() - lastClosedAt < SKIP_DELAY;
+          if (open) clearTimeout(timer.current);
+          else schedule(true, recent ? 0 : OPEN_DELAY);
+        }}
+        onPointerLeave={() => schedule(false, CLOSE_DELAY)}
+        onPointerDown={(event: PointerEvent) => {
+          pressed.current = true;
+          document.addEventListener(
+            "pointerup",
+            () => {
+              pressed.current = false;
+            },
+            { once: true },
+          );
+          if (!event.defaultPrevented) close();
+        }}
+        onClick={(event) => {
+          if (!event.defaultPrevented) close();
+        }}
+        onFocus={() => {
+          if (!pressed.current) show();
+        }}
+        onBlur={close}
+      >
         {children}
-      </Radix.Trigger>
-      <Radix.Portal>
-        <Radix.Content
-          side={side}
-          sideOffset={6}
-          collisionPadding={8}
-          style={{ zIndex: z.tooltip }}
-          className={tooltipStyles}
-        >
-          {label}
-          {shortcut && <Kbd keys={shortcut} />}
-        </Radix.Content>
-      </Radix.Portal>
-    </Radix.Root>
+      </Slot.Root>
+      {shown && (
+        <Suspense fallback={null}>
+          <TooltipPanel
+            id={id}
+            anchor={trigger}
+            label={label!}
+            shortcut={shortcut}
+            side={side}
+            onHover={() => clearTimeout(timer.current)}
+            onLeave={() => schedule(false, CLOSE_DELAY)}
+            onDismiss={close}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }

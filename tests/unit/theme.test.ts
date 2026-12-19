@@ -8,10 +8,10 @@ import {
   connectTheme,
   REDUCE_MOTION_KEY,
   reduceMotionStore,
-  switchTheme,
   THEME_KEY,
   themeStore,
 } from "@/lib/theme/theme";
+import { switchTheme } from "@/lib/theme/theme-choice";
 import { themeScript } from "@/lib/theme/theme-script";
 
 import { installMatchMedia } from "../support/media";

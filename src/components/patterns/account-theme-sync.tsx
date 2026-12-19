@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 
 import { useMe, useUpdateProfile } from "@/lib/api/query/use-me";
-import { onThemeChoice, themePending, themeStore } from "@/lib/theme/theme";
+import { themeStore } from "@/lib/theme/theme";
+import { onThemeChoice, themePending } from "@/lib/theme/theme-choice";
 
 /**
  * Keeps the theme of the account and of this device the same while someone is signed in

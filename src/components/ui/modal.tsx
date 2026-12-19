@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 import { IconButton } from "./button";
 import { LayerProvider } from "./layer";
+import { overlayMotion } from "./styles";
 
 /** The layout that dialogs and sheets share. Not used directly by features. */
 export function ModalFrame({
@@ -53,6 +54,8 @@ export interface ModalContentProps {
   footer?: ReactNode;
   /** While a task runs, Escape, the close button and the backdrop do nothing. */
   busy?: boolean;
+  /** False when the only way on is an action inside: no close button, no Escape. */
+  dismissible?: boolean;
   /** Gets the focus on opening, instead of the first control. */
   initialFocus?: RefObject<HTMLElement | null>;
 }
@@ -73,6 +76,7 @@ export function Modal({
   children,
   footer,
   busy = false,
+  dismissible = true,
   initialFocus,
   layer,
   role = "dialog",
@@ -92,7 +96,7 @@ export function Modal({
     <Radix.Portal>
       <Radix.Overlay
         style={{ zIndex: layer }}
-        className="fixed inset-0 bg-backdrop"
+        className={cn("fixed inset-0 bg-backdrop", overlayMotion.backdrop)}
       />
       <Radix.Content
         {...content}
@@ -114,13 +118,15 @@ export function Modal({
           event.preventDefault();
           origin.focus();
         }}
-        onEscapeKeyDown={keepOpenWhen(busy)}
+        onEscapeKeyDown={keepOpenWhen(busy || !dismissible)}
         onInteractOutside={(event) => {
           // Dismissing a toast is not a press on the backdrop.
           const onToast =
             event.target instanceof Element &&
             event.target.closest("[data-sonner-toaster]");
-          keepOpenWhen(busy || !closeOnBackdrop || Boolean(onToast))(event);
+          keepOpenWhen(
+            busy || !dismissible || !closeOnBackdrop || Boolean(onToast),
+          )(event);
         }}
         style={{ zIndex: layer }}
         className={cn(
@@ -148,15 +154,17 @@ export function Modal({
             {children}
           </ModalFrame>
           {/* Last in the DOM, so that focus starts on the content. */}
-          <div className="absolute top-2.5 right-4">
-            <Radix.Close asChild>
-              <IconButton
-                label={en["action.close"]}
-                icon={<XIcon />}
-                disabled={busy}
-              />
-            </Radix.Close>
-          </div>
+          {dismissible && (
+            <div className="absolute top-2.5 right-4">
+              <Radix.Close asChild>
+                <IconButton
+                  label={en["action.close"]}
+                  icon={<XIcon />}
+                  disabled={busy}
+                />
+              </Radix.Close>
+            </div>
+          )}
         </LayerProvider>
       </Radix.Content>
     </Radix.Portal>

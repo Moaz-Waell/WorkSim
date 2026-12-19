@@ -11,6 +11,7 @@ import { ROLE_GLYPHS } from "@/design/glyphs/roles";
 import { TICKET_GLYPHS } from "@/design/glyphs/tickets";
 import { EmptyTable } from "@/design/illustrations/empty-table";
 import { JammedPlotter } from "@/design/illustrations/jammed-plotter";
+import { LockedSheet } from "@/design/illustrations/locked-sheet";
 import { MisplacedSheet } from "@/design/illustrations/misplaced-sheet";
 import { ViewportSheet } from "@/design/illustrations/viewport-sheet";
 import type { AgentRole } from "@/lib/api/contracts";
@@ -23,6 +24,7 @@ const ILLUSTRATIONS = {
   EmptyTable,
   MisplacedSheet,
   JammedPlotter,
+  LockedSheet,
   ViewportSheet,
 };
 

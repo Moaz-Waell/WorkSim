@@ -29,7 +29,7 @@ import {
  * NEXT_PUBLIC_DEV_TOOLS=1, see next.config.ts.
  */
 
-export const metadata: Metadata = { title: "Design system · WorkSim" };
+export const metadata: Metadata = { title: "Design system" };
 
 const stylesheet = (file: string) =>
   readFileSync(path.join(process.cwd(), "src/styles", file), "utf8");

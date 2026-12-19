@@ -29,6 +29,16 @@
   }
 }
 
+/* The navigation rail with its labels: the stored choice, but never on a narrow screen. */
+@custom-variant rail-open {
+  @media (width >= 768px) {
+    [data-nav-rail="expanded"] [data-rail="full"] &,
+    [data-nav-rail="expanded"] &[data-rail="full"] {
+      @slot;
+    }
+  }
+}
+
 /*
  * The usual states, plus data-force="hover focus active", which the design-system page
  * uses to show a state without a pointer.
@@ -60,6 +70,63 @@
   --animate-scan: scan var(--dur-scan) linear infinite;
   --animate-draw: draw var(--dur-story-min) var(--ease-draft) backwards;
   --animate-appear: appear var(--dur-base) var(--ease-standard) backwards;
+
+  /* Overlays, see `overlayMotion` in components/ui/styles.ts. */
+  --animate-crossfade-in: fade-in var(--dur-reduced) linear;
+  --animate-crossfade-out: fade-out var(--dur-reduced) linear forwards;
+  --animate-backdrop-in: fade-in var(--dur-moderate) var(--ease-standard);
+  --animate-backdrop-out: fade-out var(--dur-base) var(--ease-exit) forwards;
+  --animate-dialog-in: dialog-in var(--dur-moderate) var(--ease-standard);
+  --animate-dialog-out: dialog-out var(--dur-base) var(--ease-exit) forwards;
+  --animate-sheet-in: sheet-in var(--dur-moderate) var(--ease-standard);
+  --animate-sheet-out: sheet-out var(--dur-base) var(--ease-exit) forwards;
+  --animate-floating-in: floating-in var(--dur-base) var(--ease-standard);
+  --animate-floating-out: floating-out var(--dur-fast) var(--ease-exit) forwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes floating-in {
+    from {
+      opacity: 0;
+      transform: translate(var(--from-x, 0), var(--from-y, 0));
+    }
+  }
+  @keyframes floating-out {
+    to {
+      opacity: 0;
+      transform: translate(var(--from-x, 0), var(--from-y, 0));
+    }
+  }
 
   @keyframes stamp {
     from {

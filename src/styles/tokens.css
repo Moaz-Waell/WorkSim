@@ -213,6 +213,7 @@
   --dur-story-max: 1200ms;
   --dur-stamp: 240ms;
   --dur-scan: 1600ms;
+  --dur-reduced: 120ms;
   --ease-*: initial;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);

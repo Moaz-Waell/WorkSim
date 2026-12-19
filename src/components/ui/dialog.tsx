@@ -6,6 +6,7 @@ import { z } from "@/design/z";
 import { cn } from "@/lib/utils";
 
 import { Modal, type ModalContentProps } from "./modal";
+import { overlayMotion } from "./styles";
 
 export const Dialog = Radix.Root;
 export const DialogTrigger = Radix.Trigger;
@@ -37,6 +38,7 @@ export function DialogContent({ kind, ...props }: DialogContentProps) {
       closeOnBackdrop={false}
       className={cn(
         "top-1/2 left-1/2 max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 rounded-lg",
+        overlayMotion.dialog,
         dialogWidths[kind],
       )}
     />

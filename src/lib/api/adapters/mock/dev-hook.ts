@@ -12,6 +12,9 @@ import type { SimEngine } from "./engine/sim-engine";
 export interface MockHook {
   /** Puts the data back to a seed. Reload the page to show it. */
   reset(seedId: string): Promise<void>;
+  /** Signs in as the seeded user of a role. Reload the page to show it, as with `reset`. */
+  signInAs(role: "learner" | "admin" | "proctor"): Promise<void>;
+  signOut(): Promise<void>;
   /** The next call of an operation fails, also after a reload. `times` makes it more. */
   injectFault(
     operation: OperationName,
@@ -44,6 +47,9 @@ export function installDevHook(
 
   window.__WORKSIM_MOCK__ = {
     reset: (seedId) => engine.reset(seedId),
+    signInAs: (role) =>
+      engine.signInAs(role === "admin" ? "administrator" : role),
+    signOut: () => engine.signInAs(null),
     injectFault(operation, code, times = 1) {
       if (!(code in ERROR_STATUS || code in CLIENT_ERROR_STATUS)) {
         throw new Error(`Unknown error code: ${code}`);

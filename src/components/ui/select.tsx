@@ -13,6 +13,7 @@ import {
   controlStyles,
   floatingStyles,
   optionStyles,
+  overlayMotion,
   type ControlSize,
 } from "./styles";
 
@@ -73,6 +74,7 @@ export function Select({
           style={{ zIndex: layer }}
           className={cn(
             floatingStyles,
+            overlayMotion.floating,
             "max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width)",
           )}
         >

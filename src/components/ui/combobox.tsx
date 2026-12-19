@@ -25,6 +25,7 @@ import {
   controlStyles,
   floatingStyles,
   optionStyles,
+  overlayMotion,
   type ControlSize,
 } from "./styles";
 
@@ -137,6 +138,7 @@ export function Combobox({
           style={{ zIndex: layer }}
           className={cn(
             floatingStyles,
+            overlayMotion.floating,
             "w-(--radix-popover-trigger-width) min-w-56",
           )}
         >

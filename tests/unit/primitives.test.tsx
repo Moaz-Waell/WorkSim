@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { initialsOf } from "@/components/ui/avatar";
+import { initialsOf } from "@/lib/initials";
 import { Button, IconButton } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { matchesOption } from "@/components/ui/combobox";
@@ -11,7 +11,6 @@ import { keyLabel } from "@/components/ui/kbd";
 import { Switch } from "@/components/ui/switch";
 import { SortableHeader, Table } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { format } from "@/content/strings/format";
 
 afterEach(cleanup);
@@ -41,14 +40,14 @@ describe("Button", () => {
     expect(button).toHaveProperty("disabled", false);
   });
 
-  it("stays focusable and explains itself when it is blocked for a reason", () => {
+  it("stays focusable and explains itself when it is blocked for a reason", async () => {
     const onClick = vi.fn();
     render(
-      <TooltipProvider>
+      <>
         <Button disabledReason="Run the tests first." onClick={onClick}>
           Submit PR
         </Button>
-      </TooltipProvider>,
+      </>,
     );
     const button = screen.getByRole("button", { name: "Submit PR" });
     expect(button.getAttribute("aria-disabled")).toBe("true");
@@ -56,16 +55,16 @@ describe("Button", () => {
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
     fireEvent.focus(button);
-    expect(screen.getByRole("tooltip").textContent).toBe(
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
       "Run the tests first.",
     );
   });
 
   it("keeps the same element, and its focus, when the reason goes away", () => {
     const button = (reason?: string) => (
-      <TooltipProvider>
+      <>
         <Button disabledReason={reason}>Submit PR</Button>
-      </TooltipProvider>
+      </>
     );
     const { rerender } = render(button("Run the tests first."));
     const blocked = screen.getByRole("button", { name: "Submit PR" });
@@ -79,9 +78,9 @@ describe("Button", () => {
 
   it("names an icon-only button", () => {
     render(
-      <TooltipProvider>
+      <>
         <IconButton label="Close" icon={<svg />} />
-      </TooltipProvider>,
+      </>,
     );
     expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
   });

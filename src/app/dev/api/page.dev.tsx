@@ -5,7 +5,7 @@ import { AccountThemeSync } from "@/components/patterns/account-theme-sync";
 import { CatalogProbe } from "./catalog-probe";
 
 /** Development only (FE-R7): one screen on the whole chain from component to mock. */
-export const metadata: Metadata = { title: "API · WorkSim" };
+export const metadata: Metadata = { title: "API" };
 
 export default function ApiPage() {
   return (

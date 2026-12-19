@@ -1,10 +1,12 @@
 export const THEME_KEY = "worksim.theme";
 export const REDUCE_MOTION_KEY = "worksim.reduce-motion";
+export const NAV_RAIL_KEY = "worksim.nav-rail";
 
 /**
  * Runs in <head> before the first paint, so it is plain text without imports. It must
  * set the same classes and attributes as `applyTheme` in theme.ts. It also renames the
- * reduce-motion values "on" and "off", saved before the setting had two options.
+ * reduce-motion values "on" and "off", saved before the setting had two options. The width
+ * of the navigation rail is here for the same reason as the theme: the page must not jump.
  */
 export const themeScript = `(function () {
   var root = document.documentElement;
@@ -24,4 +26,5 @@ export const themeScript = `(function () {
     try { localStorage.setItem("${REDUCE_MOTION_KEY}", motion); } catch (error) {}
   }
   root.setAttribute("data-reduce-motion", motion === "always" ? "always" : "system");
+  root.setAttribute("data-nav-rail", stored("${NAV_RAIL_KEY}") === "collapsed" ? "collapsed" : "expanded");
 })();`;

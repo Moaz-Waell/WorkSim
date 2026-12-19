@@ -16,7 +16,8 @@ import type { Api } from "@/lib/api/ports";
 import { QueryProvider } from "@/lib/api/query/query-provider";
 import { useCatalog } from "@/lib/api/query/use-catalog";
 import { useShownError } from "@/lib/api/query/use-shown-error";
-import { switchTheme, themePending, themeStore } from "@/lib/theme/theme";
+import { themeStore } from "@/lib/theme/theme";
+import { switchTheme, themePending } from "@/lib/theme/theme-choice";
 
 import { installMatchMedia } from "../support/media";
 

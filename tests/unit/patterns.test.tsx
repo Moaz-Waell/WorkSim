@@ -21,10 +21,10 @@ import { EmptyState } from "@/components/patterns/empty-state";
 import { ErrorState } from "@/components/patterns/error-state";
 import { Skeleton, type SkeletonVariant } from "@/components/patterns/skeleton";
 import { TitleBlock } from "@/components/patterns/title-block";
-import { toast, Toaster, toastPosition } from "@/components/patterns/toast";
+import { toast, Toaster } from "@/components/patterns/toast";
+import { toastPosition } from "@/components/patterns/toast-view";
 import { TypedConfirm } from "@/components/patterns/typed-confirm";
 import { Button } from "@/components/ui/button";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   RECENT_MESSAGES_LIMIT,
   useRecentMessages,
@@ -54,17 +54,22 @@ describe("Toast", () => {
   const start = () => {
     vi.useFakeTimers();
     render(
-      <TooltipProvider>
+      <>
         <Toaster />
-      </TooltipProvider>,
+      </>,
     );
   };
-  const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  /** Also lets the toast code arrive, which loads with the first toast. */
+  const tick = (ms: number) =>
+    act(async () => {
+      await vi.dynamicImportSettled();
+      await vi.advanceTimersByTimeAsync(ms);
+    });
   /** sonner marks the toast in the next frame, then removes it after its exit. */
-  const dismiss = () => {
+  const dismiss = async () => {
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    tick(50);
-    tick(500);
+    await tick(50);
+    await tick(500);
   };
   const shown = (text: string) => screen.queryByText(text) !== null;
 
@@ -73,37 +78,39 @@ describe("Toast", () => {
     ["info", "status"],
     ["warning", "status"],
     ["error", "alert"],
-  ] as const)("%s has the role %s", (kind, role) => {
+  ] as const)("%s has the role %s", async (kind, role) => {
     start();
     toast[kind]("Saved.");
-    tick(20);
+    // One step for the region, which loads with the first toast, and one for the toast.
+    await tick(20);
+    await tick(20);
     expect(screen.getByRole(role).textContent).toContain("Saved.");
     // The region around it must not announce it a second time.
     expect(
       screen.getByRole(role).closest("section")?.getAttribute("aria-live"),
     ).toBe("off");
-    dismiss();
+    await dismiss();
     expect(screen.queryByRole(role)).toBeNull();
   });
 
-  it("success leaves after 5 s; an error stays until it is dismissed", () => {
+  it("success leaves after 5 s; an error stays until it is dismissed", async () => {
     start();
     toast.success("PR submitted.");
     toast.error("The save failed. Try again.");
-    tick(4900);
+    await tick(4900);
     expect(shown("PR submitted.")).toBe(true);
-    tick(700);
+    await tick(700);
     expect(shown("PR submitted.")).toBe(false);
-    tick(10 * 60_000);
+    await tick(10 * 60_000);
     expect(shown("The save failed. Try again.")).toBe(true);
-    dismiss();
+    await dismiss();
     expect(shown("The save failed. Try again.")).toBe(false);
   });
 
-  it("shows three at most, the newest ones", () => {
+  it("shows three at most, the newest ones", async () => {
     start();
     for (const n of [1, 2, 3, 4, 5]) toast.error(`Error ${n}`);
-    tick(50);
+    await tick(50);
     const visible = [
       ...document.querySelectorAll("[data-sonner-toast][data-visible=true]"),
     ].map((item) => item.querySelector("[role=alert]")?.textContent);
@@ -121,17 +128,17 @@ describe("Toast", () => {
     ["/", "bottom-right"],
     ["/dashboard", "bottom-right"],
     ["/welcome", "bottom-right"],
-  ])("on %s it sits %s", (pathname, position) => {
+  ])("on %s it sits %s", async (pathname, position) => {
     expect(toastPosition(pathname)).toBe(position);
     route.pathname = pathname;
     start();
     toast.error("Error");
-    tick(20);
+    await tick(20);
     const list = document.querySelector<HTMLElement>("[data-sonner-toaster]");
     expect(`${list?.dataset.yPosition}-${list?.dataset.xPosition}`).toBe(
       position,
     );
-    dismiss();
+    await dismiss();
   });
 
   it("keeps every toast in Recent messages, newest first", () => {
@@ -328,13 +335,13 @@ describe("confirmation dialogs", () => {
       onConfirm,
     };
     return (
-      <TooltipProvider>
+      <>
         {typed ? (
           <TypedConfirm {...shared} />
         ) : (
           <ConfirmDialog {...shared} danger={danger} />
         )}
-      </TooltipProvider>
+      </>
     );
   }
   const open = () => {

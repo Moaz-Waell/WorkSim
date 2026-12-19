@@ -1,6 +1,7 @@
 import * as idb from "idb-keyval";
 
 import type { Api } from "../../ports";
+import { withSilentRefresh } from "../silent-refresh";
 
 import { createMockApi } from "./create-api";
 import { createPersistence } from "./engine/persistence";
@@ -19,13 +20,15 @@ export async function createBrowserMockApi(): Promise<Api> {
     });
     const { installDevHook } = await import("./dev-hook");
     installDevHook(engine, settings);
-    return createMockApi(engine);
+    return withSilentRefresh(createMockApi(engine));
   }
-  return createMockApi(
-    new SimEngine({
-      persistence: createPersistence(idb),
-      settings: memorySettings(),
-      latency: true,
-    }),
+  return withSilentRefresh(
+    createMockApi(
+      new SimEngine({
+        persistence: createPersistence(idb),
+        settings: memorySettings(),
+        latency: true,
+      }),
+    ),
   );
 }

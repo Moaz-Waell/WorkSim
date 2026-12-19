@@ -78,6 +78,7 @@ describe("motion tokens (plan §2.7.1)", () => {
   it("the moments with their own timing match the stylesheet", () => {
     expect(css("dur-stamp")).toBe(`${moment.stamp}ms`);
     expect(css("dur-scan")).toBe(`${moment.skeletonScan}ms`);
+    expect(css("dur-reduced")).toBe(`${moment.reduced}ms`);
   });
 });
 
@@ -119,7 +120,7 @@ describe("useReducedMotion", () => {
 });
 
 it("the theme switch takes its timing from the tokens (FU-011)", () => {
-  expect(readText("src/lib/theme/theme.ts")).not.toMatch(
+  expect(readText("src/lib/theme/theme-choice.ts")).not.toMatch(
     /\b280\b|cubic-bezier/,
   );
   expect(readText("src/styles/globals.css")).not.toMatch(

@@ -1,4 +1,4 @@
-import { ApiError, type ApiErrorCode } from "../../../contracts";
+import { ApiError, type ApiErrorCode, type UserRole } from "../../../contracts";
 import type { OperationName } from "../../../ports";
 import { createSeed, DEFAULT_SEED } from "../fixtures/seed";
 
@@ -28,6 +28,8 @@ export interface Context {
   user: UserRow;
   now: number;
   clockOf(enrollment: EnrollmentRow): ClockService;
+  /** Ends the session of the caller. */
+  signOut(): void;
 }
 
 type Work<T> = (context: Context) => T;
@@ -100,7 +102,21 @@ export class SimEngine {
     return result;
   }
 
-  private context({ tables, sessionUserId }: EngineState): Context {
+  /** Puts a user of a role into the session, or no one. For the dev hook only. */
+  async signInAs(role: UserRole | null): Promise<void> {
+    await this.load();
+    const state = structuredClone(this.current!);
+    const user = Object.values(state.tables.users).find(
+      (row) => row.role === role,
+    );
+    if (role && !user) throw new Error(`The seed has no ${role}`);
+    state.sessionUserId = user?.id ?? null;
+    this.current = state;
+    await this.persistence.save(state);
+  }
+
+  private context(state: EngineState): Context {
+    const { tables, sessionUserId } = state;
     const user = sessionUserId ? tables.users[sessionUserId] : undefined;
     if (!user) throw new ApiError("SessionExpired");
     return {
@@ -112,6 +128,9 @@ export class SimEngine {
           versions: tables.users[learnerId]!.shiftVersions,
           pauses,
         }),
+      signOut: () => {
+        state.sessionUserId = null;
+      },
     };
   }
 

@@ -14,6 +14,8 @@ import { spring } from "@/design/motion";
 import { useReducedMotion } from "@/lib/theme/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
+import { MotionScope } from "./motion-scope";
+
 interface TabsProps extends Omit<
   ComponentProps<typeof Radix.Root>,
   "value" | "defaultValue"
@@ -38,16 +40,19 @@ export function Tabs({
   const selected = value ?? inner;
   return (
     <TabsContext value={{ selected, markerId: useId() }}>
-      <Radix.Root
-        {...props}
-        value={selected}
-        onValueChange={(next) => {
-          setInner(next);
-          onValueChange?.(next);
-        }}
-        data-variant={variant}
-        className={cn("group/tabs", className)}
-      />
+      {/* Here and not around the marker, which moves to another trigger. */}
+      <MotionScope>
+        <Radix.Root
+          {...props}
+          value={selected}
+          onValueChange={(next) => {
+            setInner(next);
+            onValueChange?.(next);
+          }}
+          data-variant={variant}
+          className={cn("group/tabs", className)}
+        />
+      </MotionScope>
     </TabsContext>
   );
 }

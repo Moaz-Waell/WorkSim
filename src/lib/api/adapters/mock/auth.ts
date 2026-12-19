@@ -36,11 +36,26 @@ function toProfile(
   };
 }
 
+/** 15 minutes, in ms. The mock never ends it by itself: tests inject `TokenExpired`. */
+const ACCESS_TOKEN_LIFE = 900_000;
+
 /** The other operations come with the auth screens (P1.3) and Settings (P9.1). */
 export function mockAuth(
   engine: SimEngine,
-): Pick<AuthApi, "me" | "updateProfile"> {
+): Pick<AuthApi, "me" | "updateProfile" | "refresh" | "logout"> {
   return {
+    refresh: () =>
+      engine.read("auth.refresh", ({ user, now }) => {
+        const { id, fullName, email, emailVerified, role, status } = toProfile(
+          user,
+          now,
+        );
+        return {
+          user: { id, fullName, email, emailVerified, role, status },
+          expiresAt: new Date(now + ACCESS_TOKEN_LIFE).toISOString(),
+        };
+      }),
+    logout: () => engine.write("auth.logout", ({ signOut }) => signOut()),
     me: () => engine.read("auth.me", ({ user, now }) => toProfile(user, now)),
     updateProfile: (body) =>
       engine.write("auth.updateProfile", ({ user, now }) => {

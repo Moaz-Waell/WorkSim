@@ -1,11 +1,18 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { api } from "../client";
 import type { ApiError } from "../contracts";
 import type { Api } from "../ports";
+
+import { onApiError } from "./session-errors";
 
 declare module "@tanstack/react-query" {
   interface Register {
@@ -21,12 +28,16 @@ export const useApi = () => useContext(ApiContext);
 
 const createQueryClient = () =>
   new QueryClient({
+    queryCache: new QueryCache({ onError: onApiError }),
+    mutationCache: new MutationCache({ onError: (error) => onApiError(error) }),
     defaultOptions: {
       queries: {
         // A failure shows at once, with "Try again" (UI-58), instead of after silent retries.
         retry: false,
         staleTime: 30_000,
       },
+      // A second attempt could do the work twice (§4.5).
+      mutations: { retry: false },
     },
   });
 
@@ -36,7 +47,7 @@ interface QueryProviderProps {
   api?: Api;
 }
 
-/** Once in the root layout. */
+/** Once in the layout of the pages that ask for data. */
 export function QueryProvider({
   children,
   api: ports = api,

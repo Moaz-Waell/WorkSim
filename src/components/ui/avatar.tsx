@@ -3,6 +3,7 @@ import { Avatar as Radix } from "radix-ui";
 import { en } from "@/content/strings/en";
 import { ROLE_GLYPHS } from "@/design/glyphs/roles";
 import type { AgentRole } from "@/lib/api/contracts";
+import { initialsOf } from "@/lib/initials";
 import { cn } from "@/lib/utils";
 
 const SIZES = { sm: "size-6", md: "size-8", lg: "size-10" };
@@ -18,13 +19,6 @@ const ROLE_TILES: Record<AgentRole, string> = {
   technical_mentor:
     "bg-role-technical-mentor-tint text-role-technical-mentor-glyph",
 };
-
-/** First letters of the first and last name. */
-export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const picked = words.length > 1 ? [words[0]!, words.at(-1)!] : words;
-  return picked.map((word) => [...word][0]!.toLocaleUpperCase()).join("");
-}
 
 interface SharedProps {
   size?: keyof typeof SIZES;
