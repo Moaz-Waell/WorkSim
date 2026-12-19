@@ -15,7 +15,7 @@
 | # | Skill / plugin | Install in Claude Code | Used for | Phases |
 |---|---|---|---|---|
 | K-1 | **Impeccable** (Paul Bakaus) — 1 skill, 23 commands (`shape`, `critique`, `audit`, `polish`, `typeset`, `animate`, `distill`, `bolder`, `quieter`, `harden` …) plus deterministic anti-pattern detector rules | `npx impeccable install` from the repo root, or `/plugin marketplace add pbakaus/impeccable` then `/plugin install impeccable@impeccable`; then `/impeccable init` (writes `PRODUCT.md` / `DESIGN.md`, which we fill from §2) | Primary anti-slop guardrail. `critique` + `audit` run at the end of every UI task; `polish` before each phase closes | All |
-| K-2 | **unslop** (heydamir) — build mode forces design decisions up front; audit mode scans code for AI tells | `claude plugin install unslop --marketplace heydamir/unslop --scope project` | Second, independent slop audit at phase close (§5 exit criteria) | 1, 4, 7, 9, 12 |
+| K-2 | **unslop** (heydamir) — build mode forces design decisions up front; audit mode scans code for AI tells | Per person, never in project settings: `claude plugin marketplace add "heydamir/unslop#7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd"`, then `claude plugin install unslop@heydamir --scope user` (full steps in `UI_PROGRESS.md` §2) | Second, independent slop audit at phase close (§5 exit criteria) | 1, 4, 7, 9, 12 |
 | K-3 | **frontend-design** (Anthropic, already available as `frontend-design:frontend-design`) | already installed | Baseline aesthetic direction; Impeccable extends it | All |
 | K-4 | **Design-engineering craft skills** already in the account: `audit-suite:emil-design-engineering`, `audit-suite:make-interfaces-feel-better`, `audit-suite:web-animation-design`, `anthropic-skills:ui-animation` | already installed | Easing, springs, interruption, gesture feel, micro-interactions (§2.7) | 0, 4–8 |
 | K-5 | **Web interface guidelines** (Vercel) — `audit-suite:web-design-guidelines` | already installed | Forms, focus, hit areas, `prefers-*` media, number formatting | All |
@@ -23,10 +23,12 @@
 | K-7 | **GSAP official skills** (`greensock/gsap-skills`: `gsap-core`, `gsap-react`, `gsap-scrolltrigger`, `gsap-plugins`) | `npx skills add https://github.com/greensock/gsap-skills` | `useGSAP` cleanup, ScrollTrigger, SplitText, DrawSVG | 1, 3, 8 |
 | K-8 | **Motion docs MCP** (`https://mcp.motion.dev`) | `claude mcp add --transport http motion https://mcp.motion.dev` | Version-accurate Motion API (layout, `AnimatePresence`, springs) | 0, 4–8 |
 | K-9 | **React Three Fiber skill** (`CloudAI-X/threejs-skills` → `threejs-react-three-fiber`, targets R3F 9 + drei 10, React 19) | `npx skills add https://github.com/CloudAI-X/threejs-skills --skill threejs-react-three-fiber` | Landing hero and onboarding scenes, `frameloop="demand"`, adaptive DPR | 1, 3 |
-| K-10 | **Playwright MCP** (Microsoft, official Claude plugin) | `/plugin install playwright` (marketplace) or `claude mcp add playwright -- npx @playwright/mcp@latest --caps=testing` | Exploratory driving and screenshots while building; **permanent checks go into `@playwright/test`** | All |
-| K-11 | **Next.js DevTools MCP** (Next 16) | `claude mcp add next-devtools -- npx next-devtools-mcp@latest` | Reads build/runtime errors and route info from the running dev server | All |
+| K-10 | **Playwright MCP** (Microsoft, official Claude plugin) | `claude mcp add -s project playwright -- npx -y @playwright/mcp@0.0.88 --caps=testing` | Exploratory driving and screenshots while building; **permanent checks go into `@playwright/test`** | All |
+| K-11 | **Next.js DevTools MCP** (Next 16) | `claude mcp add -s project next-devtools -- npx -y next-devtools-mcp@0.4.2` | Reads build/runtime errors and route info from the running dev server | All |
 | K-12 | **Context7** (already connected) | already connected | Pin-accurate docs for Next 16, Tailwind 4, shadcn, dnd-kit, Monaco | All |
 | K-13 | **superpowers:verification-before-completion** and **superpowers:test-driven-development** (already installed) | already installed | No "done" without passing evidence; mock-engine rules written test-first | All |
+
+Supply-chain rule: committed project configuration never runs unpinned third-party code. MCP servers started through `npx` use an exact version, never `@latest`. A third-party plugin is enabled in project settings only when it is pinned to a reviewed release tag; a plugin that has no release tags, or that ships executable hooks or scripts, is installed per person at a reviewed commit SHA. Reviewed versions and SHAs are recorded in `UI_PROGRESS.md` §2, and the diff is reviewed before any of them changes.
 
 Rule for Claude Code: a skill gives advice; this plan and the SRS decide. Where a skill contradicts §2 (for example, it suggests a font or colour outside the tokens), §2 wins and the conflict is noted in the Completion Report.
 
@@ -948,7 +950,7 @@ Each task is one Claude Code prompt. A task is complete only when its acceptance
 ### Phase 1 — Public & authentication
 | Task | Scope | Acceptance criteria |
 |---|---|---|
-| **P1.1** Landing structure | S-01 sections 1, 2 (poster), 4–8 with real component fragments, IL-14, copy from §3.3 | Snapshots; axe; 360 px; no WS-SLOP violations (unslop audit attached); each person who runs the audit has installed unslop in their own user settings at the reviewed commit (`UI_PROGRESS.md` §2) |
+| **P1.1** Landing structure | S-01 sections 1, 2 (poster), 4–8 with real component fragments, IL-14, copy from §3.3 | Snapshots; axe; 360 px; no WS-SLOP violations (unslop audit attached); the person running the audit has unslop installed in their user settings at the reviewed commit (K-2, `UI_PROGRESS.md` §2) |
 | **P1.2** Landing motion & 3D | 3D-01 R3F scene, GSAP ScrollTrigger story (section 3), SplitText headlines, fallbacks | Poster = LCP; reduced-motion static story; no console errors; scene chunk lazy; FPS sampling ≥ 50 on 1280 × 720 (Chromium) |
 | **P1.3** Auth flows | S-10 – S-15, S-73, unverified banner, mock IdentityService (lockout, tokens, cooldowns) | All auth specs (§4.8.2 Phase 1) green |
 
@@ -1020,7 +1022,7 @@ Each task is one Claude Code prompt. A task is complete only when its acceptance
 |---|---|---|
 | **P12.1** Accessibility & keyboard | Full axe sweep (every state, both themes), manual keyboard checklist, screen-reader spot checks (NVDA/VoiceOver notes) | 0 critical/serious; checklist attached |
 | **P12.2** Cross-browser, visual, performance | All projects incl. Edge; refreshed baselines; bundle and Web Vitals budgets (§4.6) | Matrix green; budgets met or documented |
-| **P12.3** Critical path & handover | NFR-25 critical-path spec; final Impeccable `polish`/`audit` + unslop audit; port contract suite; integration guide for `API_MODE=http` | All green; handover section in `UI_PROGRESS.md` |
+| **P12.3** Critical path & handover | NFR-25 critical-path spec; final Impeccable `polish`/`audit` + unslop audit; port contract suite; integration guide for `API_MODE=http` | All green; unslop audit run at the reviewed commit (K-2) and attached; handover section in `UI_PROGRESS.md` |
 
 **Total: 35 prompts** (Tier-2 kept, D-UI-09). **Prototype-first ordering** (if the team needs a demo before Week 15): P0.1 – P0.6 → P1.3 → P2.1 – P2.2 → P3.1 – P3.2 → P4.1 – P4.3 → P5.1 – P5.3 → P6.1 → P7.1 – P7.2 → P8.2 → P9.2, then the rest.
 

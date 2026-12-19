@@ -254,7 +254,7 @@ No UI or functional requirement is implemented yet. P0.1 delivers the harness on
 | FU-004 | Low      | `eslint` 9 is marked deprecated on npm; moving to 10 needs a plan change                                                                                                                                  | P12.2             | Not started |
 | FU-005 | Low      | Plan inconsistency: `--surface-raised` in Paper is `#FFFFFF` (§2.2.1), while WS-SLOP-09 bans pure white                                                                                                   | Team, before P0.2 | Not started |
 | FU-006 | Medium   | `next` 16.5.3 is already published; the plan pins 16.5.2. Check whether 16.5.3 carries security fixes and decide on an upgrade                                                                            | Team              | Not started |
-| FU-007 | Low      | Copy the P1.1 change into the master plan, and update its K-2 install command (§1.1), which still uses `--scope project`                                                                                  | Team, before P1.1 | Not started |
+| FU-007 | Low      | Copy the P1.1 change into the master plan, and update its K-2 install command (§1.1), which still uses `--scope project`                                                                                  | Team, before P1.1 | Done        |
 
 ## 8. Decisions & Deviations Log
 
@@ -266,7 +266,7 @@ No UI or functional requirement is implemented yet. P0.1 delivers the harness on
 | 2026-12-19 | TypeScript stays on 5.9.3 as planned: `typescript-eslint` supports versions below 6.1 only                                                                                                                                                     | Pending                      | §1.2                  |
 | 2026-12-19 | The skip link has an explicit `tabIndex={0}`, because Safari leaves plain links out of the Tab order                                                                                                                                           | Pending                      | §4.7                  |
 | 2026-12-19 | Of the GSAP skills, only the four named in K-7 were installed                                                                                                                                                                                  | Pending                      | §1.1                  |
-| 2026-12-19 | The Playwright and Next.js DevTools MCP servers are pinned to exact versions in `.mcp.json` instead of `@latest`, so a new release never runs unreviewed                                                                                       | Pending                      | §1.1 (K-10, K-11)     |
+| 2026-12-19 | The Playwright and Next.js DevTools MCP servers are pinned to exact versions in `.mcp.json` instead of `@latest`, so a new release never runs unreviewed                                                                                       | Approved (2026-12-19, Moaz)  | §1.1 (K-10, K-11)     |
 | 2026-12-19 | unslop removed from the project settings: the repository has no release tags and ships executable scripts. It becomes a per-person install at reviewed commit `7b01aa91a3f0`, required by the P1.1 acceptance criteria                         | Team (request of 2026-12-19) | §1.1 (K-2), §5 (P1.1) |
 
 ## 9. Contract Gaps (frontend ↔ backend)
