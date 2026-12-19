@@ -43,21 +43,24 @@ export function oklchToRgb(value: string): Rgb {
 }
 
 /**
- * `color-mix(in oklch, first share, second)` for two opaque oklch() colours, with the
- * hue on the shorter arc, as CSS Color 5 does it. Returns an oklch() string.
+ * `color-mix(in oklab, first share, second)` for two opaque oklch() colours. Returns an
+ * oklch() string.
  */
-export function mixOklch(first: string, share: number, second: string): string {
+export function mixOklab(first: string, share: number, second: string): string {
   const read = (value: string) => {
     const match = OKLCH.exec(value);
     if (!match) throw new Error(`Not an opaque oklch() colour: ${value}`);
-    return match.slice(1).map(Number) as [number, number, number];
+    const [l, c, h] = match.slice(1).map(Number) as [number, number, number];
+    const angle = (h * Math.PI) / 180;
+    return [l, c * Math.cos(angle), c * Math.sin(angle)] as const;
   };
-  const [l1, c1, h1] = read(first);
-  const [l2, c2, h2] = read(second);
-  const arc = ((h2 - h1 + 540) % 360) - 180;
-  const rest = 1 - share;
-  const hue = (h1 + arc * rest + 360) % 360;
-  const parts = [l1 * share + l2 * rest, c1 * share + c2 * rest, hue];
+  const from = read(first);
+  const to = read(second);
+  const mix = (index: 0 | 1 | 2) =>
+    from[index] * share + to[index] * (1 - share);
+  const [a, b] = [mix(1), mix(2)];
+  const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  const parts = [mix(0), Math.hypot(a, b), hue];
   return `oklch(${parts.map((part) => part.toFixed(6)).join(" ")})`;
 }
 

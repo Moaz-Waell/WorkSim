@@ -4,7 +4,7 @@ import { parseThemeTokens, type ThemeName } from "@/design/parse-tokens";
 
 import {
   contrast,
-  mixOklch,
+  mixOklab,
   oklchToRgb,
   rgbToHex,
   type Rgb,
@@ -14,7 +14,7 @@ import { readText } from "../support/files";
 const themes = parseThemeTokens(readText("src/styles/tokens.css"));
 
 const MIX =
-  /^color-mix\(in oklch, var\(--([\w-]+)\) (\d+)%, var\(--([\w-]+)\)\)$/;
+  /^color-mix\(in oklab, var\(--([\w-]+)\) (\d+)%, var\(--([\w-]+)\)\)$/;
 
 /** The opaque oklch() value of a token, through aliases and mixes. */
 function resolve(theme: ThemeName, name: string): string {
@@ -24,7 +24,7 @@ function resolve(theme: ThemeName, name: string): string {
   if (alias) return resolve(theme, alias);
   const [, first, share, second] = MIX.exec(token.value) ?? [];
   return first && second
-    ? mixOklch(
+    ? mixOklab(
         resolve(theme, first),
         Number(share) / 100,
         resolve(theme, second),
@@ -111,7 +111,7 @@ describe("danger hover and backdrop", () => {
       const value = (name: string) =>
         themes[theme].find((token) => token.name === name)?.value;
       expect(value("danger-hover")).toBe(
-        "color-mix(in oklch, var(--danger) 86%, var(--ink))",
+        "color-mix(in oklab, var(--danger) 86%, var(--ink))",
       );
       expect(value("backdrop")).toBe(
         theme === "light"

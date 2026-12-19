@@ -18,7 +18,7 @@ test.describe("Toast", () => {
   for (const [kind, role] of [
     ["success", "status"],
     ["info", "status"],
-    ["warning", "alert"],
+    ["warning", "status"],
     ["error", "alert"],
   ] as const) {
     test(`${kind}: role ${role}, above the page, passes axe`, async ({

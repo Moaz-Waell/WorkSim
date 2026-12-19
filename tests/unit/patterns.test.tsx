@@ -71,7 +71,7 @@ describe("Toast", () => {
   it.each([
     ["success", "status"],
     ["info", "status"],
-    ["warning", "alert"],
+    ["warning", "status"],
     ["error", "alert"],
   ] as const)("%s has the role %s", (kind, role) => {
     start();

@@ -49,7 +49,7 @@ const KINDS: Record<MessageKind, KindStyle> = {
   warning: {
     icon: WarningIcon,
     ink: "text-warning",
-    role: "alert",
+    role: "status",
     life: Infinity,
   },
   error: {
