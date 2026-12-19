@@ -948,7 +948,7 @@ Each task is one Claude Code prompt. A task is complete only when its acceptance
 ### Phase 1 — Public & authentication
 | Task | Scope | Acceptance criteria |
 |---|---|---|
-| **P1.1** Landing structure | S-01 sections 1, 2 (poster), 4–8 with real component fragments, IL-14, copy from §3.3 | Snapshots; axe; 360 px; no WS-SLOP violations (unslop audit attached) |
+| **P1.1** Landing structure | S-01 sections 1, 2 (poster), 4–8 with real component fragments, IL-14, copy from §3.3 | Snapshots; axe; 360 px; no WS-SLOP violations (unslop audit attached); each person who runs the audit has installed unslop in their own user settings at the reviewed commit (`UI_PROGRESS.md` §2) |
 | **P1.2** Landing motion & 3D | 3D-01 R3F scene, GSAP ScrollTrigger story (section 3), SplitText headlines, fallbacks | Poster = LCP; reduced-motion static story; no console errors; scene chunk lazy; FPS sampling ≥ 50 on 1280 × 720 (Chromium) |
 | **P1.3** Auth flows | S-10 – S-15, S-73, unverified banner, mock IdentityService (lockout, tokens, cooldowns) | All auth specs (§4.8.2 Phase 1) green |
 
