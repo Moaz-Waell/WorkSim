@@ -5,7 +5,7 @@ colors:
   canvas: "#F2F6F9"
   surface: "#FBFDFE"
   surface-sunken: "#E9EFF3"
-  surface-raised: "#FFFFFF"
+  surface-raised: "#FDFEFF"
   ink: "#151E29"
   ink-muted: "#515963"
   ink-subtle: "#6E757E"
@@ -137,7 +137,7 @@ Tinted paper and ink neutrals, one Prussian primary and one safety-orange accent
 | `--canvas`                                          | App background                                                                                                 | `oklch(0.972 0.006 240)` `#F2F6F9`                                                                    | `oklch(0.18 0.018 255)` `#0C1219`                                                                    |
 | `--surface`                                         | Panels, sheets                                                                                                 | `oklch(0.992 0.003 240)` `#FBFDFE`                                                                    | `oklch(0.215 0.02 255)` `#131A23`                                                                    |
 | `--surface-sunken`                                  | Wells, console, table stripes                                                                                  | `oklch(0.948 0.008 240)` `#E9EFF3`                                                                    | `oklch(0.155 0.016 255)` `#080D13`                                                                   |
-| `--surface-raised`                                  | Popovers, dialogs, dragged card                                                                                | `oklch(1 0 0)` `#FFFFFF`                                                                              | `oklch(0.25 0.022 255)` `#1B222C`                                                                    |
+| `--surface-raised`                                  | Popovers, dialogs, dragged card                                                                                | `oklch(0.997 0.002 240)` `#FDFEFF` (never pure white, WS-SLOP-09)                                     | `oklch(0.25 0.022 255)` `#1B222C`                                                                    |
 | `--ink`                                             | Primary text                                                                                                   | `oklch(0.23 0.025 255)` `#151E29`                                                                     | `oklch(0.93 0.01 240)` `#E2E9EE`                                                                     |
 | `--ink-muted`                                       | Secondary text                                                                                                 | `oklch(0.46 0.02 255)` `#515963`                                                                      | `oklch(0.75 0.015 245)` `#A6AFB7`                                                                    |
 | `--ink-subtle`                                      | Placeholders, disabled text, decorative labels (≥ 3:1 only)                                                    | `oklch(0.56 0.016 255)` `#6E757E`                                                                     | `oklch(0.63 0.016 245)` `#818A92`                                                                    |
