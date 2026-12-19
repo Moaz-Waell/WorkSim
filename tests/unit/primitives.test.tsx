@@ -61,6 +61,22 @@ describe("Button", () => {
     );
   });
 
+  it("keeps the same element, and its focus, when the reason goes away", () => {
+    const button = (reason?: string) => (
+      <TooltipProvider>
+        <Button disabledReason={reason}>Submit PR</Button>
+      </TooltipProvider>
+    );
+    const { rerender } = render(button("Run the tests first."));
+    const blocked = screen.getByRole("button", { name: "Submit PR" });
+    blocked.focus();
+    rerender(button());
+    expect(screen.getByRole("button", { name: "Submit PR" })).toBe(blocked);
+    expect(document.activeElement).toBe(blocked);
+    expect(blocked.hasAttribute("aria-disabled")).toBe(false);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
   it("names an icon-only button", () => {
     render(
       <TooltipProvider>

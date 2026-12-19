@@ -12,6 +12,8 @@ test.beforeEach(async ({ page }) => {
   const response = await page.goto("/dev/design-system");
   expect(response?.status()).toBe(200);
   await page.evaluate(() => document.fonts.ready);
+  // They come 300 ms after the page (UI-59), and change its height.
+  await expect(page.locator("[data-skeleton]")).toHaveCount(10);
 });
 
 test("shows a swatch for every colour token", async ({ page }) => {
@@ -60,6 +62,16 @@ const OVERLAYS: Record<string, (page: Page) => Promise<void>> = {
   "dialog-focus-task": (page) => button(page, "Open focus-task dialog").click(),
   "sheet-420": (page) => button(page, "Open 420 px sheet").click(),
   "sheet-560": (page) => button(page, "Open 560 px sheet").click(),
+  "dialog-title-block": (page) => button(page, "Submit a PR").click(),
+  "dialog-typed": (page) => button(page, "Delete an account").click(),
+  toasts: async (page) => {
+    for (const kind of ["success", "info", "warning", "error"]) {
+      await button(page, `Show ${kind} toast`).press("Enter");
+    }
+    await expect(
+      page.locator("[data-sonner-toast][data-visible=true]"),
+    ).toHaveCount(3);
+  },
 };
 
 for (const [name, open] of Object.entries(OVERLAYS)) {

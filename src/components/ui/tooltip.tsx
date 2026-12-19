@@ -26,7 +26,8 @@ export const tooltipStyles = cn(
 );
 
 interface TooltipProps {
-  label: string;
+  /** Without a label the tooltip stays closed. */
+  label: string | undefined;
   shortcut?: string[];
   side?: ComponentProps<typeof Radix.Content>["side"];
   /** The one element that the tooltip describes. */
@@ -47,7 +48,7 @@ export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
   };
 
   return (
-    <Radix.Root open={open} onOpenChange={changeOpen}>
+    <Radix.Root open={open && Boolean(label)} onOpenChange={changeOpen}>
       <Radix.Trigger asChild ref={trigger}>
         {children}
       </Radix.Trigger>

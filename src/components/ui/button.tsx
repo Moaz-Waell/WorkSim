@@ -48,18 +48,19 @@ function Spinner({ className }: { className?: string }) {
   );
 }
 
-export function Button({
-  variant = "primary",
-  size = "md",
-  icon,
-  loading = false,
-  disabled,
-  disabledReason,
-  className,
-  children,
-  onClick,
-  ...props
-}: ButtonProps) {
+export function Button(allProps: ButtonProps) {
+  const {
+    variant = "primary",
+    size = "md",
+    icon,
+    loading = false,
+    disabled,
+    disabledReason,
+    className,
+    children,
+    onClick,
+    ...props
+  } = allProps;
   const inert = loading || Boolean(disabledReason);
   const button = (
     <button
@@ -98,7 +99,9 @@ export function Button({
       {loading && <span className="sr-only">{en["state.loading"]}</span>}
     </button>
   );
-  return disabledReason ? (
+  // Also wrapped while the reason is undefined: without it, React would replace the button
+  // when the reason goes away, and the keyboard focus would be lost.
+  return "disabledReason" in allProps ? (
     <Tooltip label={disabledReason}>{button}</Tooltip>
   ) : (
     button

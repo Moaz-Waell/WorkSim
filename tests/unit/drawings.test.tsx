@@ -1,0 +1,141 @@
+import { readdirSync } from "node:fs";
+
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { Avatar } from "@/components/ui/avatar";
+import { en } from "@/content/strings/en";
+import { Stamp, type StampKind } from "@/design/drafting/stamp";
+import { COLUMN_GLYPHS } from "@/design/glyphs/columns";
+import { ROLE_GLYPHS } from "@/design/glyphs/roles";
+import { TICKET_GLYPHS } from "@/design/glyphs/tickets";
+import { EmptyTable } from "@/design/illustrations/empty-table";
+import { JammedPlotter } from "@/design/illustrations/jammed-plotter";
+import { MisplacedSheet } from "@/design/illustrations/misplaced-sheet";
+import { ViewportSheet } from "@/design/illustrations/viewport-sheet";
+import type { AgentRole } from "@/lib/api/contracts";
+
+import { fromRoot } from "../support/files";
+
+afterEach(cleanup);
+
+const ILLUSTRATIONS = {
+  EmptyTable,
+  MisplacedSheet,
+  JammedPlotter,
+  ViewportSheet,
+};
+
+/** An attribute paints with the text colour, with nothing, or with a token. */
+const PAINT = /^(?:none|currentColor|var\(--[\w-]+\)|url\(#.+\))$/;
+
+function expectTokenPaint(container: HTMLElement) {
+  for (const element of container.querySelectorAll("*")) {
+    for (const name of ["fill", "stroke", "color", "stop-color"]) {
+      const value = element.getAttribute(name);
+      if (value !== null)
+        expect(value, `${name} on ${element.tagName}`).toMatch(PAINT);
+    }
+  }
+}
+
+describe("glyphs", () => {
+  const sheets = { ROLE_GLYPHS, TICKET_GLYPHS, COLUMN_GLYPHS };
+
+  it.each([
+    ["ROLE_GLYPHS", 7],
+    ["TICKET_GLYPHS", 4],
+    ["COLUMN_GLYPHS", 6],
+  ] as const)(
+    "%s has %i decorative drawings in the text colour",
+    (name, count) => {
+      const glyphs = Object.values(sheets[name]);
+      expect(glyphs).toHaveLength(count);
+      for (const Glyph of glyphs) {
+        const { container } = render(<Glyph />);
+        expect(
+          container.querySelector("svg")?.getAttribute("aria-hidden"),
+        ).toBe("true");
+        expectTokenPaint(container);
+        cleanup();
+      }
+    },
+  );
+});
+
+describe.each(Object.entries(ILLUSTRATIONS))("%s", (_, Drawing) => {
+  it("has 1.5 px strokes, the text colour and one accent", () => {
+    const { container } = render(<Drawing />);
+    const svg = container.querySelector("svg")!;
+    expect(svg.getAttribute("stroke-width")).toBe("1.5");
+    expect(svg.getAttribute("stroke")).toBe("currentColor");
+    expect(
+      container.querySelectorAll("circle[fill='var(--signal)']"),
+    ).toHaveLength(1);
+    expectTokenPaint(container);
+  });
+
+  it("is decorative unless it gets a title", () => {
+    const { container, getByRole } = render(
+      <>
+        <Drawing />
+        <Drawing title="A drawing" />
+      </>,
+    );
+    expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
+    expect(getByRole("img", { name: "A drawing" })).toBeTruthy();
+  });
+
+  it("animates only when motion is safe, and not at all without `draw`", () => {
+    const { container } = render(<Drawing />);
+    const animated = [...container.querySelectorAll("[class*=animate-]")];
+    expect(animated.length).toBeGreaterThan(3);
+    for (const element of animated) {
+      expect(element.getAttribute("class")).toMatch(
+        /^motion-safe:group-data-draw\/drawing:animate-(?:draw|appear)$/,
+      );
+    }
+    cleanup();
+    const still = render(<Drawing draw={false} />).container;
+    expect(still.querySelector("svg")?.hasAttribute("data-draw")).toBe(false);
+  });
+});
+
+it("every illustration file is covered here", () => {
+  const files = readdirSync(fromRoot("src/design/illustrations")).filter(
+    (file) => file !== "illustration.tsx",
+  );
+  expect(files).toHaveLength(Object.keys(ILLUSTRATIONS).length);
+});
+
+describe("Stamp", () => {
+  const kinds: StampKind[] = [
+    "approved",
+    "changes",
+    "merged",
+    "void",
+    "recorded",
+  ];
+
+  it.each(kinds)("%s is a word, and lands only when it arrives", (kind) => {
+    const { container } = render(<Stamp kind={kind} />);
+    expect(container.textContent).toBe(en[`stamp.${kind}`]);
+    expect(container.innerHTML).not.toContain("animate-");
+    cleanup();
+    const arriving = render(<Stamp kind={kind} arriving />).container;
+    expect(arriving.innerHTML).toContain("motion-safe:animate-stamp");
+  });
+});
+
+describe("Avatar of an agent", () => {
+  it.each(Object.keys(ROLE_GLYPHS) as AgentRole[])("%s", (role) => {
+    const { container, getByRole } = render(<Avatar agent={role} />);
+    const tile = getByRole("img", { name: en[`role.${role}`] });
+    expect(tile.className).toContain(`bg-role-${role.replace("_", "-")}-tint`);
+    // Only the glyph: no initials and no presence dot.
+    expect(tile.children).toHaveLength(1);
+    expect(container.textContent).toBe("");
+  });
+});

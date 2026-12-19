@@ -1,27 +1,54 @@
 "use client";
 
+import * as m from "motion/react-m";
 import { Tabs as Radix } from "radix-ui";
-import type { ComponentProps } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type ComponentProps,
+} from "react";
 
+import { spring } from "@/design/motion";
+import { useReducedMotion } from "@/lib/theme/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
-interface TabsProps extends ComponentProps<typeof Radix.Root> {
+interface TabsProps extends Omit<
+  ComponentProps<typeof Radix.Root>,
+  "value" | "defaultValue"
+> {
   /** Underline for pages, segmented for panels. */
   variant?: "underline" | "segmented";
+  value?: string;
+  defaultValue?: string;
 }
 
-/** The selected marker does not move yet; P0.4 animates it. */
+const TabsContext = createContext({ selected: "", markerId: "" });
+
 export function Tabs({
   variant = "underline",
+  value,
+  defaultValue = "",
+  onValueChange,
   className,
   ...props
 }: TabsProps) {
+  const [inner, setInner] = useState(defaultValue);
+  const selected = value ?? inner;
   return (
-    <Radix.Root
-      {...props}
-      data-variant={variant}
-      className={cn("group/tabs", className)}
-    />
+    <TabsContext value={{ selected, markerId: useId() }}>
+      <Radix.Root
+        {...props}
+        value={selected}
+        onValueChange={(next) => {
+          setInner(next);
+          onValueChange?.(next);
+        }}
+        data-variant={variant}
+        className={cn("group/tabs", className)}
+      />
+    </TabsContext>
   );
 }
 
@@ -33,7 +60,8 @@ export function TabsList({
     <Radix.List
       {...props}
       className={cn(
-        "flex",
+        // Its own stacking context: the marker lies above the list and below every label.
+        "isolate flex",
         "group-data-[variant=underline]/tabs:gap-5 group-data-[variant=underline]/tabs:border-b group-data-[variant=underline]/tabs:border-line-strong",
         "group-data-[variant=segmented]/tabs:inline-flex group-data-[variant=segmented]/tabs:gap-0.5 group-data-[variant=segmented]/tabs:rounded-md group-data-[variant=segmented]/tabs:border group-data-[variant=segmented]/tabs:border-line-strong group-data-[variant=segmented]/tabs:bg-surface-sunken group-data-[variant=segmented]/tabs:p-0.5",
         className,
@@ -42,21 +70,51 @@ export function TabsList({
   );
 }
 
+/** Marks the selected tab. It slides to the next one, or jumps under reduced motion. */
+function Marker() {
+  const { selected, markerId } = useContext(TabsContext);
+  const reduced = useReducedMotion();
+  const className = cn(
+    "absolute -z-1",
+    "group-data-[variant=underline]/tabs:inset-x-0 group-data-[variant=underline]/tabs:bottom-0 group-data-[variant=underline]/tabs:h-0.5 group-data-[variant=underline]/tabs:bg-primary",
+    "group-data-[variant=segmented]/tabs:-inset-px group-data-[variant=segmented]/tabs:rounded-sm group-data-[variant=segmented]/tabs:border group-data-[variant=segmented]/tabs:border-line-input group-data-[variant=segmented]/tabs:bg-surface-raised",
+  );
+  if (reduced) {
+    return <span aria-hidden data-tab-marker className={className} />;
+  }
+  return (
+    <m.span
+      aria-hidden
+      data-tab-marker
+      layoutId={markerId}
+      // Only a new selection moves it, not a layout shift elsewhere on the page.
+      layoutDependency={selected}
+      transition={spring.soft}
+      className={className}
+    />
+  );
+}
+
 export function TabsTrigger({
   className,
+  children,
   ...props
 }: ComponentProps<typeof Radix.Trigger>) {
+  const { selected } = useContext(TabsContext);
   return (
     <Radix.Trigger
       {...props}
       className={cn(
-        "type-body-strong inline-flex items-center gap-1.5 rounded-sm border border-transparent text-ink-muted hover:text-ink active:text-primary data-[state=active]:text-ink disabled:text-ink-subtle",
-        "group-data-[variant=underline]/tabs:relative group-data-[variant=underline]/tabs:-mb-px group-data-[variant=underline]/tabs:h-10 group-data-[variant=underline]/tabs:px-1",
-        "after:absolute after:inset-x-0 after:bottom-0 after:hidden after:h-0.5 after:bg-line-input group-data-[variant=underline]/tabs:hover:after:block group-data-[variant=underline]/tabs:data-[state=active]:after:block group-data-[variant=underline]/tabs:data-[state=active]:after:bg-primary group-data-[variant=underline]/tabs:disabled:after:hidden",
-        "group-data-[variant=segmented]/tabs:h-7 group-data-[variant=segmented]/tabs:px-3 group-data-[variant=segmented]/tabs:data-[state=active]:border-line-input group-data-[variant=segmented]/tabs:data-[state=active]:bg-surface-raised",
+        "type-body-strong relative inline-flex items-center gap-1.5 rounded-sm border border-transparent text-ink-muted hover:text-ink active:text-primary data-[state=active]:text-ink disabled:text-ink-subtle",
+        "group-data-[variant=underline]/tabs:-mb-px group-data-[variant=underline]/tabs:h-10 group-data-[variant=underline]/tabs:px-1",
+        "after:absolute after:inset-x-0 after:bottom-0 after:-z-2 after:hidden after:h-0.5 after:bg-line-input group-data-[variant=underline]/tabs:hover:after:block group-data-[variant=underline]/tabs:disabled:after:hidden",
+        "group-data-[variant=segmented]/tabs:h-7 group-data-[variant=segmented]/tabs:px-3",
         className,
       )}
-    />
+    >
+      {props.value === selected && <Marker />}
+      {children}
+    </Radix.Trigger>
   );
 }
 

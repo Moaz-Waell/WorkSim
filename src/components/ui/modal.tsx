@@ -44,6 +44,8 @@ export const modalTitleStyles = "type-heading-lg break-words";
 
 export interface ModalContentProps {
   title: string;
+  /** Replaces the plain title, for example with a TitleBlock around it. */
+  header?: (title: ReactNode) => ReactNode;
   description?: string;
   /** What happens if the user goes on, in one bold sentence. */
   consequence?: string;
@@ -65,6 +67,7 @@ interface ModalProps extends ModalContentProps {
 
 export function Modal({
   title,
+  header = (heading) => heading,
   description,
   consequence,
   children,
@@ -112,7 +115,13 @@ export function Modal({
           origin.focus();
         }}
         onEscapeKeyDown={keepOpenWhen(busy)}
-        onInteractOutside={keepOpenWhen(busy || !closeOnBackdrop)}
+        onInteractOutside={(event) => {
+          // Dismissing a toast is not a press on the backdrop.
+          const onToast =
+            event.target instanceof Element &&
+            event.target.closest("[data-sonner-toaster]");
+          keepOpenWhen(busy || !closeOnBackdrop || Boolean(onToast))(event);
+        }}
         style={{ zIndex: layer }}
         className={cn(
           "fixed flex flex-col bg-surface-raised text-ink shadow-elev-3",
@@ -121,9 +130,9 @@ export function Modal({
       >
         <LayerProvider layer={layer}>
           <ModalFrame
-            title={
-              <Radix.Title className={modalTitleStyles}>{title}</Radix.Title>
-            }
+            title={header(
+              <Radix.Title className={modalTitleStyles}>{title}</Radix.Title>,
+            )}
             footer={footer}
           >
             {(description || consequence) && (

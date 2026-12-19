@@ -1,3 +1,4 @@
+import { cssEase, duration, ease } from "@/design/motion";
 import type { UiTheme } from "@/lib/api/contracts";
 
 import {
@@ -23,10 +24,6 @@ export const THEME_CHOICES = [
   "dark",
 ] as const satisfies readonly UiTheme[];
 
-/** `dur-moderate` and `ease-standard` of plan §2.7.1; P0.4 turns them into tokens. */
-const SWITCH_MS = 280;
-const SWITCH_EASING = "cubic-bezier(0.2, 0, 0, 1)";
-
 export const themeStore = createPreferenceStore<UiTheme>(
   localStoragePersistence<UiTheme>(THEME_KEY, THEME_CHOICES),
 );
@@ -40,11 +37,21 @@ export const reduceMotionStore = createPreferenceStore<ReduceMotion>(
 
 const darkQuery = () => matchMedia("(prefers-color-scheme: dark)");
 
+const reduceQuery = () => matchMedia("(prefers-reduced-motion: reduce)");
+
 export function prefersReducedMotion(): boolean {
-  return (
-    reduceMotionStore.get() === "always" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  return reduceMotionStore.get() === "always" || reduceQuery().matches;
+}
+
+/** Reports changes of the OS preference and of the setting. Returns a cleanup. */
+export function onReducedMotionChange(listener: () => void): () => void {
+  const query = reduceQuery();
+  query.addEventListener("change", listener);
+  const stopSetting = reduceMotionStore.subscribe(listener);
+  return () => {
+    query.removeEventListener("change", listener);
+    stopSetting();
+  };
 }
 
 function resolvedTheme(): "light" | "dark" {
@@ -116,7 +123,7 @@ function animateSwitch({ x, y }: Point): void {
     applyTheme();
     crossfadeTimer = setTimeout(
       () => root.removeAttribute("data-theme-crossfade"),
-      SWITCH_MS,
+      duration.moderate,
     );
     return;
   }
@@ -135,8 +142,8 @@ function animateSwitch({ x, y }: Point): void {
           ],
         },
         {
-          duration: SWITCH_MS,
-          easing: SWITCH_EASING,
+          duration: duration.moderate,
+          easing: cssEase(ease.standard),
           pseudoElement: "::view-transition-new(root)",
         },
       );

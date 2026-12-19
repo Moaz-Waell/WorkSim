@@ -1,5 +1,5 @@
 /*
- * Design tokens, UI_FRONTEND_PLAN.md §2.2, §2.4 and §2.5. This file is the only
+ * Design tokens, UI_FRONTEND_PLAN.md §2.2, §2.4, §2.5 and §2.7.1. This file is the only
  * place where values are set: DESIGN.md and the contrast test are checked against it.
  * The comment after each colour is its sRGB hex equivalent.
  *
@@ -202,6 +202,28 @@
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1536px;
+
+  /* Motion (§2.7.1), the same values as src/design/motion.ts */
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --dur-moderate: 280ms;
+  --dur-slow: 420ms;
+  --dur-story-min: 700ms;
+  --dur-story-max: 1200ms;
+  --dur-stamp: 240ms;
+  --dur-scan: 1600ms;
+  --ease-*: initial;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-draft: cubic-bezier(0.65, 0, 0.35, 1);
+  --spring-snap-stiffness: 520;
+  --spring-snap-damping: 40;
+  --spring-snap-mass: 0.9;
+  --spring-soft-stiffness: 260;
+  --spring-soft-damping: 32;
+  --stagger-list: 24ms;
+  --stagger-list-max: 8;
 }
 
 /* Utilities. The defaults are cleared so that only WorkSim tokens can be used. */

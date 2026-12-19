@@ -1,18 +1,9 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "../fixtures";
-import { DEV_TOOLS_URL } from "../servers";
+import { openGallery } from "../support/gallery";
 
-test.use({ baseURL: DEV_TOOLS_URL });
-
-test.beforeEach(async ({ page }) => {
-  await page.goto("/dev/design-system");
-  // React marks the elements it has hydrated; keys pressed before that are lost.
-  await page.waitForFunction(() => {
-    const last = document.querySelector("#table button");
-    return Object.keys(last ?? {}).some((key) => key.startsWith("__react"));
-  });
-});
+test.beforeEach(({ page }) => openGallery(page));
 
 /** The Paper copy of a section; the Night copy is identical. */
 const paper = (page: Page, id: string) =>
@@ -318,6 +309,8 @@ for (const variant of ["underline", "segmented"]) {
 test("Tooltip: opens at once on focus, after 400 ms on hover", async ({
   page,
 }) => {
+  await page.clock.install({ time: "2026-12-14T08:00:00Z" });
+  await page.clock.pauseAt("2026-12-14T09:00:00Z");
   const trigger = button(page, "Tooltip with keys");
   const tooltip = page.getByRole("tooltip");
   await trigger.focus();
@@ -326,10 +319,13 @@ test("Tooltip: opens at once on focus, after 400 ms on hover", async ({
   await expect(tooltip).toBeHidden();
   await trigger.blur();
 
-  const started = Date.now();
+  // Just after one tooltip closes, the next opens without a delay. Let that pass.
+  await page.clock.runFor(1_000);
   await trigger.hover();
+  await page.clock.runFor(399);
+  await expect(tooltip).toBeHidden();
+  await page.clock.runFor(1);
   await expect(tooltip).toBeVisible();
-  expect(Date.now() - started).toBeGreaterThanOrEqual(395);
 });
 
 test("Popover: Escape closes it and focus returns", async ({ page }) => {

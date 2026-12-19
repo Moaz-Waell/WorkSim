@@ -1,4 +1,6 @@
+import type { SkeletonVariant } from "@/components/patterns/skeleton";
 import type { ThemeName } from "@/design/parse-tokens";
+import type { MessageKind } from "@/lib/messages/recent-messages";
 
 /** Class names are written out in full so that Tailwind finds them. */
 
@@ -108,6 +110,36 @@ export const SECTIONS = [
   { id: "avatar", title: "Avatar" },
   { id: "badge", title: "Badge" },
   { id: "table", title: "Table" },
+  { id: "toast", title: "Toast" },
+  { id: "banner", title: "Banner" },
+  { id: "skeleton", title: "Skeleton" },
+  { id: "empty-state", title: "Empty state" },
+  { id: "error-state", title: "Error state" },
+  { id: "title-block", title: "Title block" },
+  { id: "confirm-dialog", title: "Confirm dialogs" },
+  { id: "status", title: "Status chips" },
+  { id: "agents", title: "Agents" },
+  { id: "glyphs", title: "Glyphs" },
+  { id: "drafting", title: "Drafting motifs" },
+  { id: "illustrations", title: "Illustrations" },
+];
+
+export const TOASTS: { kind: MessageKind; text: string }[] = [
+  { kind: "success", text: "PR submitted. The gate is running." },
+  { kind: "info", text: "Welcome back. Your simulation has resumed." },
+  {
+    kind: "warning",
+    text: "Can't move SIM-14 to In Progress: you already have 2 tickets in progress (WIP limit). Move one back to To Do first.",
+  },
+  { kind: "error", text: "The file was not saved. Try again." },
+];
+
+export const SKELETONS: { variant: SkeletonVariant; count?: number }[] = [
+  { variant: "text" },
+  { variant: "card" },
+  { variant: "table-row", count: 3 },
+  { variant: "board-column", count: 2 },
+  { variant: "editor", count: 8 },
 ];
 
 export const TRACKS = [

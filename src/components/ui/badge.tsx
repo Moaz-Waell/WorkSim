@@ -17,18 +17,25 @@ interface BadgeProps {
   tone?: BadgeTone;
   /** Required with a tone: colour alone never carries the meaning. */
   icon?: ReactNode;
+  /** A full-height strip at the start, such as the hazard stripe. */
+  edge?: ReactNode;
   children: ReactNode;
 }
 
-/** The base for status chips. P0.4 maps the domain values to it. */
-export function Badge({ tone = "neutral", icon, children }: BadgeProps) {
+/** A small label. For a domain status, use StatusChip from the patterns. */
+export function Badge({ tone = "neutral", icon, edge, children }: BadgeProps) {
   return (
     <span
       className={cn(
-        "type-label inline-flex h-5 items-center gap-1 rounded-xs border px-1.5 whitespace-nowrap",
+        "type-label inline-flex h-5 items-center gap-1 overflow-hidden rounded-xs border px-1.5 whitespace-nowrap",
         TONES[tone],
       )}
     >
+      {edge && (
+        <span aria-hidden className="-ml-1.5 h-full">
+          {edge}
+        </span>
+      )}
       {icon && (
         <span aria-hidden className="inline-flex [&>svg]:size-3.5">
           {icon}

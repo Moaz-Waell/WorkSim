@@ -147,7 +147,7 @@ rounded:
 
 # Design System: WorkSim
 
-> Filled from `docs/spec/UI_FRONTEND_PLAN.md` v1.1, §1.3, §1.4 and §2. The plan decides on any conflict. The tokens are implemented: values are set in `src/styles/tokens.css` and `src/styles/typography.css`, and `tests/unit/tokens.sync.test.ts` fails when this file differs from them. The primitives are built in P0.3; the patterns follow in P0.4. In the frontmatter, plain colour names are the Paper theme and names ending in `-night` are the Blueprint night theme.
+> Filled from `docs/spec/UI_FRONTEND_PLAN.md` v1.1, §1.3, §1.4 and §2. The plan decides on any conflict. The tokens are implemented: values are set in `src/styles/tokens.css` and `src/styles/typography.css`, and `tests/unit/tokens.sync.test.ts` fails when this file differs from them. The primitives are built in P0.3, the patterns, glyphs and illustrations in P0.4. In the frontmatter, plain colour names are the Paper theme and names ending in `-night` are the Blueprint night theme.
 
 ## Overview
 
@@ -198,6 +198,8 @@ Tinted paper and ink neutrals, one Prussian primary and one safety-orange accent
 | `--warning` / `--warning-soft` / `--warning-stripe` | Overdue, Blocked, Queued, Needs Update, incident hazard stripe                                                 | `oklch(0.52 0.11 70)` `#915C08` / `oklch(0.955 0.045 88)` `#FDEFCF` / `oklch(0.80 0.15 82)` `#EDB333` | `oklch(0.82 0.12 82)` `#EBBC63` / `oklch(0.29 0.045 80)` `#37290F` / `oklch(0.70 0.13 80)` `#C8942D` |
 | `--danger` / `--danger-soft`                        | Failed, Blocking comment, errors, destructive                                                                  | `oklch(0.53 0.19 27)` `#C22826` / `oklch(0.945 0.028 25)`                                             | `oklch(0.71 0.16 25)` `#F5746D` / `oklch(0.29 0.06 25)` `#451E1C`                                    |
 | `--dusk` / `--dusk-soft`                            | Off Shift, Paused, offline agents                                                                              | `oklch(0.46 0.05 275)` `#505674` / `oklch(0.94 0.018 275)` `#E7EBF8`                                  | `oklch(0.74 0.06 275)` `#9FA8D1` / `oklch(0.27 0.035 275)` `#212538`                                 |
+| `--danger-hover`                                    | Danger buttons, hovered and pressed                                                                            | `color-mix(in oklch, var(--danger) 86%, var(--ink))`                                                  | same                                                                                                 |
+| `--backdrop`                                        | Behind dialogs and sheets                                                                                      | `--ink` at 40 %                                                                                       | `--surface-sunken` at 80 %                                                                           |
 | `--focus`                                           | Focus ring (2 px + 2 px offset)                                                                                | `oklch(0.55 0.17 255)` `#1570D1`                                                                      | `oklch(0.76 0.12 250)` `#73B6FA`                                                                     |
 | `--grid`                                            | Drafting grid lines (marketing/onboarding only)                                                                | `--line` at 55 % opacity                                                                              | `--line` at 70 % opacity                                                                             |
 
@@ -299,17 +301,19 @@ Small radii give the engineering feel. Only dialogs and sheets use 10 px.
 | `spring-soft`   | stiffness 260 · damping 32            | Layout shifts, list reorders               |
 | `stagger-list`  | 24 ms, max 8 items                    | Lists, test rows                           |
 
+The values are in `src/design/motion.ts` and, as CSS variables, in `tokens.css`; a test keeps both equal to the plan. Two moments have their own timing: a stamp lands in 240 ms (MO-05) and a skeleton scan takes 1.6 s (MO-10).
+
 - No bounce or elastic curves. Exit is faster than enter. Anything the user can trigger repeatedly is interruptible.
 - **Motion (`motion/react`)** runs all in-app UI. **GSAP** runs timelines (landing story, line drawing, onboarding unfold, stamps), always inside `useGSAP`, and never animates an element that Motion also animates. **R3F** runs the two 3D scenes only. **CSS** runs hover and focus transitions and the skeleton scan line.
-- **Reduced motion** (the OS asks for it, or the in-app setting is "Always reduce"; the setting cannot switch off an OS preference): transforms become opacity crossfades of at most 120 ms, the scroll story becomes static sections, 3D scenes become SVG posters and spinners become static icons with text. There is no parallax and no looping.
+- **Reduced motion** (the OS asks for it, or the in-app setting is "Always reduce"; the setting cannot switch off an OS preference): transforms become opacity crossfades of at most 120 ms, the scroll story becomes static sections, 3D scenes become SVG posters and spinners become static icons with text. There is no parallax and no looping. Components ask `useReducedMotion()` from `src/lib/theme/use-reduced-motion.ts`; CSS uses `motion-safe:` and `motion-reduce:`. The plain styles are always the finished state.
 
 ## Iconography
 
-Phosphor icons: `regular` in the UI, `bold` for active rail items, `duotone` only inside illustrations. Ticket types, agent roles, Kanban columns and the brand mark use custom glyphs. Every icon-only button has an `aria-label` and a tooltip with the same text.
+Phosphor icons: `regular` in the UI, `bold` for active rail items, `duotone` only inside illustrations. Ticket types, agent roles, Kanban columns and the brand mark use custom glyphs. They live in `src/design/glyphs`: 24-unit grid, 1.5 strokes, `currentColor`, always next to a label. Every icon-only button has an `aria-label` and a tooltip with the same text.
 
 ## Components
 
-Product components live in `src/components/ui` (primitives) and `src/components/patterns` (compositions). Plan §2.9 is the full standard, and `/dev/design-system` shows every variant, size and state in both themes. The primitives are built; the patterns come in P0.4.
+Product components live in `src/components/ui` (primitives) and `src/components/patterns` (compositions). Plan §2.9 is the full standard, and `/dev/design-system` shows every variant, size and state in both themes.
 
 Every control has default, hover, focus-visible, active and disabled states, plus loading, selected and invalid where they apply. The focus ring is 2 px `--focus` with a 2 px offset. Every target is at least 24 × 24 px.
 
@@ -320,18 +324,29 @@ Every control has default, hover, focus-visible, active and disabled states, plu
 - **Field:** label above, then the control, helper, error (icon and `--danger` text) and counter. Input, Textarea, Select and Combobox are 32 or 40 px high with a `--line-input` border and `--radius-sm`; an invalid one has a 2 px `--danger` border.
 - **Select and Combobox:** a raised list with 32 px rows. The chosen row has a tick, the current row the focus outline.
 - **Checkbox, Switch, Toggle group:** a 16 px box in a 24 px target; a 40 × 24 px switch with its state in words; a selected toggle has a 2 px `--primary` border and the soft tint.
-- **Tabs:** underline for pages, segmented for panels.
+- **Tabs:** underline for pages, segmented for panels. The marker slides to the new tab with `spring-soft`; under reduced motion it jumps.
 - **Tooltip, Popover, Kbd:** `--surface-raised` with `--elev-2` and no extra border, because the Night elevation already draws a hairline. Tooltips open after 400 ms, at once on focus.
 - **Dialog and Sheet:** `--elev-3` and `--radius-lg`. Dialogs are 440 (confirm), 560 (form) and 880 px (focus task) wide and do not close on a backdrop press; a destructive confirmation opens with focus on Cancel; sheets are 420 or 560 px. Both use `--backdrop`.
-- **Avatar, Badge, Count:** pills for people and counts only. A badge with a tone always has an icon and a word.
+- **Avatar, Badge, Count:** pills for people and counts only. An agent is a square tile with the glyph of its role on the role tint, never with an online dot. A badge with a tone always has an icon and a word.
 - **Table:** 44 px rows, or 32 px when dense, with a sticky header on `--surface-sunken`. A selected row has a ticked checkbox as well as the tint.
 - **Theme toggle** (`src/components/patterns`): an icon button whose icon, name and tooltip state the choice ("Theme: System").
 
-### Planned (P0.4)
+### Patterns
 
-- **Title block** in dialog headers, the **AI badge** and agent avatars, which never carry an online dot.
-- **Toast and banner:** at most three toasts; errors stay until dismissed. A banner has one icon, one sentence and one action.
-- **Skeleton, empty and error states:** skeletons appear after 300 ms and match the final layout. Empty states offer one next action. Errors give the cause and what to do.
+- **Status chip:** icon + word for every value in `src/design/status.ts`, the only place that maps a status to a label, colour and icon. Only Running moves.
+- **AI badge:** mono "AI" in a 1 px `--ink-muted` border, next to every agent name. Never animated.
+- **Title block:** a title over a ruled row of label and value pairs. It is the header of pages and of dialogs about a record.
+- **Toast:** at most three, 356 px wide, bottom-left on the workspace and bottom-right elsewhere. Success and information leave after 5 s; warnings and errors stay until dismissed. Every toast is kept in Recent messages.
+- **Banner:** full width on the soft tint of its tone, with one icon, one message and at most one action. A stack shows Reconnecting, Paused, Off Shift, Main advanced, Unverified email, in that order.
+- **Skeleton:** nothing for 300 ms, then `--line` blocks in the size of the final layout, with a scan line unless motion is reduced.
+- **Empty and error states:** inline in a panel (centred) or as a page (left-aligned, with the drawing on grid paper). An empty state offers one next step. An error gives the cause, the remedy and "Try again"; a reference shows for a 5xx only.
+- **Confirm dialog:** the consequence in bold, the confirm button with the label of the action. A destructive one is red and starts on Cancel. Account deletion stays blocked until `DELETE` is typed.
+
+### Drafting motifs and illustrations
+
+`src/design/drafting` holds GridPaper, CornerTicks, DimensionLine, RevisionTag, Stamp and HazardStripe. Grid paper and dimension lines stay on marketing, onboarding and empty states. A stamp lands only when the verdict has just arrived.
+
+`src/design/illustrations` holds line drawings (IL-01, IL-05, IL-06, IL-13): 240 × 160, 1.5 px strokes in the text colour, `--signal` as the one accent. They draw themselves once and are hidden from screen readers unless they get a title.
 
 ## Do's and Don'ts
 

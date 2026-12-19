@@ -17,7 +17,19 @@ const bannedPackages = [
     message:
       "Mocks live behind the typed ports in SimEngine (ADR-034, D-UI-04).",
   },
+  {
+    name: "motion/react",
+    importNames: ["useReducedMotion", "useReducedMotionConfig"],
+    message:
+      "Use `useReducedMotion` from `@/lib/theme/use-reduced-motion`; it also knows the in-app setting (plan §2.7.3).",
+  },
 ];
+
+/** Only the Toast pattern talks to sonner, so that every toast reaches Recent messages. */
+const sonnerImport = {
+  name: "sonner",
+  message: "Use `toast` from `@/components/patterns/toast` (plan §2.9).",
+};
 
 const bannedPackagePaths = {
   group: ["framer-motion/*", "lucide-react/*", "msw/*"],
@@ -43,7 +55,10 @@ export default defineConfig([
     rules: {
       "no-restricted-imports": [
         "error",
-        { paths: bannedPackages, patterns: [bannedPackagePaths] },
+        {
+          paths: [...bannedPackages, sonnerImport],
+          patterns: [bannedPackagePaths],
+        },
       ],
     },
   },
@@ -54,6 +69,18 @@ export default defineConfig([
       "src/components/**/*.{ts,tsx}",
       "src/features/**/components/**/*.{ts,tsx}",
     ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [...bannedPackages, sonnerImport],
+          patterns: [bannedPackagePaths, adapterImports],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/components/patterns/toast.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",

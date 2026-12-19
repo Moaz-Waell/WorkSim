@@ -51,6 +51,50 @@
   }
 }
 
+/*
+ * Animations built on the §2.7.1 tokens. Use them with "motion-safe:", and make the plain
+ * styles the finished state, so that reduced motion shows the result at once.
+ */
+@theme {
+  --animate-stamp: stamp var(--dur-stamp) var(--ease-standard) backwards;
+  --animate-scan: scan var(--dur-scan) linear infinite;
+  --animate-draw: draw var(--dur-story-min) var(--ease-draft) backwards;
+  --animate-appear: appear var(--dur-base) var(--ease-standard) backwards;
+
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      rotate: -4deg;
+      scale: 1.12;
+      box-shadow: var(--elev-2);
+    }
+  }
+  @keyframes scan {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  /* For shapes with pathLength="1". */
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 @layer base {
   *,
   ::before,
@@ -70,7 +114,8 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     text-wrap: balance;
   }
 
@@ -98,6 +143,30 @@
   }
 }
 
+/* sonner brings its own unlayered styles; these set the WorkSim timing and focus ring. */
+[data-sonner-toaster] [data-sonner-toast] {
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-standard);
+}
+
+[data-sonner-toaster] [data-sonner-toast]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Beyond the three visible ones: out of the tab order too. */
+[data-sonner-toaster] [data-sonner-toast][data-visible="false"] {
+  visibility: hidden;
+}
+
+/* sonner checks the OS preference itself, but not the in-app setting. */
+[data-reduce-motion="always"] [data-sonner-toast],
+[data-reduce-motion="always"] [data-sonner-toast] > * {
+  transition: none !important;
+  animation: none !important;
+}
+
 /* Theme switch (§2.2.4). src/lib/theme/theme.ts draws the circular reveal. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -112,7 +181,7 @@
 [data-theme-crossfade],
 [data-theme-crossfade] * {
   transition:
-    background-color 280ms,
-    border-color 280ms,
-    box-shadow 280ms !important;
+    background-color var(--dur-moderate) var(--ease-standard),
+    border-color var(--dur-moderate) var(--ease-standard),
+    box-shadow var(--dur-moderate) var(--ease-standard) !important;
 }
