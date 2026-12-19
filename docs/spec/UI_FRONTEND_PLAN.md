@@ -28,7 +28,7 @@
 | K-12 | **Context7** (already connected) | already connected | Pin-accurate docs for Next 16, Tailwind 4, shadcn, dnd-kit, Monaco | All |
 | K-13 | **superpowers:verification-before-completion** and **superpowers:test-driven-development** (already installed) | already installed | No "done" without passing evidence; mock-engine rules written test-first | All |
 
-Supply-chain rule: committed project configuration never runs unpinned third-party code. MCP servers started through `npx` use an exact version, never `@latest`. A third-party plugin is enabled in project settings only when it is pinned to a reviewed release tag; a plugin that has no release tags, or that ships executable hooks or scripts, is installed per person at a reviewed commit SHA. Reviewed versions and SHAs are recorded in `UI_PROGRESS.md` §2, and the diff is reviewed before any of them changes.
+Supply-chain rule: committed project configuration never runs unpinned third-party code. MCP servers started through `npx` use an exact version, never `@latest`; skill sources installed with `npx skills add` are pinned to a tag or commit. A third-party plugin is enabled in project settings only when it is pinned to a reviewed release tag; a plugin that has no release tags, or that ships executable hooks or scripts, is installed per person at a reviewed commit SHA. Reviewed versions and SHAs are recorded in `UI_PROGRESS.md` §2, and the diff is reviewed before any of them changes. Version bumps happen only at a phase close and are logged in `UI_PROGRESS.md` §8.
 
 Rule for Claude Code: a skill gives advice; this plan and the SRS decide. Where a skill contradicts §2 (for example, it suggests a font or colour outside the tokens), §2 wins and the conflict is noted in the Completion Report.
 
@@ -950,7 +950,7 @@ Each task is one Claude Code prompt. A task is complete only when its acceptance
 ### Phase 1 — Public & authentication
 | Task | Scope | Acceptance criteria |
 |---|---|---|
-| **P1.1** Landing structure | S-01 sections 1, 2 (poster), 4–8 with real component fragments, IL-14, copy from §3.3 | Snapshots; axe; 360 px; no WS-SLOP violations (unslop audit attached); the person running the audit has unslop installed in their user settings at the reviewed commit (K-2, `UI_PROGRESS.md` §2) |
+| **P1.1** Landing structure | S-01 sections 1, 2 (poster), 4–8 with real component fragments, IL-14, copy from §3.3 | Snapshots; axe; 360 px; no WS-SLOP violations (unslop audit attached; the person running the audit has unslop installed in their user settings at the reviewed commit (K-2, `UI_PROGRESS.md` §2), shown by quoting the unslop line from `claude plugin list`) |
 | **P1.2** Landing motion & 3D | 3D-01 R3F scene, GSAP ScrollTrigger story (section 3), SplitText headlines, fallbacks | Poster = LCP; reduced-motion static story; no console errors; scene chunk lazy; FPS sampling ≥ 50 on 1280 × 720 (Chromium) |
 | **P1.3** Auth flows | S-10 – S-15, S-73, unverified banner, mock IdentityService (lockout, tokens, cooldowns) | All auth specs (§4.8.2 Phase 1) green |
 
