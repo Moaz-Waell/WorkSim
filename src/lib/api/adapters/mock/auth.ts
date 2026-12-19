@@ -11,19 +11,21 @@ import type { SimEngine } from "./engine/sim-engine";
 import type { UserRow } from "./engine/tables";
 
 const toWindow = ({
-  timeZone,
-  start,
+  timezone,
+  shiftStart,
   workdays,
-}: ShiftVersion): ShiftWindow => ({ timeZone, start, workdays });
+}: ShiftVersion): ShiftWindow => ({ timezone, shiftStart, workdays });
 
 function toProfile(
-  { shiftVersions, ...user }: UserRow,
+  { shiftVersions, emailVerifiedAt, theme, ...user }: UserRow,
   now: number,
 ): ProfileView {
   const inForce = shiftVersions.findLast((v) => v.effectiveFrom <= now);
   const next = shiftVersions.find((v) => v.effectiveFrom > now);
   return {
     ...user,
+    emailVerified: Boolean(emailVerifiedAt),
+    uiTheme: theme,
     ...(inForce && { shiftWindow: toWindow(inForce) }),
     ...(next && {
       nextShiftWindow: {
@@ -42,16 +44,26 @@ export function mockAuth(
     me: () => engine.read("auth.me", ({ user, now }) => toProfile(user, now)),
     updateProfile: (body) =>
       engine.write("auth.updateProfile", ({ user, now }) => {
-        const { shiftWindow, ...changes } = body;
+        const { shiftWindow, uiTheme, ...changes } = body;
         if (shiftWindow) {
           throw new NotImplementedError("auth.updateProfile (shiftWindow)");
         }
-        if (changes.displayName?.trim() === "") {
+        if (changes.fullName?.trim() === "") {
           throw new ApiError("ValidationError", {
-            fieldErrors: { displayName: "Enter your name." },
+            fieldErrors: { fullName: "Enter your name." },
           });
         }
-        Object.assign(user, changes);
+        if (uiTheme) user.theme = uiTheme;
+        Object.assign(
+          user,
+          // `null` clears a field; the row then has no value, like the column.
+          Object.fromEntries(
+            Object.entries(changes).map(([field, value]) => [
+              field,
+              value ?? undefined,
+            ]),
+          ),
+        );
         return toProfile(user, now);
       }),
   };

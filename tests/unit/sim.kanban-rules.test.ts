@@ -34,7 +34,6 @@ const READY: Partial<TicketFacts> = {
   approved: true,
   merged: true,
   failedQa: true,
-  durationElapsed: true,
 };
 
 const COLUMN_NAMES: Record<string, KanbanColumn> = {
@@ -97,21 +96,73 @@ describe("allowed transitions", () => {
       code,
     });
   });
+});
 
-  it.each(TRANSITIONS)(
-    "P1: the scheduler moves a peer ticket $from → $to",
+describe("P1: peer tickets (PeerScheduleGuard)", () => {
+  const AFTER = 240;
+  /** Waiting in a column for the authored move to `next`, with every other fact in favour. */
+  const peer = (
+    column: KanbanColumn,
+    next: KanbanColumn | undefined,
+    minutesInColumn = AFTER,
+  ) =>
+    ticket({
+      ...READY,
+      column,
+      owner: "peer",
+      minutesInColumn,
+      ...(next && { peerStep: { to: next, afterBusinessMinutes: AFTER } }),
+    });
+  const PAIRS = COLUMNS.flatMap((from) =>
+    COLUMNS.filter((to) => to !== from).map((to) => ({ from, to })),
+  );
+  const ALLOWED = { allowed: true, code: "P1" };
+  const REJECTED = { allowed: false, rule: "P1" };
+
+  it.each(PAIRS)(
+    "the scheduler moves $from → $to when that is the next authored column",
     ({ from, to }) => {
-      const peer = ticket({
-        column: from,
-        owner: "peer",
-        durationElapsed: true,
-      });
-      expect(checkMove("system", peer, to)).toEqual({
-        allowed: true,
-        code: "P1",
-      });
+      expect(checkMove("system", peer(from, to), to)).toEqual(ALLOWED);
+      expect(checkMove("system", peer(from, to, AFTER + 600), to)).toEqual(
+        ALLOWED,
+      );
     },
   );
+
+  it.each(PAIRS)(
+    "with $to next after $from, every other target is rejected",
+    ({ from, to: next }) => {
+      const others = COLUMNS.filter((to) => to !== next);
+      expect(others).toHaveLength(5);
+      for (const to of others) {
+        expect(checkMove("system", peer(from, next), to), to).toEqual(REJECTED);
+      }
+    },
+  );
+
+  it.each([0, 1, AFTER - 1])("%i of 240 minutes is too early", (minutes) => {
+    for (const { from, to } of PAIRS) {
+      expect(checkMove("system", peer(from, to, minutes), to)).toEqual(
+        REJECTED,
+      );
+    }
+  });
+
+  it("no one else moves a peer ticket, not even to the next column", () => {
+    for (const actor of ACTORS.filter((name) => name !== "system")) {
+      for (const { from, to } of PAIRS) {
+        expect(checkMove(actor, peer(from, to), to), actor).toEqual(REJECTED);
+      }
+    }
+  });
+
+  it("a ticket at the end of its path stays there", () => {
+    for (const to of COLUMNS) {
+      expect(checkMove("system", peer("done", undefined), to)).toEqual(
+        REJECTED,
+      );
+    }
+  });
 });
 
 describe("rejected transitions name their rule", () => {
@@ -179,38 +230,6 @@ describe("rejected transitions name their rule", () => {
     ],
     ["back out of Done", "Appendix A", "system", "done", "in_qa", READY],
     ["no move at all", "Appendix A", "learner", "to_do", "to_do", READY],
-    [
-      "the learner moves a peer ticket",
-      "FR-22",
-      "learner",
-      "to_do",
-      "in_progress",
-      { owner: "peer", ...READY },
-    ],
-    [
-      "the peer is not done yet",
-      "P1",
-      "system",
-      "to_do",
-      "in_progress",
-      { owner: "peer" },
-    ],
-    [
-      "an agent moves a peer ticket",
-      "P1",
-      "tech_lead",
-      "to_do",
-      "in_progress",
-      { owner: "peer", ...READY },
-    ],
-    [
-      "a peer ticket skips a column",
-      "Appendix A",
-      "system",
-      "to_do",
-      "done",
-      { owner: "peer", ...READY },
-    ],
   ])("%s → %s", (_, rule, actor, column, to, facts) => {
     expect(checkMove(actor, ticket({ column, ...facts }), to)).toEqual({
       allowed: false,
@@ -218,24 +237,22 @@ describe("rejected transitions name their rule", () => {
     });
   });
 
-  it("every pair outside the table is rejected for everyone", () => {
+  it("every pair outside the table is rejected for a learner ticket", () => {
     const known = new Set(TRANSITIONS.map(({ from, to }) => `${from}>${to}`));
     let checked = 0;
     for (const column of COLUMNS) {
       for (const to of COLUMNS) {
         if (known.has(`${column}>${to}`)) continue;
         for (const actor of ACTORS) {
-          for (const owner of ["learner", "peer"] as const) {
-            checked += 1;
-            expect(
-              checkMove(actor, ticket({ column, owner, ...READY }), to).allowed,
-              `${actor} ${owner} ${column} → ${to}`,
-            ).toBe(false);
-          }
+          checked += 1;
+          expect(
+            checkMove(actor, ticket({ column, ...READY }), to).allowed,
+            `${actor} ${column} → ${to}`,
+          ).toBe(false);
         }
       }
     }
-    expect(checked).toBe((36 - 8) * 4 * 2);
+    expect(checked).toBe((36 - 8) * 4);
   });
 });
 
@@ -294,7 +311,15 @@ describe("allowedMoves (G-UI-2)", () => {
     ["In QA", { column: "in_qa" }, []],
     ["Done", { column: "done" }, []],
     ["Backlog", { column: "backlog", planned: true }, []],
-    ["a peer ticket", { owner: "peer", durationElapsed: true }, []],
+    [
+      "a peer ticket that is due",
+      {
+        owner: "peer",
+        peerStep: { to: "in_progress", afterBusinessMinutes: 60 },
+        minutesInColumn: 60,
+      },
+      [],
+    ],
   ])("%s", (_, facts, expected) => {
     expect(allowedMoves(ticket(facts))).toEqual(expected);
   });

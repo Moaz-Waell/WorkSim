@@ -1,3 +1,4 @@
+import type { PeerStep } from "../engine/kanban-rules";
 import { createIds, createRandom } from "../engine/random";
 import type { EngineState, TicketRow, VersionRow } from "../engine/tables";
 
@@ -8,14 +9,35 @@ const START = "2026-12-13T07:00:00.000Z";
 
 type TicketSource = Omit<
   TicketRow,
-  "id" | "sprintId" | "key" | "acceptanceCriteria" | "facts"
+  | "id"
+  | "enrollmentId"
+  | "sprintId"
+  | "displayKey"
+  | "acceptanceCriteria"
+  | "facts"
+  | "parentTicketId"
+  | "peerPlan"
 > & {
+  /** The number of the parent ticket. */
+  parent?: number;
   number: number;
   criteria: string[];
   facts?: TicketRow["facts"];
 };
 
-const PEER = { role: "peer_developer", name: "Salma Farouk" } as const;
+const PEER = {
+  agentRole: "peer_developer",
+  displayName: "Salma Farouk",
+} as const;
+
+/** The path that every peer ticket of this seed was written for (FR-26). */
+const PEER_STEPS: PeerStep[] = [
+  { to: "to_do", afterBusinessMinutes: 60 },
+  { to: "in_progress", afterBusinessMinutes: 240 },
+  { to: "code_review", afterBusinessMinutes: 480 },
+  { to: "in_qa", afterBusinessMinutes: 120 },
+  { to: "done", afterBusinessMinutes: 60 },
+];
 
 /**
  * A learner and a peer ticket in every column, one blocked ticket, one incident and one
@@ -29,8 +51,8 @@ const TICKETS: TicketSource[] = [
     description:
       "Give every error response of the deliveries API the same shape.",
     criteria: ["Every 4xx response has a code and a message."],
-    points: 2,
-    column: "backlog",
+    storyPoints: 2,
+    kanbanColumn: "backlog",
     owner: "learner",
     required: false,
   },
@@ -43,8 +65,8 @@ const TICKETS: TicketSource[] = [
       "The list accepts a courier id.",
       "An unknown courier gives an empty list.",
     ],
-    points: 3,
-    column: "backlog",
+    storyPoints: 3,
+    kanbanColumn: "backlog",
     owner: "learner",
     required: false,
     facts: { planned: true },
@@ -55,8 +77,8 @@ const TICKETS: TicketSource[] = [
     title: "Courier list screen",
     description: "Show all couriers with their current load.",
     criteria: ["The list shows name and open deliveries."],
-    points: 3,
-    column: "backlog",
+    storyPoints: 3,
+    kanbanColumn: "backlog",
     owner: "peer",
     assignee: PEER,
     required: false,
@@ -70,8 +92,8 @@ const TICKETS: TicketSource[] = [
       "A status that goes back is refused with 409.",
       "An unknown delivery gives 404.",
     ],
-    points: 5,
-    column: "to_do",
+    storyPoints: 5,
+    kanbanColumn: "to_do",
     owner: "learner",
     required: true,
     dueOn: "2026-12-16",
@@ -83,12 +105,12 @@ const TICKETS: TicketSource[] = [
     title: "Send a message on delivery",
     description: "The customer gets a text message when the parcel arrives.",
     criteria: ["One message is sent for each delivery."],
-    points: 3,
-    column: "to_do",
+    storyPoints: 3,
+    kanbanColumn: "to_do",
     owner: "learner",
     required: true,
     dueOn: "2026-12-17",
-    blocked: { reason: "Waiting for the API key of the message provider." },
+    blockedReason: "Waiting for the API key of the message provider.",
     facts: { planned: true },
   },
   {
@@ -98,10 +120,10 @@ const TICKETS: TicketSource[] = [
     description:
       "Route planning fails because the external map service is down.",
     criteria: ["Planning falls back to the last known route."],
-    points: 3,
-    column: "to_do",
+    storyPoints: 3,
+    kanbanColumn: "to_do",
     owner: "learner",
-    required: true,
+    required: false,
     dueOn: "2026-12-14",
     facts: { planned: true },
   },
@@ -111,8 +133,8 @@ const TICKETS: TicketSource[] = [
     title: "Delivery detail screen",
     description: "Show one delivery with its history.",
     criteria: ["The history is in order of time."],
-    points: 3,
-    column: "to_do",
+    storyPoints: 3,
+    kanbanColumn: "to_do",
     owner: "peer",
     assignee: PEER,
     required: true,
@@ -128,8 +150,8 @@ const TICKETS: TicketSource[] = [
       "The time window is checked.",
       "The new delivery is returned with 201.",
     ],
-    points: 5,
-    column: "in_progress",
+    storyPoints: 5,
+    kanbanColumn: "in_progress",
     owner: "learner",
     required: true,
     dueOn: "2026-12-15",
@@ -140,8 +162,8 @@ const TICKETS: TicketSource[] = [
     title: "Create delivery form",
     description: "The form that uses the new endpoint.",
     criteria: ["Errors show next to their field."],
-    points: 3,
-    column: "in_progress",
+    storyPoints: 3,
+    kanbanColumn: "in_progress",
     owner: "peer",
     assignee: PEER,
     required: true,
@@ -152,11 +174,12 @@ const TICKETS: TicketSource[] = [
     type: "bug",
     title: "Wrong time zone in the delivery list",
     description: "Times show in UTC instead of the time zone of the depot.",
+    parent: 6,
     criteria: ["Times show in the time zone of the depot."],
-    points: 2,
-    column: "code_review",
+    storyPoints: 2,
+    kanbanColumn: "code_review",
     owner: "learner",
-    required: true,
+    required: false,
     dueOn: "2026-12-14",
     facts: { openPr: true, latestRunPassed: true },
   },
@@ -166,8 +189,8 @@ const TICKETS: TicketSource[] = [
     title: "Depot switcher",
     description: "Choose the depot in the header.",
     criteria: ["The choice is kept over a reload."],
-    points: 2,
-    column: "code_review",
+    storyPoints: 2,
+    kanbanColumn: "code_review",
     owner: "peer",
     assignee: PEER,
     required: false,
@@ -178,8 +201,8 @@ const TICKETS: TicketSource[] = [
     title: "List the deliveries of today",
     description: "The start screen of the dispatcher.",
     criteria: ["Only the deliveries of today are listed."],
-    points: 3,
-    column: "in_qa",
+    storyPoints: 3,
+    kanbanColumn: "in_qa",
     owner: "learner",
     required: true,
     dueOn: "2026-12-14",
@@ -191,8 +214,8 @@ const TICKETS: TicketSource[] = [
     title: "Delivery list table",
     description: "The table for the new endpoint.",
     criteria: ["The table sorts by time."],
-    points: 3,
-    column: "in_qa",
+    storyPoints: 3,
+    kanbanColumn: "in_qa",
     owner: "peer",
     assignee: PEER,
     required: true,
@@ -203,8 +226,8 @@ const TICKETS: TicketSource[] = [
     title: "Health check endpoint",
     description: "Operations can see whether the service runs.",
     criteria: ["The endpoint answers 200 with the version."],
-    points: 1,
-    column: "done",
+    storyPoints: 1,
+    kanbanColumn: "done",
     owner: "learner",
     required: true,
   },
@@ -214,8 +237,8 @@ const TICKETS: TicketSource[] = [
     title: "Application shell",
     description: "Header, navigation and an empty start screen.",
     criteria: ["The shell works at 1280 × 720."],
-    points: 2,
-    column: "done",
+    storyPoints: 2,
+    kanbanColumn: "done",
     owner: "peer",
     assignee: PEER,
     required: true,
@@ -224,13 +247,13 @@ const TICKETS: TicketSource[] = [
 
 const TRACKS: VersionRow["tracks"] = [
   {
-    type: "frontend",
+    track: "frontend",
     languages: ["TypeScript", "React"],
     testTools: ["Vitest", "React Testing Library", "ESLint"],
     summary: "Build the dispatcher screens on top of the deliveries API.",
   },
   {
-    type: "backend",
+    track: "backend",
     languages: ["Python", "FastAPI"],
     testTools: ["pytest", "httpx", "ruff"],
     summary: "Build the deliveries API that the dispatcher screens use.",
@@ -246,13 +269,25 @@ export function createSeed(seedId: string): EngineState {
   const enrollmentId = id();
   const sprintId = id();
 
+  const ticketIds = new Map(TICKETS.map(({ number }) => [number, id()]));
   const tickets = TICKETS.map(
-    ({ number, criteria, facts = {}, ...ticket }): TicketRow => ({
-      id: id(),
+    ({ number, parent, criteria, facts = {}, ...ticket }): TicketRow => ({
+      id: ticketIds.get(number)!,
+      enrollmentId,
       sprintId,
-      key: `SIM-${number}`,
+      displayKey: `SIM-${number}`,
       acceptanceCriteria: criteria,
       facts,
+      ...(parent && { parentTicketId: ticketIds.get(parent) }),
+      ...(ticket.kanbanColumn === "done" && { doneAt: START }),
+      ...(ticket.owner === "peer" && {
+        peerPlan: {
+          steps: PEER_STEPS,
+          done:
+            PEER_STEPS.findIndex(({ to }) => to === ticket.kanbanColumn) + 1,
+          columnSince: START,
+        },
+      }),
       ...ticket,
     }),
   );
@@ -265,19 +300,19 @@ export function createSeed(seedId: string): EngineState {
       users: {
         [userId]: {
           id: userId,
-          displayName: "Nour Adel",
+          fullName: "Nour Adel",
           email: "nour.adel@example.com",
-          emailVerified: true,
+          emailVerifiedAt: START,
           role: "learner",
           status: "active",
           bio: "Backend developer in training, with a soft spot for clear APIs.",
-          skills: ["Python", "FastAPI", "SQL"],
-          uiTheme: "system",
+          skillTags: ["Python", "FastAPI", "SQL"],
+          theme: "system",
           emailDigestEnabled: false,
           shiftVersions: [
             {
-              timeZone: "Africa/Cairo",
-              start: "09:00",
+              timezone: "Africa/Cairo",
+              shiftStart: "09:00",
               workdays: [0, 1, 2, 3, 4],
               effectiveFrom: Date.parse(START),
             },
@@ -288,32 +323,38 @@ export function createSeed(seedId: string): EngineState {
         [simulationId]: {
           id: simulationId,
           title: "Courier Dispatch",
-          domain: "Logistics",
-          description:
-            "A small courier company replaces its paper schedule with a dispatch system.",
-          difficulty: "intermediate",
-          sprintCount: 3,
-          competencies: ["REST APIs", "Git basics", "Automated tests", "SQL"],
+          businessDomain: "Logistics",
         },
       },
       versions: {
         [versionId]: {
           id: versionId,
           simulationId,
-          number: 1,
+          versionNo: 1,
           status: "published",
+          difficulty: "intermediate",
+          estimatedSprints: 3,
+          baselineCompetencies: [
+            "REST APIs",
+            "Git basics",
+            "Automated tests",
+            "SQL",
+          ],
+          description:
+            "A small courier company replaces its paper schedule with a dispatch system.",
           tracks: TRACKS,
         },
       },
       enrollments: {
         [enrollmentId]: {
           id: enrollmentId,
-          userId,
+          learnerId: userId,
+          simulationId,
           versionId,
           track: "backend",
           status: "active",
-          currentSprint: 1,
-          startedAt: START,
+          currentSprintNo: 1,
+          createdAt: START,
           pauses: [],
         },
       },
@@ -321,7 +362,7 @@ export function createSeed(seedId: string): EngineState {
         [sprintId]: {
           id: sprintId,
           enrollmentId,
-          number: 1,
+          sprintNo: 1,
           goal: "Dispatchers can create a delivery and follow its status.",
           status: "active",
         },

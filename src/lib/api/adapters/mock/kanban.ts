@@ -29,29 +29,44 @@ function ownEnrollment(
   id: EnrollmentId | undefined,
 ): EnrollmentRow {
   const enrollment = id ? tables.enrollments[id] : undefined;
-  if (enrollment?.userId !== user.id) throw new ApiError("NotFound");
+  if (enrollment?.learnerId !== user.id) throw new ApiError("NotFound");
   return enrollment;
 }
 
 function ownTicket(context: Context, id: TicketId) {
   const ticket = context.tables.tickets[id];
-  const sprint = ticket && context.tables.sprints[ticket.sprintId];
-  const enrollment = ownEnrollment(context, sprint?.enrollmentId);
+  const enrollment = ownEnrollment(context, ticket?.enrollmentId);
   return { ticket: ticket!, enrollment };
 }
 
-function factsOf({ tables }: Context, ticket: TicketRow): TicketFacts {
-  const inProgress = Object.values(tables.tickets).filter(
-    ({ sprintId, owner, column }) =>
+/** Where P1 allows the peer ticket to go next, and how long it has waited for it. */
+function peerFacts(
+  { tables, now, clockOf }: Context,
+  { enrollmentId, peerPlan }: TicketRow,
+): Pick<TicketFacts, "peerStep" | "minutesInColumn"> {
+  if (!peerPlan) return {};
+  return {
+    peerStep: peerPlan.steps[peerPlan.done],
+    minutesInColumn: clockOf(
+      tables.enrollments[enrollmentId]!,
+    ).businessMinutesBetween(Date.parse(peerPlan.columnSince), now),
+  };
+}
+
+/** What the rules need to know. The scheduler (P4.2) uses it too. */
+export function factsOf(context: Context, ticket: TicketRow): TicketFacts {
+  const inProgress = Object.values(context.tables.tickets).filter(
+    ({ sprintId, owner, kanbanColumn }) =>
       sprintId === ticket.sprintId &&
       owner === "learner" &&
-      column === "in_progress",
+      kanbanColumn === "in_progress",
   ).length;
   return {
     ...ticket.facts,
-    column: ticket.column,
+    ...peerFacts(context, ticket),
+    column: ticket.kanbanColumn,
     owner: ticket.owner,
-    blocked: Boolean(ticket.blocked),
+    blocked: Boolean(ticket.blockedReason),
     inProgress,
     wipLimit: WIP_LIMIT,
   };
@@ -67,32 +82,32 @@ const localDate = (now: number, timeZone: string) =>
   }).format(now);
 
 function toView({ tables, user, now }: Context, ticket: TicketRow): TicketView {
-  const zone = user.shiftVersions.at(-1)?.timeZone ?? "UTC";
-  const blocker = ticket.blocked?.byTicketId
-    ? tables.tickets[ticket.blocked.byTicketId]
-    : undefined;
-  const parent = ticket.parentId ? tables.tickets[ticket.parentId] : undefined;
+  const zone = user.shiftVersions.at(-1)?.timezone ?? "UTC";
+  const keyOf = (id?: TicketId) =>
+    (id ? tables.tickets[id] : undefined)?.displayKey;
   return {
     id: ticket.id,
-    key: ticket.key,
+    displayKey: ticket.displayKey,
     type: ticket.type,
     title: ticket.title,
     description: ticket.description,
     acceptanceCriteria: ticket.acceptanceCriteria,
-    points: ticket.points,
-    column: ticket.column,
+    storyPoints: ticket.storyPoints,
+    kanbanColumn: ticket.kanbanColumn,
     owner: ticket.owner,
     assignee: ticket.assignee,
     required: ticket.required,
     dueOn: ticket.dueOn,
     overdue:
-      ticket.column !== "done" &&
+      ticket.kanbanColumn !== "done" &&
       Boolean(ticket.dueOn && ticket.dueOn < localDate(now, zone)),
-    blocked: ticket.blocked && {
-      reason: ticket.blocked.reason,
-      byTicketKey: blocker?.key,
-    },
-    parentKey: parent?.key,
+    blocked: ticket.blockedReason
+      ? {
+          reason: ticket.blockedReason,
+          byTicketKey: keyOf(ticket.blockedByTicketId),
+        }
+      : undefined,
+    parentKey: keyOf(ticket.parentTicketId),
   };
 }
 
@@ -104,11 +119,16 @@ function enforce(decision: Decision) {
 function record(
   { tables, now }: Context,
   ticket: TicketRow,
-  entry: Pick<ActivityRow, "kind" | "code" | "from" | "to">,
+  entry: Pick<ActivityRow, "kind" | "transition" | "fromColumn" | "toColumn">,
 ): void {
   const id = `activity-${Object.keys(tables.activity).length + 1}`;
-  const at = new Date(now).toISOString();
-  tables.activity[id] = { id, ticketId: ticket.id, at, ...entry };
+  tables.activity[id] = {
+    id,
+    ticketId: ticket.id,
+    actor: "learner",
+    occurredAt: new Date(now).toISOString(),
+    ...entry,
+  };
 }
 
 const invalid = (field: string, message: string) =>
@@ -126,16 +146,16 @@ export function mockKanban(
         const sprint = Object.values(tables.sprints).find(
           (row) =>
             row.enrollmentId === enrollment.id &&
-            row.number === enrollment.currentSprint,
+            row.sprintNo === enrollment.currentSprintNo,
         );
         if (!sprint) throw new ApiError("NotFound");
-        const { id, number, goal, status } = sprint;
+        const { id, sprintNo, goal, status } = sprint;
         const tickets = Object.values(tables.tickets).filter(
           ({ sprintId }) => sprintId === id,
         );
         return {
           enrollmentId: enrollment.id,
-          sprint: { id, number, goal, status },
+          sprint: { id, sprintNo, goal, status },
           tickets: tickets.map((ticket) => toView(context, ticket)),
           wipLimit: WIP_LIMIT,
           allowedMoves: Object.fromEntries(
@@ -151,17 +171,24 @@ export function mockKanban(
       engine.write("kanban.moveTicket", (context) => {
         const { ticket } = ownTicket(context, ticketId);
         const decision = checkMove("learner", factsOf(context, ticket), to);
-        const code = enforce(decision);
-        const from = ticket.column;
-        record(context, ticket, { kind: "transition", code, from, to });
-        ticket.column = to;
+        const transition = enforce(decision);
+        const fromColumn = ticket.kanbanColumn;
+        record(context, ticket, {
+          kind: "transition",
+          transition,
+          fromColumn,
+          toColumn: to,
+        });
+        ticket.kanbanColumn = to;
         return toView(context, ticket);
       }),
 
     flagBlocked: (ticketId, { reason, blockingTicketId }) =>
       engine.write("kanban.flagBlocked", (context) => {
         const { ticket, enrollment } = ownTicket(context, ticketId);
-        const code = enforce(checkFlag("learner", factsOf(context, ticket)));
+        const transition = enforce(
+          checkFlag("learner", factsOf(context, ticket)),
+        );
         if (reason.trim().length < MIN_REASON) {
           throw invalid("reason", `Write at least ${MIN_REASON} characters.`);
         }
@@ -177,11 +204,9 @@ export function mockKanban(
             );
           }
         }
-        ticket.blocked = {
-          reason: reason.trim(),
-          byTicketId: blockingTicketId,
-        };
-        record(context, ticket, { kind: "flag_set", code });
+        ticket.blockedReason = reason.trim();
+        ticket.blockedByTicketId = blockingTicketId;
+        record(context, ticket, { kind: "flag_set", transition });
         return toView(context, ticket);
       }),
 
@@ -189,9 +214,10 @@ export function mockKanban(
       engine.write("kanban.clearFlag", (context) => {
         const { ticket } = ownTicket(context, ticketId);
         const decision = checkClearFlag("learner", factsOf(context, ticket));
-        const code = enforce(decision);
-        delete ticket.blocked;
-        record(context, ticket, { kind: "flag_cleared", code });
+        const transition = enforce(decision);
+        delete ticket.blockedReason;
+        delete ticket.blockedByTicketId;
+        record(context, ticket, { kind: "flag_cleared", transition });
         return toView(context, ticket);
       }),
   };

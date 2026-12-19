@@ -1,5 +1,5 @@
 import { cssEase, duration, ease } from "@/design/motion";
-import type { UiTheme } from "@/lib/api/contracts";
+import type { UiTheme, UserId } from "@/lib/api/contracts";
 
 import {
   createPreferenceStore,
@@ -38,26 +38,44 @@ export const reduceMotionStore = createPreferenceStore<ReduceMotion>(
 const PENDING_KEY = "worksim.theme.pending";
 
 /**
- * Whether the account still has to learn about the last choice: it was made signed out,
- * offline, or a moment ago. The last choice wins, on this device and on the account.
+ * The user whose last choice the account has not saved yet: it was made a moment ago, or
+ * offline. Only a choice made while signed in is ever pending, and it does not outlive the
+ * session, so at sign-in the account always wins.
  */
 export const themePending = {
-  get(): boolean {
+  get(): UserId | null {
     try {
-      return localStorage.getItem(PENDING_KEY) === "1";
+      return localStorage.getItem(PENDING_KEY);
     } catch {
-      return false;
+      return null;
     }
   },
-  set(pending: boolean): void {
+  set(user: UserId): void {
     try {
-      if (pending) localStorage.setItem(PENDING_KEY, "1");
-      else localStorage.removeItem(PENDING_KEY);
+      localStorage.setItem(PENDING_KEY, user);
     } catch {
       // Storage is blocked: the choice lasts for the visit.
     }
   },
+  clear(): void {
+    try {
+      localStorage.removeItem(PENDING_KEY);
+    } catch {
+      // Nothing was stored.
+    }
+  },
 };
+
+const choiceListeners = new Set<() => void>();
+
+/**
+ * Reports a choice made in this tab, and not a change that comes from the account, the OS or
+ * another tab. Signed out nobody listens, so that choice stays on the device.
+ */
+export function onThemeChoice(listener: () => void): () => void {
+  choiceListeners.add(listener);
+  return () => void choiceListeners.delete(listener);
+}
 
 const darkQuery = () => matchMedia("(prefers-color-scheme: dark)");
 
@@ -127,13 +145,13 @@ export function connectTheme(): () => void {
 
 /** Saves the choice and shows it with a circular reveal that grows from `origin`. */
 export function switchTheme(choice: UiTheme, origin: Point): void {
-  themePending.set(true);
   revealFrom = origin;
   try {
     themeStore.set(choice);
   } finally {
     revealFrom = null;
   }
+  choiceListeners.forEach((listener) => listener());
 }
 
 let crossfadeTimer: ReturnType<typeof setTimeout> | undefined;

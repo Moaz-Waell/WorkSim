@@ -18,8 +18,8 @@ import type {
 import type { ShiftWindow } from "./auth";
 
 /**
- * CD-28 names these types but not their fields, so the fields are proposed from the SRS and
- * the screens (gap G-UI-4).
+ * CD-28 names these types but not their fields. The fields are provisional (G-UI-4) and
+ * follow the columns of SDD_04a; `README.md` lists the ones that are not a column.
  */
 export interface WorkspaceView {
   enrollmentId: EnrollmentId;
@@ -52,20 +52,20 @@ export interface FileView {
   content: string;
   readOnly: boolean;
   /** Sent back on save, so that a newer version elsewhere is noticed (FR-38). */
-  version: number;
+  revision: number;
 }
 
 export interface SaveFileRequest {
   path: string;
   content: string;
-  baseVersion: number;
+  expectedRevision: number;
   /** Saves over a newer version: the "Overwrite" choice. */
   overwrite?: boolean;
 }
 
 export interface SaveOutcome {
   path: string;
-  version: number;
+  revision: number;
   savedAt: Instant;
 }
 
@@ -83,9 +83,10 @@ export interface RunTicket {
 export interface TestResult {
   name: string;
   outcome: TestOutcome;
-  durationMs: number;
+  category?: string;
+  durationMs?: number;
   message?: string;
-  stack?: string;
+  stackTrace?: string;
 }
 
 export interface RunView {
@@ -102,14 +103,14 @@ export interface RunView {
 
 export interface FileChange {
   path: string;
-  added: number;
-  removed: number;
+  linesAdded: number;
+  linesRemoved: number;
 }
 
 export interface DiffSummary {
   files: FileChange[];
-  added: number;
-  removed: number;
+  linesAdded: number;
+  linesRemoved: number;
 }
 
 export interface ConflictFile {

@@ -8,12 +8,12 @@ import type {
 } from "../enums";
 
 /**
- * CD-28 names these types but not their fields, so the fields are proposed from the SRS and
- * the screens (gap G-UI-4).
+ * CD-28 names these types but not their fields. The fields are provisional (G-UI-4) and
+ * follow the columns of SDD_04a; `README.md` lists the ones that are not a column.
  */
 export interface UserView {
   id: UserId;
-  displayName: string;
+  fullName: string;
   email: string;
   emailVerified: boolean;
   role: UserRole;
@@ -21,7 +21,7 @@ export interface UserView {
 }
 
 export interface RegisterRequest {
-  displayName: string;
+  fullName: string;
   email: string;
   password: string;
   acceptsDataProcessing: boolean;
@@ -52,15 +52,15 @@ export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** An 8-hour shift on at least 4 workdays (FR-19). */
 export interface ShiftWindow {
-  timeZone: TimeZone;
+  timezone: TimeZone;
   /** Local start time, "HH:mm". */
-  start: string;
+  shiftStart: string;
   workdays: Weekday[];
 }
 
 export interface ProfileView extends UserView {
-  bio: string;
-  skills: string[];
+  bio?: string;
+  skillTags: string[];
   avatarUrl?: string;
   githubUrl?: string;
   linkedinUrl?: string;
@@ -72,25 +72,21 @@ export interface ProfileView extends UserView {
   nextShiftWindow?: ShiftWindow & { effectiveFrom: Instant };
 }
 
-/** Only the fields that are present change. */
+type Clearable = "bio" | "githubUrl" | "linkedinUrl";
+
+/** Only the fields that are present change; `null` clears a field that may be empty. */
 export type ProfileRequest = Partial<
-  Pick<
-    ProfileView,
-    | "displayName"
-    | "bio"
-    | "skills"
-    | "avatarUrl"
-    | "githubUrl"
-    | "linkedinUrl"
-    | "uiTheme"
-    | "shiftWindow"
-  >
+  Pick<ProfileView, "fullName" | "skillTags" | "uiTheme" | "shiftWindow"> & {
+    [Field in Clearable]: string | null;
+  }
 >;
 
 export interface DataRequestView {
   kind: DataRequestKind;
   status: RequestStatus;
   requestedAt: Instant;
-  /** Present once an export is completed. */
+  completedAt?: Instant;
+  /** Both present once an export is completed. */
   downloadUrl?: string;
+  exportExpiresAt?: Instant;
 }

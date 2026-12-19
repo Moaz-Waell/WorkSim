@@ -25,10 +25,10 @@ function Catalog() {
             <h2 className="type-heading-md">{entry.title}</h2>
             <p>{entry.description}</p>
             <div className="flex flex-wrap gap-2">
-              <Badge>{entry.domain}</Badge>
+              <Badge>{entry.businessDomain}</Badge>
               <Badge>{entry.difficulty}</Badge>
-              {entry.tracks.map(({ type }) => (
-                <Badge key={type}>{type}</Badge>
+              {entry.tracks.map(({ track }) => (
+                <Badge key={track}>{track}</Badge>
               ))}
             </div>
           </li>
@@ -58,7 +58,7 @@ export function CatalogProbe() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p>Signed in as {me?.displayName ?? "…"}</p>
+        <p>Signed in as {me?.fullName ?? "…"}</p>
         <Button
           variant="secondary"
           onClick={() =>

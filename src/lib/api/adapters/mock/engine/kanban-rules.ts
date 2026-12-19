@@ -38,8 +38,17 @@ export interface TicketFacts {
   merged?: boolean;
   /** T8: the hidden suite failed, or `main` has moved on. */
   failedQa?: boolean;
-  /** P1: the authored duration has passed in business time. */
-  durationElapsed?: boolean;
+  /** P1: the next step of the authored path. Absent when the path is finished. */
+  peerStep?: PeerStep;
+  /** P1: business minutes since the ticket came into its column. */
+  minutesInColumn?: number;
+}
+
+/** One step of a peer ticket's authored path (`ticket_templates.peer_plan`). */
+export interface PeerStep {
+  to: KanbanColumn;
+  /** How long the ticket stays in the column before it. */
+  afterBusinessMinutes: number;
 }
 
 /** The code of a transition, or the requirement that forbids the move (UI-23). */
@@ -131,15 +140,29 @@ export const TRANSITIONS: readonly Transition[] = [
 const allow = (code: TransitionCode): Decision => ({ allowed: true, code });
 const reject = (rule: RuleCode): Decision => ({ allowed: false, rule });
 
+/**
+ * P1 (PeerScheduleGuard): only the scheduler moves a peer ticket, only to the next column on
+ * its authored path, and only once the authored time has passed. T1 to T8 do not apply.
+ */
+function checkPeerMove(
+  actor: Actor,
+  { peerStep, minutesInColumn = 0 }: TicketFacts,
+  to: KanbanColumn,
+): Decision {
+  const due =
+    peerStep?.to === to && minutesInColumn >= peerStep.afterBusinessMinutes;
+  return actor === "system" && due ? allow("P1") : reject("P1");
+}
+
 /** Appendix A with ownership (FR-22) and the work-in-progress limit (FR-23). */
 export function checkMove(
   actor: Actor,
   ticket: TicketFacts,
   to: KanbanColumn,
 ): Decision {
+  if (ticket.owner === "peer") return checkPeerMove(actor, ticket, to);
   if (actor === "learner") {
     const forbidden = to === "in_qa" || to === "done";
-    if (ticket.owner === "peer") return reject("FR-22");
     if (forbidden && to !== ticket.column) return reject("FR-22");
   }
 
@@ -148,11 +171,6 @@ export function checkMove(
   );
   if (!transition) return reject("Appendix A");
 
-  if (ticket.owner === "peer") {
-    return actor === "system" && ticket.durationElapsed
-      ? allow("P1")
-      : reject("P1");
-  }
   if (!transition.actors.includes(actor)) return reject(transition.code);
   const broken = transition.guards.find(({ holds }) => !holds(ticket));
   return broken ? reject(broken.rule) : allow(transition.code);

@@ -8,11 +8,11 @@ import type {
 } from "../enums";
 
 /**
- * CD-28 names these types but not their fields, so the fields are proposed from the SRS and
- * the screens (gap G-UI-4).
+ * CD-28 names these types but not their fields. The fields are provisional (G-UI-4) and
+ * follow the columns of SDD_04a; `README.md` lists the ones that are not a column.
  */
 export interface MetricValue {
-  code: MetricCode;
+  metric: MetricCode;
   /** 0 to 100; absent while there is nothing to measure ("Not yet available"). */
   value?: number;
 }
@@ -36,18 +36,18 @@ export interface PortfolioEnrollment {
   simulationTitle: string;
   track: TrackType;
   status: EnrollmentStatus;
-  startedAt: Instant;
+  createdAt: Instant;
   completedAt?: Instant;
   eventsHandled: number;
-  knowledgeScores: { sprint: number; score: number }[];
+  knowledgeScores: { sprintNo: number; scorePct: number }[];
   metrics: MetricValue[];
 }
 
 export interface PublicPortfolioView {
   slug: string;
-  displayName: string;
-  bio: string;
-  skills: string[];
+  fullName: string;
+  bio?: string;
+  skillTags: string[];
   avatarUrl?: string;
   githubUrl?: string;
   linkedinUrl?: string;
@@ -60,7 +60,7 @@ export interface Deliverable {
   revisionCount: number;
   verdicts: Verdict[];
   mergedAt: Instant;
-  diff: string;
+  unifiedDiff: string;
   recordedAt: Instant;
 }
 

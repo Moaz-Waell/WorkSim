@@ -6,10 +6,12 @@ import {
   STORAGE_KEY,
   type KeyValueStore,
 } from "@/lib/api/adapters/mock/engine/persistence";
+import { checkMove } from "@/lib/api/adapters/mock/engine/kanban-rules";
 import { memorySettings } from "@/lib/api/adapters/mock/engine/settings";
 import { LATENCY, SimEngine } from "@/lib/api/adapters/mock/engine/sim-engine";
 import type { EngineState } from "@/lib/api/adapters/mock/engine/tables";
 import { createSeed } from "@/lib/api/adapters/mock/fixtures/seed";
+import { factsOf } from "@/lib/api/adapters/mock/kanban";
 import { createServerMockApi } from "@/lib/api/adapters/mock/server";
 import { createApi, readApiMode } from "@/lib/api/client";
 import { ApiError, NotImplementedError } from "@/lib/api/contracts";
@@ -52,7 +54,7 @@ async function board(api: Api) {
   const id = simulation!.enrollment!.id;
   const view = await api.kanban.board(id);
   const ticket = (key: string) =>
-    view.tickets.find((entry) => entry.key === key)!;
+    view.tickets.find((entry) => entry.displayKey === key)!;
   return { id, view, ticket };
 }
 
@@ -71,11 +73,11 @@ describe("seed", () => {
 
   it("points only to rows that exist", () => {
     const { tables, sessionUserId } = createSeed("default");
-    expect(tables.users[sessionUserId!]?.displayName).toBe("Nour Adel");
+    expect(tables.users[sessionUserId!]?.fullName).toBe("Nour Adel");
     for (const row of Object.values(tables.versions))
       expect(tables.simulations).toHaveProperty(row.simulationId);
     for (const row of Object.values(tables.enrollments)) {
-      expect(tables.users).toHaveProperty(row.userId);
+      expect(tables.users).toHaveProperty(row.learnerId);
       expect(tables.versions).toHaveProperty(row.versionId);
     }
     for (const row of Object.values(tables.sprints))
@@ -86,10 +88,10 @@ describe("seed", () => {
 
   it("has a learner and a peer ticket in each column, a blocked one and an incident", () => {
     const tickets = Object.values(createSeed("default").tables.tickets);
-    const places = new Set(tickets.map((t) => `${t.column} ${t.owner}`));
+    const places = new Set(tickets.map((t) => `${t.kanbanColumn} ${t.owner}`));
     expect(places.size).toBe(6 * 2);
-    expect(new Set(tickets.map((t) => t.key)).size).toBe(tickets.length);
-    expect(tickets.some((t) => t.blocked)).toBe(true);
+    expect(new Set(tickets.map((t) => t.displayKey)).size).toBe(tickets.length);
+    expect(tickets.some((t) => t.blockedReason)).toBe(true);
     expect(new Set(tickets.map((t) => t.type))).toEqual(
       new Set(["story", "bug", "incident", "buffer"]),
     );
@@ -99,7 +101,7 @@ describe("seed", () => {
 describe("board through the port", () => {
   it("shows the sprint with the moves that are possible now", async () => {
     const { view, ticket } = await board(start().api);
-    expect(view.sprint).toMatchObject({ number: 1, status: "active" });
+    expect(view.sprint).toMatchObject({ sprintNo: 1, status: "active" });
     expect(view.allowedMoves[ticket("SIM-14").id]).toEqual(["in_progress"]);
     expect(view.allowedMoves[ticket("SIM-12").id]).toEqual(["to_do"]);
     expect(view.allowedMoves[ticket("SIM-9").id]).toEqual([]);
@@ -124,16 +126,17 @@ describe("board through the port", () => {
     const moved = await api.kanban.moveTicket(ticket("SIM-14").id, {
       to: "in_progress",
     });
-    expect(moved.column).toBe("in_progress");
+    expect(moved.kanbanColumn).toBe("in_progress");
     const saved = data.get(STORAGE_KEY) as EngineState;
     expect(Object.values(saved.tables.activity)).toEqual([
       expect.objectContaining({
         ticketId: moved.id,
         kind: "transition",
-        code: "T2",
-        from: "to_do",
-        to: "in_progress",
-        at: "2026-12-14T08:00:00.000Z",
+        transition: "T2",
+        fromColumn: "to_do",
+        toColumn: "in_progress",
+        actor: "learner",
+        occurredAt: "2026-12-14T08:00:00.000Z",
       }),
     ]);
     expect(
@@ -150,7 +153,7 @@ describe("board through the port", () => {
     ["SIM-9", "in_progress", "T2"],
     ["SIM-14", "done", "FR-22"],
     ["SIM-14", "backlog", "Appendix A"],
-    ["SIM-15", "in_progress", "FR-22"],
+    ["SIM-15", "in_progress", "P1"],
     ["SIM-8", "in_progress", "T5"],
   ] as const)(
     "refuses %s → %s with rule %s and changes nothing",
@@ -194,6 +197,43 @@ describe("board through the port", () => {
     expect(await failure(api.kanban.clearFlag(id))).toMatchObject({
       rule: "F2",
     });
+  });
+
+  it("knows how long a peer ticket has been in its column, in business time", async () => {
+    const at = (iso: string) => {
+      const { engine } = start({ now: () => Date.parse(iso) });
+      return engine.read("kanban.board", (context) => {
+        const ticket = Object.values(context.tables.tickets).find(
+          ({ displayKey }) => displayKey === "SIM-15",
+        )!;
+        return factsOf(context, ticket);
+      });
+    };
+    // In To Do since Sunday 09:00, with 4 authored business hours before In Progress.
+    const early = await at("2026-12-13T10:59:00Z");
+    expect(early.minutesInColumn).toBe(239);
+    expect(checkMove("system", early, "in_progress").allowed).toBe(false);
+    const due = await at("2026-12-13T11:00:00Z");
+    expect(checkMove("system", due, "in_progress")).toEqual({
+      allowed: true,
+      code: "P1",
+    });
+    expect(checkMove("system", due, "code_review").allowed).toBe(false);
+    // The night does not count.
+    expect((await at("2026-12-14T07:00:00Z")).minutesInColumn).toBe(480);
+  });
+
+  it("the seed keeps the rules of the schema", () => {
+    for (const ticket of Object.values(createSeed("default").tables.tickets)) {
+      const { displayKey, type, kanbanColumn } = ticket;
+      if (type !== "story") expect(ticket.required, displayKey).toBe(false);
+      if (type === "bug") expect(ticket.parentTicketId).toBeDefined();
+      expect(Boolean(ticket.doneAt), displayKey).toBe(kanbanColumn === "done");
+      expect(Boolean(ticket.assignee)).toBe(ticket.owner === "peer");
+      if (ticket.blockedReason) {
+        expect(["to_do", "in_progress"]).toContain(kanbanColumn);
+      }
+    }
   });
 
   it("answers NotFound for an id that is not the caller's (R-3)", async () => {
@@ -351,7 +391,7 @@ describe("engine", () => {
 describe("server engine (plan §4.3.4)", () => {
   it("reads the seed and refuses every write", async () => {
     const api = createServerMockApi();
-    expect((await api.auth.me()).displayName).toBe("Nour Adel");
+    expect((await api.auth.me()).fullName).toBe("Nour Adel");
     const { ticket } = await board(api);
     for (const write of [
       api.auth.updateProfile({ bio: "New" }),
@@ -393,6 +433,6 @@ describe("createApi", () => {
       .mockRejectedValueOnce(new Error("offline"));
     const api = createApi("mock", { mock, http: mock });
     expect((await failure(api.auth.me())).code).toBe("NetworkError");
-    expect((await api.auth.me()).displayName).toBe("Nour Adel");
+    expect((await api.auth.me()).fullName).toBe("Nour Adel");
   });
 });

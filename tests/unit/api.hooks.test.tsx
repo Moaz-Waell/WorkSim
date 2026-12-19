@@ -31,6 +31,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const accountTheme = async () => (await api.auth.me()).uiTheme;
+const userId = async () => (await api.auth.me()).id;
 const choose = (theme: UiTheme) =>
   act(() => switchTheme(theme, { x: 0, y: 0 }));
 const mount = () =>
@@ -61,9 +62,9 @@ describe("AccountThemeSync (FU-010)", () => {
     mount();
     await settled(me);
     choose("dark");
-    expect(themePending.get()).toBe(true);
+    expect(themePending.get()).toBe(await userId());
     await waitFor(async () => expect(await accountTheme()).toBe("dark"));
-    await waitFor(() => expect(themePending.get()).toBe(false));
+    await waitFor(() => expect(themePending.get()).toBeNull());
     expect(localStorage.getItem("worksim.theme")).toBe("dark");
   });
 
@@ -72,17 +73,62 @@ describe("AccountThemeSync (FU-010)", () => {
     mount();
     await settled(me);
     for (const theme of ["light", "dark", "light"] as const) choose(theme);
-    await waitFor(() => expect(themePending.get()).toBe(false));
+    await waitFor(() => expect(themePending.get()).toBeNull());
     expect(await accountTheme()).toBe("light");
     expect(themeStore.get()).toBe("light");
   });
 
-  it("a choice made signed out wins over the older one of the account", async () => {
+  it("at sign-in the account wins over a choice made signed out", async () => {
     await api.auth.updateProfile({ uiTheme: "light" });
+    const update = vi.spyOn(api.auth, "updateProfile");
+    const me = vi.spyOn(api.auth, "me");
     choose("dark");
+    expect(themePending.get()).toBeNull();
     mount();
-    await waitFor(async () => expect(await accountTheme()).toBe("dark"));
+    await waitFor(() => expect(themeStore.get()).toBe("light"));
+    await settled(me);
+    expect(localStorage.getItem("worksim.theme")).toBe("light");
+    expect(update).not.toHaveBeenCalled();
+    expect(await accountTheme()).toBe("light");
+  });
+
+  it("does not save a choice that another user left behind", async () => {
+    const update = vi.spyOn(api.auth, "updateProfile");
+    themeStore.set("dark");
+    themePending.set("somebody-else");
+    mount();
+    await waitFor(() => expect(themeStore.get()).toBe("system"));
+    expect(themePending.get()).toBeNull();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("does not save a change that comes from another tab", async () => {
+    const update = vi.spyOn(api.auth, "updateProfile");
+    const me = vi.spyOn(api.auth, "me");
+    const stop = themeStore.subscribe(() => {});
+    mount();
+    await settled(me);
+    localStorage.setItem("worksim.theme", "dark");
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "worksim.theme" }),
+      );
+    });
     expect(themeStore.get()).toBe("dark");
+    expect(update).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it("never shows an earlier choice while several are being saved", async () => {
+    const me = vi.spyOn(api.auth, "me");
+    mount();
+    await settled(me);
+    for (const theme of ["light", "dark", "light"] as const) choose(theme);
+    const seen: UiTheme[] = [];
+    const stop = themeStore.subscribe(() => seen.push(themeStore.get()));
+    await waitFor(() => expect(themePending.get()).toBeNull());
+    stop();
+    expect(seen).toEqual([]);
   });
 
   it("keeps the choice for later when the save fails", async () => {
@@ -94,7 +140,7 @@ describe("AccountThemeSync (FU-010)", () => {
     await settled(me);
     choose("dark");
     await settled(update);
-    expect(themePending.get()).toBe(true);
+    expect(themePending.get()).toBe(await userId());
     expect(themeStore.get()).toBe("dark");
     unmount();
     mount();
@@ -146,12 +192,12 @@ const createCatalog = () => [
   {
     id: "1",
     title: "Courier Dispatch",
-    domain: "Logistics",
+    businessDomain: "Logistics",
     description: "",
     difficulty: "beginner" as const,
-    sprintCount: 1,
-    competencies: [],
+    estimatedSprints: 1,
+    baselineCompetencies: [],
     tracks: [],
-    versionNumber: 1,
+    versionNo: 1,
   },
 ];

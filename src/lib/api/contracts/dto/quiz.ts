@@ -7,22 +7,23 @@ import type {
 } from "../common";
 
 /**
- * CD-28 names these types but not their fields, so the fields are proposed from the SRS and
- * the screens (gap G-UI-4).
+ * CD-28 names these types but not their fields. The fields are provisional (G-UI-4) and
+ * follow the columns of SDD_04a; `README.md` lists the ones that are not a column.
  */
 export interface QuestionView {
   id: QuestionId;
-  text: string;
-  options: { id: OptionId; text: string }[];
+  stem: string;
+  options: { id: OptionId; label: string }[];
 }
 
 export interface AttemptSummary {
   id: QuizAttemptId;
+  attemptNo: number;
   submittedAt: Instant;
   /** 0 to 100. */
-  score: number;
+  scorePct: number;
   /** Only the first attempt counts (FR-81). */
-  ofRecord: boolean;
+  isScoreOfRecord: boolean;
 }
 
 /** The next open question, or the results once the attempt is submitted (I-75). */
@@ -41,9 +42,10 @@ export interface AnswerRequest {
 }
 
 export interface AnswerFeedback {
-  correct: boolean;
+  isCorrect: boolean;
   correctOptionId: OptionId;
   explanation: string;
+  reinforcement: string;
   /** The sprint ticket where it applied (FR-80). */
   appliedIn?: { ticketKey: string; title: string };
 }

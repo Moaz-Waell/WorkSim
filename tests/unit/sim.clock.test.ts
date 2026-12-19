@@ -10,8 +10,8 @@ const iso = (time: number | undefined) =>
   time === undefined ? undefined : new Date(time).toISOString();
 
 const CAIRO = {
-  timeZone: "Africa/Cairo",
-  start: "09:00",
+  timezone: "Africa/Cairo",
+  shiftStart: "09:00",
   workdays: [0, 1, 2, 3, 4],
 } as const;
 
@@ -181,8 +181,8 @@ describe("Africa/Cairo across a daylight-saving change", () => {
     const night = calendar({
       versions: [
         {
-          timeZone: "Africa/Cairo",
-          start: "20:00",
+          timezone: "Africa/Cairo",
+          shiftStart: "20:00",
           workdays: [0, 1, 2, 3, 4],
           effectiveFrom: at("2026-01-01T00:00Z"),
         },
@@ -202,8 +202,8 @@ describe("effective-dated shift windows (ADR-030)", () => {
       effectiveFrom: at("2026-12-13T09:00Z"),
     },
     {
-      timeZone: "Europe/Berlin",
-      start: "12:00",
+      timezone: "Europe/Berlin",
+      shiftStart: "12:00",
       workdays: [1, 2, 3, 4, 5] as (0 | 1 | 2 | 3 | 4 | 5 | 6)[],
       effectiveFrom: at("2026-12-14T22:00Z"),
     },

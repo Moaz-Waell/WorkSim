@@ -2,17 +2,19 @@ import type { Instant, NotificationId, Page } from "../common";
 import type { NotificationType } from "../enums";
 
 /**
- * CD-28 names these types but not their fields, so the fields are proposed from the SRS and
- * the screens (gap G-UI-4).
+ * CD-28 names these types but not their fields. The fields are provisional (G-UI-4) and
+ * follow the columns of SDD_04a; `README.md` lists the ones that are not a column.
  */
 export interface NotificationView {
   id: NotificationId;
   type: NotificationType;
-  text: string;
+  title: string;
+  body: string;
   /** Path inside the app that the notification is about (UI-11). */
-  href?: string;
+  linkPath: string;
   createdAt: Instant;
-  read: boolean;
+  /** Absent while it is unread. */
+  readAt?: Instant;
 }
 
 export interface NotificationPage extends Page<NotificationView> {

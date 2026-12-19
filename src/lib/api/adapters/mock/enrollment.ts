@@ -11,12 +11,12 @@ const OPEN: EnrollmentStatus[] = ["onboarding", "active", "paused"];
 
 function matches(entry: CatalogEntry, filter: CatalogFilter): boolean {
   const { search, track, difficulties, domains } = filter;
-  const text = `${entry.title} ${entry.domain} ${entry.description}`;
+  const text = `${entry.title} ${entry.businessDomain} ${entry.description}`;
   return (
     (!search || text.toLowerCase().includes(search.trim().toLowerCase())) &&
-    (!track || entry.tracks.some(({ type }) => type === track)) &&
+    (!track || entry.tracks.some((offer) => offer.track === track)) &&
     (!difficulties?.length || difficulties.includes(entry.difficulty)) &&
-    (!domains?.length || domains.includes(entry.domain))
+    (!domains?.length || domains.includes(entry.businessDomain))
   );
 }
 
@@ -33,20 +33,24 @@ export function mockEnrollment(
             const simulation = tables.simulations[version.simulationId]!;
             const enrollment = Object.values(tables.enrollments).find(
               (row) =>
-                row.userId === user.id &&
+                row.learnerId === user.id &&
                 OPEN.includes(row.status) &&
-                tables.versions[row.versionId]?.simulationId === simulation.id,
+                row.simulationId === simulation.id,
             );
             return {
               ...simulation,
+              versionNo: version.versionNo,
+              difficulty: version.difficulty,
+              estimatedSprints: version.estimatedSprints,
+              baselineCompetencies: version.baselineCompetencies,
+              description: version.description,
               tracks: version.tracks,
-              versionNumber: version.number,
               ...(enrollment && {
                 enrollment: {
                   id: enrollment.id,
                   track: enrollment.track,
                   status: enrollment.status,
-                  currentSprint: enrollment.currentSprint,
+                  currentSprintNo: enrollment.currentSprintNo,
                 },
               }),
             };

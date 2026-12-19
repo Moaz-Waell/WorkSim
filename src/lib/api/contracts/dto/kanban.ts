@@ -8,22 +8,23 @@ import type {
 } from "../enums";
 
 /**
- * CD-28 names these types but not their fields, so the fields are proposed from the SRS and
- * the screens (gap G-UI-4).
+ * CD-28 names these types but not their fields. The fields are provisional (G-UI-4) and
+ * follow the columns of SDD_04a; `README.md` lists the ones that are not a column.
  */
 export interface TicketView {
   id: TicketId;
   /** The number people use, such as "SIM-14". */
-  key: string;
+  displayKey: string;
   type: TicketType;
   title: string;
   description: string;
   acceptanceCriteria: string[];
-  points: number;
-  column: KanbanColumn;
+  /** Absent for a ticket without an estimate. */
+  storyPoints?: number;
+  kanbanColumn: KanbanColumn;
   owner: TicketOwner;
   /** Set for a peer ticket. */
-  assignee?: { role: AgentRole; name: string };
+  assignee?: { agentRole: AgentRole; displayName: string };
   /** Whether the sprint needs it to close (FR-30). */
   required: boolean;
   dueOn?: BusinessDate;
@@ -34,7 +35,7 @@ export interface TicketView {
 
 export interface SprintView {
   id: SprintId;
-  number: number;
+  sprintNo: number;
   goal: string;
   status: SprintStatus;
 }
@@ -64,5 +65,5 @@ export interface BlockRequest {
 export interface StandupRequest {
   yesterday: string;
   today: string;
-  blockers: string;
+  blockers?: string;
 }

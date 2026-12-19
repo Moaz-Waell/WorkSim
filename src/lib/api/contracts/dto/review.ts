@@ -9,33 +9,35 @@ import type {
 import type { FileChange } from "./workspace";
 
 /**
- * CD-28 names these types but not their fields, so the fields are proposed from the SRS and
- * the screens (gap G-UI-4).
+ * CD-28 names these types but not their fields. The fields are provisional (G-UI-4) and
+ * follow the columns of SDD_04a; `README.md` lists the ones that are not a column.
  */
 export interface CommentView {
   id: CommentId;
-  path: string;
+  filePath: string;
   line: number;
   severity: Severity;
   /** The state machine lowered it: outside the changed lines (FR-47 c). */
   downgraded: boolean;
   body: string;
-  replies: { body: string; sentAt: Instant }[];
+  replies: { body: string; createdAt: Instant }[];
   resolved: boolean;
 }
 
 export interface RevisionView {
-  number: number;
+  revisionNo: number;
   baseRevision: number;
   submittedAt: Instant;
   files: FileChange[];
-  diff: string;
-  round?: { number: number; kind: RoundKind };
+  unifiedDiff: string;
+  /** Against the revision before; absent on the first one. */
+  incrementalDiff?: string;
+  round?: { roundNo: number; kind: RoundKind };
   verdict?: Verdict;
   comments: CommentView[];
-  events: { kind: RevisionEventKind; at: Instant }[];
+  events: { kind: RevisionEventKind; occurredAt: Instant }[];
   /** Names and categories only, never the test code (NFR-22). */
-  failedHiddenTests: { name: string; category: string }[];
+  failedHiddenTests: { name: string; category?: string }[];
 }
 
 export interface PrView {

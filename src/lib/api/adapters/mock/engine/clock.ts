@@ -117,10 +117,10 @@ export class ClockService {
       const until = versions[index + 1]?.effectiveFrom ?? Infinity;
       if (until + SHIFT_LENGTH <= from) continue;
 
-      const [hour = 0, minute = 0] = version.start.split(":").map(Number);
+      const [hour = 0, minute = 0] = version.shiftStart.split(":").map(Number);
       const first = new TZDate(
         Math.max(since, from) - SHIFT_LENGTH,
-        version.timeZone,
+        version.timezone,
       );
       for (let day = 0; ; day += 1) {
         const start = new TZDate(
@@ -129,7 +129,7 @@ export class ClockService {
           first.getDate() + day,
           hour,
           minute,
-          version.timeZone,
+          version.timezone,
         );
         const shift = {
           start: start.getTime(),

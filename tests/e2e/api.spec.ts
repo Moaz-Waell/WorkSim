@@ -82,7 +82,7 @@ test("a theme change goes to the account and survives a reload", async ({
   await toggle.click();
   await toggle.click();
   await expect(toggle).toHaveAccessibleName("Theme: Dark");
-  // The flag goes when the account has the choice.
+  // The mark goes when the account has the choice.
   const pending = () =>
     page.evaluate(() => localStorage.getItem("worksim.theme.pending"));
   await expect.poll(pending).toBeNull();

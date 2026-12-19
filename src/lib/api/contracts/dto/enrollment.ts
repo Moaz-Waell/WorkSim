@@ -3,8 +3,8 @@ import type { Difficulty, EnrollmentStatus, TrackType } from "../enums";
 import type { ShiftWindow } from "./auth";
 
 /**
- * CD-28 names these types but not their fields, so the fields are proposed from the SRS and
- * the screens (gap G-UI-4).
+ * CD-28 names these types but not their fields. The fields are provisional (G-UI-4) and
+ * follow the columns of SDD_04a; `README.md` lists the ones that are not a column.
  */
 export interface CatalogFilter {
   search?: string;
@@ -14,7 +14,7 @@ export interface CatalogFilter {
 }
 
 export interface TrackView {
-  type: TrackType;
+  track: TrackType;
   languages: string[];
   testTools: string[];
   summary: string;
@@ -23,20 +23,21 @@ export interface TrackView {
 export interface CatalogEntry {
   id: SimulationId;
   title: string;
-  domain: string;
+  businessDomain: string;
   description: string;
   difficulty: Difficulty;
-  sprintCount: number;
-  competencies: string[];
+  estimatedSprints: number;
+  baselineCompetencies: string[];
   tracks: TrackView[];
   /** The published version that a new enrollment is pinned to. */
-  versionNumber: number;
+  versionNo: number;
   /** The caller's open enrollment in this simulation. */
   enrollment?: {
     id: EnrollmentId;
     track: TrackType;
     status: EnrollmentStatus;
-    currentSprint: number;
+    /** Absent until onboarding is complete. */
+    currentSprintNo?: number;
   };
 }
 
@@ -49,12 +50,13 @@ export interface EnrollmentView {
   id: EnrollmentId;
   simulationId: SimulationId;
   simulationTitle: string;
-  versionNumber: number;
+  versionNo: number;
   track: TrackType;
   status: EnrollmentStatus;
-  currentSprint: number;
-  sprintCount: number;
-  startedAt: Instant;
+  /** Absent until onboarding is complete. */
+  currentSprintNo?: number;
+  estimatedSprints: number;
+  createdAt: Instant;
 }
 
 /** The six Genesis stages (FR-16). The shift window is the seventh step of the UI. */

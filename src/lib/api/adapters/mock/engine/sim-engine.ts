@@ -107,9 +107,9 @@ export class SimEngine {
       tables,
       user,
       now: this.now(),
-      clockOf: ({ userId, pauses }) =>
+      clockOf: ({ learnerId, pauses }) =>
         new ClockService({
-          versions: tables.users[userId]!.shiftVersions,
+          versions: tables.users[learnerId]!.shiftVersions,
           pauses,
         }),
     };
