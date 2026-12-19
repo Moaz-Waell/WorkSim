@@ -35,6 +35,30 @@ export const reduceMotionStore = createPreferenceStore<ReduceMotion>(
   ]),
 );
 
+const PENDING_KEY = "worksim.theme.pending";
+
+/**
+ * Whether the account still has to learn about the last choice: it was made signed out,
+ * offline, or a moment ago. The last choice wins, on this device and on the account.
+ */
+export const themePending = {
+  get(): boolean {
+    try {
+      return localStorage.getItem(PENDING_KEY) === "1";
+    } catch {
+      return false;
+    }
+  },
+  set(pending: boolean): void {
+    try {
+      if (pending) localStorage.setItem(PENDING_KEY, "1");
+      else localStorage.removeItem(PENDING_KEY);
+    } catch {
+      // Storage is blocked: the choice lasts for the visit.
+    }
+  },
+};
+
 const darkQuery = () => matchMedia("(prefers-color-scheme: dark)");
 
 const reduceQuery = () => matchMedia("(prefers-reduced-motion: reduce)");
@@ -103,6 +127,7 @@ export function connectTheme(): () => void {
 
 /** Saves the choice and shows it with a circular reveal that grows from `origin`. */
 export function switchTheme(choice: UiTheme, origin: Point): void {
+  themePending.set(true);
   revealFrom = origin;
   try {
     themeStore.set(choice);

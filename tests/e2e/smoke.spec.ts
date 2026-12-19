@@ -29,12 +29,7 @@ test.describe("home page smoke", () => {
     await expectNoA11yViolations(page);
   });
 
-  test("harness helpers work before the mock engine exists", async ({
-    clock,
-    mock,
-    page,
-    theme,
-  }) => {
+  test("clock and theme helpers work", async ({ clock, page, theme }) => {
     await clock.install("2026-12-14T08:00:00Z");
     await page.reload();
     await clock.runFor(60_000);
@@ -47,7 +42,6 @@ test.describe("home page smoke", () => {
       "2026-12-14T10:42:00.000Z",
     );
 
-    await mock.reset("default");
     expect(await theme.current()).toMatch(/^(light|dark)$/);
   });
 });

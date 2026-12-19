@@ -1,12 +1,12 @@
 # WorkSim UI — Progress Tracker
 
-> Plan: docs/spec/UI_FRONTEND_PLAN.md (v1.1) · SRS rev. i · Last updated: 2026-12-19 · Current task: P0.4 · API mode: mock
+> Plan: docs/spec/UI_FRONTEND_PLAN.md (v1.1) · SRS rev. i · Last updated: 2026-12-19 · Current task: P0.5 · API mode: mock
 
 ## 1. Status Overview
 
 | Phase                                            | Tasks | Done | Status      | Last Playwright run               |
 | ------------------------------------------------ | ----- | ---- | ----------- | --------------------------------- |
-| 0 — Foundations                                  | 6     | 4    | In progress | 2026-12-19: 313 passed, 3 skipped |
+| 0 — Foundations                                  | 6     | 5    | In progress | 2026-12-19: 345 passed, 3 skipped |
 | 1 — Public & authentication                      | 3     | 0    | Not started | –                                 |
 | 2 — Dashboard, catalog, enrollment               | 2     | 0    | Not started | –                                 |
 | 3 — Project Genesis                              | 2     | 0    | Not started | –                                 |
@@ -81,7 +81,7 @@ Node.js 22.24.0 (`.nvmrc` = 22, `engines` = `>=22 <25`) · pnpm 12.30.1
 | `typescript-eslint`        | 8.76.0        | dev     |
 | `vitest`                   | 5.1.2         | dev     |
 
-P0.2 to P0.4 added no packages: everything they use was already pinned in P0.1. First used in P0.4: `motion` 15.0.3 (through `LazyMotion`, so its features load on demand), `sonner` 2.0.8 and `zustand` 5.1.0. Also in use: `next`, `react`, `react-dom`, `radix-ui`, `cmdk`, `@phosphor-icons/react` and the styling packages (`tw-animate-css`, `clsx`, `tailwind-merge`). The other runtime packages are installed but not used yet.
+P0.2 to P0.5 added no packages: everything they use was already pinned in P0.1. First used in P0.4: `motion` 15.0.3 (through `LazyMotion`, so its features load on demand), `sonner` 2.0.8 and `zustand` 5.1.0. First used in P0.5: `@tanstack/react-query` 5.108.8, `idb-keyval` 6.3.0 and `@date-fns/tz` 1.5.0. The other runtime packages are installed but not used yet.
 
 | Font (`next/font/google`, self-hosted at build) | Axes       | Fallback metrics                                                    |
 | ----------------------------------------------- | ---------- | ------------------------------------------------------------------- |
@@ -140,6 +140,18 @@ claude plugin list                          # must show unslop version 7b01aa91a
 Review of that commit: one skill with reference files and images, plus three Node.js scripts (`snapshot.mjs`, `story.mjs`, `story-path.mjs`). No hooks, MCP servers, commands or agents, and no release tags. The scripts run only when the skill calls them: they open a page in Playwright, write files to the given output path, and `story.mjs` also serves files on localhost and runs `ffmpeg`. To move to a newer commit, review the diff first, then change the SHA here. Use it for audits only; where its advice differs from the plan (uppercase labels, heading weights, Lucide icons), the plan wins.
 
 ## 3. Task Log (newest first)
+
+### P0.5 — API contracts & mock engine skeleton — Done — 2026-12-19
+
+- Scope delivered: contracts (48 CD-03 enumerations, DTOs per CD-28 router, the error catalogue, WebSocket frames); eight REST ports, RealtimeApi, and empty AdminApi and CertApi; `createApi(mode)` with the HTTP route table; SimEngine (store, seed, IndexedDB, latency, faults, ClockService, KanbanRules, read-only server factory, dev hook); query layer with `useMe` and `useCatalog`; theme saved to the account; boundary rules
+- Screens / components: `/dev/api` (dev only), QueryProvider, AccountThemeSync
+- Requirements covered: UI-03 (theme kept on the account), FR-12 (catalog data), FR-19 and FR-64 (business clock), FR-22 to FR-24 (board rules); all partial until the screens use them
+- Files changed: `src/lib/api` (contracts, ports, adapters, query, client), `src/lib/theme` (2), `src/components/patterns` (1 new), `src/app` (2 new, 1 changed), `src/content` (1 new), `tests/` (unit 7, e2e 3, fixtures), `.dependency-cruiser.cjs`, `eslint.config.mjs`, `UI_PROGRESS.md`
+- Playwright (two runs, `tests/e2e` and `tests/visual`; unexpected 0, flaky 0): chromium-paper 96/96 · chromium-night 95/95 · firefox-paper 77/77 · webkit-paper 77/77. The 3 skips are the crossfade test, which runs in chromium-paper only; axe: serious/critical = 0; visual baselines added/updated: 0
+- Unit tests: 524/524
+- Design review: N/A (no product screen); `/dev/api` reuses the P0.4 patterns
+- Deviations from plan: listed in §8
+- Follow-ups: FU-019 to FU-022
 
 ### P0.4 — Feedback & patterns — Done — 2026-12-19
 
@@ -273,7 +285,7 @@ Review of that commit: one skill with reference files and images, plus three Nod
 
 | UI-/FR- id | Screen(s) | Test file::test name                                                                                                                                                            | Status  |
 | ---------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| UI-03      | All       | `tests/e2e/theme.spec.ts`, `tests/visual/first-paint.spec.ts`, `tests/unit/theme.test.ts`                                                                                       | Partial |
+| UI-03      | All       | `tests/e2e/theme.spec.ts`, `tests/visual/first-paint.spec.ts`, `tests/unit/theme.test.ts`, account copy in `tests/unit/api.hooks.test.tsx` and `tests/e2e/api.spec.ts`          | Partial |
 | UI-04      | All       | `tests/unit/tokens.sync.test.ts::type scale (plan §2.3)`, `tests/e2e/fonts.spec.ts`                                                                                             | Partial |
 | UI-06      | All       | `tests/unit/drawings.test.tsx::Avatar of an agent`                                                                                                                              | Partial |
 | UI-16      | S-28      | `tests/unit/patterns.test.tsx::confirmation dialogs`, `tests/e2e/patterns.spec.ts::confirmation dialogs`                                                                        | Partial |
@@ -285,46 +297,51 @@ Review of that commit: one skill with reference files and images, plus three Nod
 
 ## 6. Mock Engine Coverage
 
-| Rule                                                  | Source         | Implemented in | Unit test   | E2E test    |
-| ----------------------------------------------------- | -------------- | -------------- | ----------- | ----------- |
-| T1 Backlog → To Do                                    | SRS Appendix A | Not started    | Not started | Not started |
-| T2 To Do → In Progress                                | SRS Appendix A | Not started    | Not started | Not started |
-| T3 In Progress → To Do                                | SRS Appendix A | Not started    | Not started | Not started |
-| T4 In Progress → Code Review                          | SRS Appendix A | Not started    | Not started | Not started |
-| T5 Code Review → In Progress                          | SRS Appendix A | Not started    | Not started | Not started |
-| T6 Code Review → In QA                                | SRS Appendix A | Not started    | Not started | Not started |
-| T7 In QA → Done                                       | SRS Appendix A | Not started    | Not started | Not started |
-| T8 In QA → In Progress                                | SRS Appendix A | Not started    | Not started | Not started |
-| F1 Blocked flag: set                                  | SRS Appendix A | Not started    | Not started | Not started |
-| F2 Blocked flag: clear                                | SRS Appendix A | Not started    | Not started | Not started |
-| P1 Any peer transition                                | SRS Appendix A | Not started    | Not started | Not started |
-| FR-23 Work-in-progress limit                          | SRS            | Not started    | Not started | Not started |
-| FR-25 Alternative work guarantee                      | SRS            | Not started    | Not started | Not started |
-| FR-40 Test run rate limit                             | SRS            | Not started    | Not started | Not started |
-| FR-47(a) Round definition                             | SRS            | Not started    | Not started | Not started |
-| FR-47(b) Round 1: full review                         | SRS            | Not started    | Not started | Not started |
-| FR-47(c) Rounds 2 and 3: scope rule                   | SRS            | Not started    | Not started | Not started |
-| FR-47(d) "Addressed" definition                       | SRS            | Not started    | Not started | Not started |
-| FR-47(e) Round 3: final LLM review                    | SRS            | Not started    | Not started | Not started |
-| FR-47(f) Gate-only resubmissions after round 3        | SRS            | Not started    | Not started | Not started |
-| FR-47(g) Termination guarantee                        | SRS            | Not started    | Not started | Not started |
-| FR-47(h) Recording                                    | SRS            | Not started    | Not started | Not started |
-| FR-47(i) Rebase-only resubmissions                    | SRS            | Not started    | Not started | Not started |
-| ADR-025 Review verdict consistency                    | ARCHITECTURE   | Not started    | Not started | Not started |
-| ADR-026 Rebase-only resubmissions keep their approval | ARCHITECTURE   | Not started    | Not started | Not started |
-| FR-55 Message routing                                 | SRS            | Not started    | Not started | Not started |
-| FR-60 Mentor solution guardrail                       | SRS            | Not started    | Not started | Not started |
-| FR-62 Streaming and typing indicators                 | SRS            | Not started    | Not started | Not started |
-| FR-66 After-hours message queuing                     | SRS            | Not started    | Not started | Not started |
-| FR-69 Auto-pause on inactivity                        | SRS            | Not started    | Not started | Not started |
-| FR-72 Event triggering rules                          | SRS            | Not started    | Not started | Not started |
-| MT-1 First-Pass QA Rate                               | SRS Appendix B | Not started    | Not started | Not started |
-| MT-2 Review Efficiency                                | SRS Appendix B | Not started    | Not started | Not started |
-| MT-3 Gate Pass Rate                                   | SRS Appendix B | Not started    | Not started | Not started |
-| MT-4 On-Time Delivery                                 | SRS Appendix B | Not started    | Not started | Not started |
-| MT-5 Agile Adaptability                               | SRS Appendix B | Not started    | Not started | Not started |
-| MT-6 Knowledge Score                                  | SRS Appendix B | Not started    | Not started | Not started |
-| MT-7 Participation                                    | SRS Appendix B | Not started    | Not started | Not started |
+Paths are relative to `src/lib/api/adapters/mock/`. T1 and T4 to T8 are rules only: the planner, the runs and the review that trigger them come in later phases.
+
+| Rule                                                  | Source            | Implemented in                                                                      | Unit test                                           | E2E test    |
+| ----------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------- | ----------- |
+| T1 Backlog → To Do                                    | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| T2 To Do → In Progress                                | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| T3 In Progress → To Do                                | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| T4 In Progress → Code Review                          | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| T5 Code Review → In Progress                          | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| T6 Code Review → In QA                                | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| T7 In QA → Done                                       | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| T8 In QA → In Progress                                | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| F1 Blocked flag: set                                  | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| F2 Blocked flag: clear                                | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| P1 Any peer transition                                | SRS Appendix A    | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| FR-23 Work-in-progress limit                          | SRS               | `engine/kanban-rules.ts`                                                            | `sim.kanban-rules.test.ts`                          | Not started |
+| FR-22 Ownership (peer tickets, In QA, Done)           | SRS               | `engine/kanban-rules.ts`, `kanban.ts`                                               | `sim.kanban-rules.test.ts`, `sim.engine.test.ts`    | Not started |
+| FR-24 Blocked flag: reason and blocking ticket        | SRS               | `kanban.ts`                                                                         | `sim.engine.test.ts`                                | Not started |
+| FR-19, ADR-028, ADR-030 Business clock                | SRS, ARCHITECTURE | `engine/clock.ts`                                                                   | `sim.clock.test.ts` (with a daylight-saving change) | Not started |
+| FR-25 Alternative work guarantee                      | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-40 Test run rate limit                             | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(a) Round definition                             | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(b) Round 1: full review                         | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(c) Rounds 2 and 3: scope rule                   | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(d) "Addressed" definition                       | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(e) Round 3: final LLM review                    | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(f) Gate-only resubmissions after round 3        | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(g) Termination guarantee                        | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(h) Recording                                    | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-47(i) Rebase-only resubmissions                    | SRS               | Not started                                                                         | Not started                                         | Not started |
+| ADR-025 Review verdict consistency                    | ARCHITECTURE      | Not started                                                                         | Not started                                         | Not started |
+| ADR-026 Rebase-only resubmissions keep their approval | ARCHITECTURE      | Not started                                                                         | Not started                                         | Not started |
+| FR-55 Message routing                                 | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-60 Mentor solution guardrail                       | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-62 Streaming and typing indicators                 | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-66 After-hours message queuing                     | SRS               | Not started                                                                         | Not started                                         | Not started |
+| FR-69 Auto-pause on inactivity                        | SRS               | Partial: the clock stops while paused (`engine/clock.ts`); the trigger is not built | `sim.clock.test.ts::pause`                          | Not started |
+| FR-72 Event triggering rules                          | SRS               | Not started                                                                         | Not started                                         | Not started |
+| MT-1 First-Pass QA Rate                               | SRS Appendix B    | Not started                                                                         | Not started                                         | Not started |
+| MT-2 Review Efficiency                                | SRS Appendix B    | Not started                                                                         | Not started                                         | Not started |
+| MT-3 Gate Pass Rate                                   | SRS Appendix B    | Not started                                                                         | Not started                                         | Not started |
+| MT-4 On-Time Delivery                                 | SRS Appendix B    | Not started                                                                         | Not started                                         | Not started |
+| MT-5 Agile Adaptability                               | SRS Appendix B    | Not started                                                                         | Not started                                         | Not started |
+| MT-6 Knowledge Score                                  | SRS Appendix B    | Not started                                                                         | Not started                                         | Not started |
+| MT-7 Participation                                    | SRS Appendix B    | Not started                                                                         | Not started                                         | Not started |
 
 ## 7. Open Issues & Follow-ups
 
@@ -339,7 +356,7 @@ Review of that commit: one skill with reference files and images, plus three Nod
 | FU-007 | Low      | Copy the P1.1 change into the master plan, and update its K-2 install command (§1.1), which still uses `--scope project`                                                                                                                                                                                                                                              | Team, before P1.1                                            | Done        |
 | FU-008 | Medium   | The `npx skills add` commands of K-7 (GSAP) and K-9 (React Three Fiber) in plan §1.1 are not pinned to a tag or commit, which the supply-chain rule requires. The installed copies are committed in `.claude/skills`, and `skills-lock.json` records their commits (`aed9cfd32777`, `0e181866f095`). Review those commits, pin the commands and record the SHAs in §2 | P0.1 (first installed there); close before Phase 1 uses them | Done        |
 | FU-009 | Medium   | DOMPurify advisories (1 high, 1 moderate) via monaco-editor ← @monaco-editor/react; option not enabled by Monaco, editor not built yet. Preferred fix: upgrade to a Monaco release that bundles a patched DOMPurify. Fallback: pnpm override to the patched version with editor specs green                                                                           | P5.1                                                         | Not started |
-| FU-010 | Medium   | Save the theme to the account: give `themeStore` (`src/lib/theme/theme.ts`) a `PreferencePersistence` that also calls `AuthApi.updateProfile({ uiTheme })`, and set the store from the profile after sign-in                                                                                                                                                          | P0.5                                                         | Not started |
+| FU-010 | Medium   | Save the theme to the account: give `themeStore` (`src/lib/theme/theme.ts`) a `PreferencePersistence` that also calls `AuthApi.updateProfile({ uiTheme })`, and set the store from the profile after sign-in                                                                                                                                                          | P0.5                                                         | Done        |
 | FU-011 | Low      | Replace the 280 ms duration and easing written in `theme.ts` and `globals.css` with the motion tokens                                                                                                                                                                                                                                                                 | P0.4                                                         | Done        |
 | FU-012 | Low      | Visual baselines exist for Windows only (`-win32`). Another OS, or a Linux CI, needs its own baselines. Generate baselines in the official Playwright Docker image (version matching @playwright/test) as the single source of truth.                                                                                                                                 | P0.6 (Phase 0 close)                                         | Not started |
 | FU-013 | Low      | Every Table scroll area is a Tab stop, also when nothing overflows. Make it one only when it can scroll                                                                                                                                                                                                                                                               | P10.1 (first admin table)                                    | Not started |
@@ -348,6 +365,10 @@ Review of that commit: one skill with reference files and images, plus three Nod
 | FU-016 | Low      | Help menu: list the Recent messages that `src/lib/messages/recent-messages.ts` collects                                                                                                                                                                                                                                                                               | P0.6                                                         | Not started |
 | FU-017 | Low      | Dialogs, sheets, popovers and menus open without motion. Plan §2.7 gives the timings; the P0.6 row now names the work                                                                                                                                                                                                                                                 | P0.6                                                         | Not started |
 | FU-018 | Medium   | The Project copy of the plan was behind the repository. Moaz uploaded the repo plan to the Project on 2026-12-19; the Project copy now equals `docs/spec/UI_FRONTEND_PLAN.md`, which is canonical                                                                                                                                                                     | Moaz                                                         | Done        |
+| FU-019 | Medium   | Mount `AccountThemeSync` in the shells behind sign-in. Today only `/dev/api` has it, because the public pages must not ask for a profile                                                                                                                                                                                                                              | P0.6                                                         | Not started |
+| FU-020 | Medium   | SDD_04a (database entities) is not in `docs/spec`. The mock tables follow the CD-28 views until then. Add a copy, or confirm that the views are enough                                                                                                                                                                                                                | Team, before P2.2                                            | Not started |
+| FU-021 | Low      | Two open tabs keep their own copy of the mock data, and the last write wins. Share changes between tabs when the stale-save dialog (M-04) needs it                                                                                                                                                                                                                    | P5.1                                                         | Not started |
+| FU-022 | Medium   | JavaScript on the start page is 192 KB gzip, plus 46 KB of Motion features that `MotionProvider` loads on every page after the first paint: 238 KB against the landing budget of 220 KB (§4.6). About 120 KB is React and Next.js. Load the features only on pages that animate with Motion                                                                           | P1.1                                                         | Not started |
 
 ## 8. Decisions & Deviations Log
 
@@ -398,15 +419,25 @@ Review of that commit: one skill with reference files and images, plus three Nod
 | 2026-12-19 | TitleBlock lives in `components/patterns` (§4.1 and the P0.4 request), not in `design/drafting` (§2.8.1)                                                                                                                                                                                                                                                                        | Approved (2026-12-19, Moaz)                                                      | §2.8.1                   |
 | 2026-12-19 | Illustrations animate with CSS, not DrawSVG, until GSAP arrives in P1.2                                                                                                                                                                                                                                                                                                         | Team (request of 2026-12-19)                                                     | §2.8.2                   |
 | 2026-12-19 | Plan rows K-4 to K-6, §2.2.1, §2.9 and P0.6 applied from the close-out request, word for word. The Project copy saved over the plan was not committed: it is based on the v1.0 draft and would have removed approved decisions (FU-018)                                                                                                                                         | Team (request of 2026-12-19)                                                     | §1.1, §2.2.1, §2.9, §5   |
+| 2026-12-19 | CD-28 names the DTOs but not their fields. The fields are proposed from the SRS and the screens, in camelCase like the frames of SDD_03e (G-UI-4)                                                                                                                                                                                                                               | Pending team approval                                                            | §4.2 (FE-R4)             |
+| 2026-12-19 | `ApiError` also has `reference`, the correlation id that S-71 and `ErrorState` show for a 500. Three codes exist only in the client: `InternalError`, `NetworkError`, `NotImplemented`                                                                                                                                                                                          | Pending team approval                                                            | §4.2 (FE-R4), §4.5       |
+| 2026-12-19 | A rejected move names its rule with the Appendix A code, `FR-22` (ownership), `FR-23` (limit) or `Appendix A` (no such transition). A reason that is too short is a 422 on the field, as CD-28 has it for SEQ-17                                                                                                                                                                | Pending team approval                                                            | §4.3                     |
+| 2026-12-19 | A peer ticket moves only along the column pairs of T1 to T8. P1 says "any peer transition"                                                                                                                                                                                                                                                                                      | Pending team approval                                                            | §4.3 (Appendix A)        |
+| 2026-12-19 | Queries do not retry by themselves: a failure shows at once with "Try again"                                                                                                                                                                                                                                                                                                    | Pending team approval                                                            | §4.5                     |
+| 2026-12-19 | Theme: the last choice wins. One made signed out or offline goes to the account later; otherwise the account sets the theme of a new device                                                                                                                                                                                                                                     | Pending team approval                                                            | §2.2.4, §4.4             |
+| 2026-12-19 | An injected fault hits once by default and survives a reload, so the first request of a page can fail. `setLatency` is added to the hook                                                                                                                                                                                                                                        | Pending team approval                                                            | §4.3.1                   |
+| 2026-12-19 | RealtimeApi is an interface only: its mock rejects with `NotImplemented` until the chat is built. `lastSeen` returns a promise, `onEvent` is synchronous                                                                                                                                                                                                                        | Pending team approval                                                            | §4.3.3                   |
 
 ## 9. Contract Gaps (frontend ↔ backend)
 
 Handled client-side now and proposed to the backend at integration (D-UI-08).
 
-| ID     | Gap                                                                       | Temporary handling                                                                 | Proposed contract                     |
-| ------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------- |
-| G-UI-1 | Per-learner workspace panel layout persistence (UI-08) has no CD-28 route | Stored client-side, keyed by user id                                               | A `ui_prefs` field on `updateProfile` |
-| G-UI-2 | `board.allowedMoves` capability for the FR-22 / UI-23 move preview        | Derived client-side from a shared Appendix A table                                 | The API exposes the capability        |
-| G-UI-3 | WebSocket frame names                                                     | Taken from SDD_03a (SEQ-05) and SDD_03e, listed in `contracts/realtime.ts` in P0.5 | Frame names confirmed at integration  |
+| ID     | Gap                                                                                                                                                                                                                                        | Temporary handling                                                                                | Proposed contract                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| G-UI-1 | Per-learner workspace panel layout persistence (UI-08) has no CD-28 route                                                                                                                                                                  | Stored client-side, keyed by user id                                                              | A `ui_prefs` field on `updateProfile`              |
+| G-UI-2 | `board.allowedMoves` capability for the FR-22 / UI-23 move preview                                                                                                                                                                         | `BoardView.allowedMoves`, filled by the mock from the Appendix A table (`engine/kanban-rules.ts`) | The API returns `allowedMoves` with the board      |
+| G-UI-3 | WebSocket frames: the names are in SEQ-05 and SDD_03e, the payloads only for the chat frames                                                                                                                                               | `contracts/realtime.ts`; the proposed payloads are marked there                                   | Frame names and payloads confirmed at integration  |
+| G-UI-4 | CD-28 gives no fields for its request and view types, no query names for `CatalogFilter`, and no list of `rule` values                                                                                                                     | Proposed in `contracts/dto` and `engine/kanban-rules.ts`                                          | The Pydantic schemas settle the names              |
+| G-UI-5 | Planned screens without a CD-28 operation: ticket detail with activity and test history (S-24b), the list of the learner's enrollments (S-20, S-28), resend the verification link (S-12), avatar upload (S-28), Google account link (S-15) | No operation is invented; each screen decides when it is built                                    | New router operations, or fields on existing views |
 
 ## 10. Handover Notes (filled in P12.3)

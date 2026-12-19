@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Page } from "@playwright/test";
 
+import type {} from "../src/lib/api/adapters/mock/dev-hook";
+
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const BLOCKING_IMPACTS = ["critical", "serious"];
 
@@ -22,7 +24,10 @@ interface ClockHelper {
 }
 
 interface MockHelper {
-  /** Reset the mock engine to a seed. Does nothing until the engine exists (P0.5). */
+  /**
+   * Puts the mock engine back to a seed and reloads the page. The page has to be one of the
+   * dev-tools build that asks the API for something: production has no hook (FE-R7).
+   */
   reset(seedId: string): Promise<void>;
 }
 
@@ -106,8 +111,11 @@ export const test = base.extend<WorkSimFixtures>({
 
   mock: async ({ page }, provide) => {
     await provide({
-      reset: (seedId) =>
-        page.evaluate((id) => window.__WORKSIM_MOCK__?.reset(id), seedId),
+      reset: async (seedId) => {
+        await page.waitForFunction(() => Boolean(window.__WORKSIM_MOCK__));
+        await page.evaluate((id) => window.__WORKSIM_MOCK__!.reset(id), seedId);
+        await page.reload();
+      },
     });
   },
 
@@ -128,11 +136,4 @@ export { expect };
 
 function isNextAsset(url: string): boolean {
   return new URL(url).pathname.startsWith("/_next");
-}
-
-declare global {
-  interface Window {
-    /** Exposed by the mock engine in dev and test builds only (FE-R7). */
-    __WORKSIM_MOCK__?: { reset(seedId: string): Promise<void> | void };
-  }
 }

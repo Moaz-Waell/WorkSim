@@ -1,4 +1,4 @@
-/** Where a preference is kept. P0.5 adds one that also saves the theme to the account. */
+/** Where a preference is kept. The theme is also copied to the account, see AccountThemeSync. */
 export interface PreferencePersistence<T> {
   load(): T;
   save(value: T): void;

@@ -37,9 +37,16 @@ const bannedPackagePaths = {
 };
 
 const adapterImports = {
-  regex: "(^|/)(adapters|fixtures)(/|$)",
+  regex: "(^|/)(adapters|fixtures)(/|$)|(^|/)api/(client|ports)(/|$)",
   message:
-    "FE-R1: pages and components never import adapters or fixtures. Use a feature hook backed by lib/api/query.",
+    "FE-R1: pages, components and features never import adapters, fixtures or ports. Use a hook from lib/api/query.",
+};
+
+/** FE-R8: writes live next to their cache keys, where the rollback is declared. */
+const queryHooks = {
+  name: "@tanstack/react-query",
+  importNames: ["useMutation", "useQuery", "useInfiniteQuery"],
+  message: "FE-R1, FE-R8: queries and mutations are declared in lib/api/query.",
 };
 
 export default defineConfig([
@@ -67,14 +74,27 @@ export default defineConfig([
     files: [
       "src/app/**/*.{ts,tsx}",
       "src/components/**/*.{ts,tsx}",
-      "src/features/**/components/**/*.{ts,tsx}",
+      "src/features/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [
         "error",
         {
-          paths: [...bannedPackages, sonnerImport],
+          paths: [...bannedPackages, sonnerImport, queryHooks],
           patterns: [bannedPackagePaths, adapterImports],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/api/adapters/http/**"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "fetch",
+          message: "FE-R1: only the HTTP adapter talks to the network.",
         },
       ],
     },
@@ -85,7 +105,7 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
-          paths: bannedPackages,
+          paths: [...bannedPackages, queryHooks],
           patterns: [bannedPackagePaths, adapterImports],
         },
       ],
