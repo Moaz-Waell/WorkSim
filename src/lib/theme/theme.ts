@@ -8,7 +8,8 @@ import { REDUCE_MOTION_KEY, THEME_KEY } from "./theme-script";
 
 export { REDUCE_MOTION_KEY, THEME_KEY };
 
-export type ReduceMotion = "system" | "on" | "off";
+/** "Match system" or "Always reduce". Neither can switch off an OS reduce preference. */
+export type ReduceMotion = "system" | "always";
 
 interface Point {
   x: number;
@@ -33,17 +34,17 @@ export const themeStore = createPreferenceStore<UiTheme>(
 export const reduceMotionStore = createPreferenceStore<ReduceMotion>(
   localStoragePersistence<ReduceMotion>(REDUCE_MOTION_KEY, [
     "system",
-    "on",
-    "off",
+    "always",
   ]),
 );
 
 const darkQuery = () => matchMedia("(prefers-color-scheme: dark)");
 
 export function prefersReducedMotion(): boolean {
-  const setting = reduceMotionStore.get();
-  if (setting !== "system") return setting === "on";
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    reduceMotionStore.get() === "always" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 function resolvedTheme(): "light" | "dark" {

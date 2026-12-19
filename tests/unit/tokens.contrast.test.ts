@@ -19,6 +19,7 @@ type Pair = [foreground: string, background: string, minimum: number];
 /** Plan §2.2.3, row by row. */
 const PLAN_PAIRS: Pair[] = [
   ["ink", "canvas", 4.5],
+  ["ink", "surface-raised", 4.5],
   ["ink", "surface", 4.5],
   ["ink", "surface-sunken", 4.5],
   ["ink-muted", "canvas", 4.5],
@@ -43,7 +44,6 @@ const PLAN_PAIRS: Pair[] = [
 ];
 
 const EXTRA_PAIRS: Pair[] = [
-  ["ink", "surface-raised", 4.5],
   ["primary-soft-fg", "primary-soft", 4.5],
   ["signal-soft-fg", "signal-soft", 4.5],
 ];

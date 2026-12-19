@@ -83,14 +83,27 @@ describe("theme script (before first paint)", () => {
 
   it.each([
     [null, "system"],
-    ["on", "on"],
-    ["off", "off"],
+    ["system", "system"],
+    ["always", "always"],
     ["nonsense", "system"],
+    // Values saved before the setting had two options.
+    ["off", "system"],
+    ["on", "always"],
   ])("stored reduce-motion %s is applied as %s", (stored, expected) => {
     installMatchMedia();
     if (stored) localStorage.setItem(REDUCE_MOTION_KEY, stored);
     run();
     expect(rootState().reduceMotion).toBe(expected);
+  });
+
+  it.each([
+    ["off", "system"],
+    ["on", "always"],
+  ])("rewrites the old reduce-motion value %s to %s", (old, migrated) => {
+    installMatchMedia();
+    localStorage.setItem(REDUCE_MOTION_KEY, old);
+    run();
+    expect(localStorage.getItem(REDUCE_MOTION_KEY)).toBe(migrated);
   });
 
   it("falls back to the OS when storage is blocked", () => {
@@ -160,7 +173,8 @@ describe("theme on the document", () => {
 
   it.each([
     ["the OS asks for reduced motion", true, "system"],
-    ["the setting is On", false, "on"],
+    ["the setting is Always reduce", false, "always"],
+    ["both ask for it", true, "always"],
   ] as const)("switches instantly when %s", (_, os, setting) => {
     media.set(REDUCE, os);
     reduceMotionStore.set(setting);
@@ -170,13 +184,6 @@ describe("theme on the document", () => {
       theme: ["dark"],
       reduceMotion: setting,
     });
-  });
-
-  it("lets the setting Off override the OS", () => {
-    media.set(REDUCE, true);
-    reduceMotionStore.set("off");
-    switchTheme("dark", { x: 10, y: 10 });
-    expect(start).toHaveBeenCalledTimes(1);
   });
 
   it("crossfades where view transitions are missing", () => {

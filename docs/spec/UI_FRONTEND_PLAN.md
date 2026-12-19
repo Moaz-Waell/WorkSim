@@ -79,7 +79,7 @@ Each rule names the tell and what WorkSim does instead. Claude Code checks the l
 | WS-SLOP-06 | 16–24 px radii on everything | Small radii (2–6 px) for the engineering feel; 10 px only on dialogs (§2.5) |
 | WS-SLOP-07 | Robot, brain, sparkle or "magic wand" imagery for AI | Role glyph avatars drawn as drafting symbols + a plain "AI" tag (UI-06) |
 | WS-SLOP-08 | Bounce/elastic easing, everything fading up on scroll | Decelerating curves, critically damped springs, motion only where state changes (§2.7) |
-| WS-SLOP-09 | Gray text on coloured fills; pure #000 / #FFF | Tinted neutrals from the token set; every pair contrast-checked (§2.2.3) |
+| WS-SLOP-09 | Gray text on coloured fills; pure #000 / #FFF as a surface, text or line colour | Tinted neutrals from the token set; every pair contrast-checked (§2.2.3). Translucent black inside shadow values (`oklch(0 0 0 / α)`) is allowed |
 | WS-SLOP-10 | Emoji as icons; blinking status dots everywhere | Phosphor icons + text labels; status shown by icon + word, never colour alone |
 | WS-SLOP-11 | Placeholder copy ("Lorem", "Unlock your potential", "Seamless") | Plain professional copy from the label dictionary (§2.10) and the SRS vocabulary |
 | WS-SLOP-12 | Modals for everything | Inline expansion, side sheets, intercepted routes for deep-linkable dialogs; modals only for confirmation (UI-60) and focused tasks |
@@ -158,7 +158,7 @@ All values verified with an OKLCH → sRGB conversion and WCAG 2.1 contrast comp
 | Diff removed line / gutter | `oklch(0.95 0.03 25)` / `--danger` | `oklch(0.29 0.06 25)` / `--danger` | |
 | Learner ticket edge | 3 px `--primary` left rule + "You" avatar | same | UI-22 (plus avatar and label, not colour alone) |
 | Peer ticket | `--surface-sunken` fill, dashed `--line-strong` border, lock glyph | same | UI-27 |
-| Chart categorical 1–6 | primary, signal, success, SM plum `oklch(0.52 0.10 320)`, PO teal `oklch(0.52 0.08 185)`, ochre `oklch(0.58 0.11 75)` | dark equivalents at L 0.72–0.78 | Charts always add direct labels or patterns |
+| Chart categorical 1–6 | primary, signal, success, SM plum `oklch(0.52 0.10 320)`, PO teal `oklch(0.52 0.08 185)`, ochre `oklch(0.58 0.11 75)` | primary, signal, success; plum, teal, ochre at L 0.75 / 0.75 / 0.78 with the Paper hues (exact values in `tokens.css`; each ≥ 7.5 : 1 on `--surface`) | Charts always add direct labels or patterns |
 
 All role-avatar pairs measured 6.6 – 8.4 : 1.
 
@@ -167,6 +167,7 @@ All role-avatar pairs measured 6.6 – 8.4 : 1.
 | Pair | Paper | Night | Requirement |
 |---|---|---|---|
 | ink / canvas · surface · sunken | 15.6 · 16.5 · 14.5 | 15.3 · 14.3 · 15.9 | ≥ 4.5 |
+| ink / surface-raised | 16.7 | 13.0 | ≥ 4.5 |
 | ink-muted / canvas · surface · sunken | 6.6 · 7.0 · 6.1 | 8.5 · 7.9 · 8.8 | ≥ 4.5 |
 | ink-subtle / surface | 4.55 | 5.02 | ≥ 3 (non-text / large only) |
 | line-input / surface | 3.55 | 3.32 | ≥ 3 (UI boundary) |
@@ -256,7 +257,7 @@ Rules: prose max-width `72ch` (≤ 90 ch, UI-04); headings use `text-wrap: balan
 | `--elev-1` | Paper: `0 1px 0 oklch(0.23 0.025 255 / .05), 0 1px 2px oklch(0.23 0.025 255 / .06)` · Night: `0 0 0 1px var(--line-strong)` | Cards at rest |
 | `--elev-2` | Paper: `0 8px 24px -8px oklch(0.23 0.025 255 / .18), 0 2px 6px -2px oklch(0.23 0.025 255 / .10)` · Night: `0 0 0 1px var(--line-strong), 0 12px 32px -8px oklch(0 0 0 / .55)` | Popovers, menus |
 | `--elev-3` | Paper: `0 24px 64px -16px oklch(0.23 0.025 255 / .28)` · Night: `0 0 0 1px var(--line-strong), 0 28px 72px -12px oklch(0 0 0 / .65)` | Dialogs |
-| `--elev-drag` | Paper: `0 18px 40px -12px oklch(0.23 0.025 255 / .30)` · Night: `… oklch(0 0 0 / .6)` + surface-raised | Lifted Kanban card |
+| `--elev-drag` | Paper: `0 18px 40px -12px oklch(0.23 0.025 255 / .30)` · Night: `0 0 0 1px var(--line-strong), 0 18px 40px -12px oklch(0 0 0 / .6)` + surface-raised | Lifted Kanban card |
 | z-index | base 0 · sticky 10 · rail 20 · topbar 30 · dropdown 40 · sheet 50 · modal 60 · toast 70 · tooltip 80 · dev-tools 90 | One scale in `src/design/z.ts` |
 
 In Night, elevation is shown by a lighter surface step plus a hairline; shadows are secondary.
@@ -301,7 +302,7 @@ No bounce or elastic curves. Exit is faster than enter. Interruptible animations
 
 #### 2.7.3 Reduced motion
 
-`prefers-reduced-motion: reduce` **or** the in-app setting *Settings → Appearance → Reduce motion*: transforms are replaced by ≤ 120 ms opacity crossfades; ScrollTrigger story becomes stacked static sections; R3F scenes become static SVG posters; spinners become static icons with "Loading…" text; no parallax, no auto-playing loops. Playwright runs visual snapshots with `reducedMotion: 'reduce'` to keep them deterministic and runs one motion-on smoke per screen.
+`prefers-reduced-motion: reduce` **or** the in-app setting *Settings → Appearance → Reduce motion* set to **Always reduce**. The setting has two values, **Match system** (default) and **Always reduce**; it can add reduction but never switch off an OS-level reduce preference. In that mode, transforms are replaced by ≤ 120 ms opacity crossfades; ScrollTrigger story becomes stacked static sections; R3F scenes become static SVG posters; spinners become static icons with "Loading…" text; no parallax, no auto-playing loops. Playwright runs visual snapshots with `reducedMotion: 'reduce'` to keep them deterministic and runs one motion-on smoke per screen.
 
 #### 2.7.4 Signature interactions (each tied to a state change)
 
@@ -727,7 +728,7 @@ Shared layout: two-column sheet (form left 440 px, right a quiet drafting panel 
 Tabs (left vertical tab list): **Profile** · **Work schedule** · **Appearance** · **Portfolio** · **Notifications** · **Enrollments** · **Data & privacy**.
 - **Profile (FR-10):** Name, Bio (300 chars counter), Skill tags (token input), Avatar upload (PNG/JPG/WebP ≤ 2 MB; client-side check with error "Images must be PNG, JPG or WebP and at most 2 MB."), GitHub URL, LinkedIn URL; "Save changes" (sticky save bar appears on change, "Discard").
 - **Work schedule (UI-15, FR-19):** searchable IANA timezone combobox; shift start time picker (15-min steps) with preview band "Your shift: 09:00 – 17:00"; weekday toggles Sun…Sat (minimum 4 — error "Choose at least 4 workdays."); info lines "Changes take effect on **Sun 19 Dec** (next business day)." and "You can change your shift again after **Sun 26 Dec**." (once per 7 days; `ShiftChangeTooSoon` → disabled with that sentence).
-- **Appearance:** Theme (System / Light / Dark radio cards with mini previews, persisted per account, UI-03), Reduce motion (System / On / Off), Editor font size (13 / 14 / 15 px; never below 13, UI-04).
+- **Appearance:** Theme (System / Light / Dark radio cards with mini previews, persisted per account, UI-03), Reduce motion (Match system / Always reduce; §2.7.3), Editor font size (13 / 14 / 15 px; never below 13, UI-04).
 - **Portfolio (UI-55, FR-84, FR-85):** one Public/Private switch with state sentence ("Your portfolio is private; visitors see 'Not found'." / "Your portfolio is public at the link below."); URL field `{site}/portfolio/nour-adel` with "Copy link"; slug editor (3–30 chars, lowercase/digits/hyphens, live validation, "You can change your link once every 30 days. Next change: 12 Jan."); link "Preview my portfolio" → S-29.
 - **Notifications:** digest switch «S»; which events notify (read-only list per FR-105, explaining they're always on in-app).
 - **Enrollments:** list with status; "Withdraw from simulation" per enrollment (M-09: "Withdraw from Courier Dispatch (Backend)? The enrollment is archived and removed from your public portfolio. You can start a new enrollment later." Buttons "Cancel" / "Withdraw").

@@ -4,21 +4,21 @@
 
 ## 1. Status Overview
 
-| Phase                                            | Tasks | Done | Status      | Last Playwright run    |
-| ------------------------------------------------ | ----- | ---- | ----------- | ---------------------- |
-| 0 — Foundations                                  | 6     | 2    | In progress | 2026-12-19: full 80/80 |
-| 1 — Public & authentication                      | 3     | 0    | Not started | –                      |
-| 2 — Dashboard, catalog, enrollment               | 2     | 0    | Not started | –                      |
-| 3 — Project Genesis                              | 2     | 0    | Not started | –                      |
-| 4 — Workspace & board                            | 3     | 0    | Not started | –                      |
-| 5 — Editor & console                             | 3     | 0    | Not started | –                      |
-| 6 — Squad chat                                   | 2     | 0    | Not started | –                      |
-| 7 — Pull requests                                | 2     | 0    | Not started | –                      |
-| 8 — Sprint lifecycle                             | 2     | 0    | Not started | –                      |
-| 9 — Settings & portfolio                         | 3     | 0    | Not started | –                      |
-| 10 — Administration                              | 2     | 0    | Not started | –                      |
-| 11 — Certification «C» (Tier 2, kept by D-UI-09) | 2     | 0    | Not started | –                      |
-| 12 — Hardening                                   | 3     | 0    | Not started | –                      |
+| Phase                                            | Tasks | Done | Status      | Last Playwright run              |
+| ------------------------------------------------ | ----- | ---- | ----------- | -------------------------------- |
+| 0 — Foundations                                  | 6     | 2    | In progress | 2026-12-19: 85 passed, 3 skipped |
+| 1 — Public & authentication                      | 3     | 0    | Not started | –                                |
+| 2 — Dashboard, catalog, enrollment               | 2     | 0    | Not started | –                                |
+| 3 — Project Genesis                              | 2     | 0    | Not started | –                                |
+| 4 — Workspace & board                            | 3     | 0    | Not started | –                                |
+| 5 — Editor & console                             | 3     | 0    | Not started | –                                |
+| 6 — Squad chat                                   | 2     | 0    | Not started | –                                |
+| 7 — Pull requests                                | 2     | 0    | Not started | –                                |
+| 8 — Sprint lifecycle                             | 2     | 0    | Not started | –                                |
+| 9 — Settings & portfolio                         | 3     | 0    | Not started | –                                |
+| 10 — Administration                              | 2     | 0    | Not started | –                                |
+| 11 — Certification «C» (Tier 2, kept by D-UI-09) | 2     | 0    | Not started | –                                |
+| 12 — Hardening                                   | 3     | 0    | Not started | –                                |
 
 ## 2. Environment & Versions
 
@@ -129,6 +129,18 @@ claude plugin list                          # must show unslop version 7b01aa91a
 Review of that commit: one skill with reference files and images, plus three Node.js scripts (`snapshot.mjs`, `story.mjs`, `story-path.mjs`). No hooks, MCP servers, commands or agents, and no release tags. The scripts run only when the skill calls them: they open a page in Playwright, write files to the given output path, and `story.mjs` also serves files on localhost and runs `ffmpeg`. To move to a newer commit, review the diff first, then change the SHA here. Use it for audits only; where its advice differs from the plan (uppercase labels, heading weights, Lucide icons), the plan wins.
 
 ## 3. Task Log (newest first)
+
+### P0.2 follow-up — Reduce motion, crossfade test, doctor — Done — 2026-12-19
+
+- Scope delivered: two-value Reduce motion setting with migration; browser test for the crossfade fallback; Components section in `DESIGN.md`; plan synced with the Project copy
+- Screens / components: none new
+- Requirements covered: NFR-21 (reduced motion; partial)
+- Files changed: `src/lib/theme` (2), `src/styles` (1), `tests/` (3), `DESIGN.md`, `UI_PROGRESS.md`, the plan
+- Playwright (two runs: `tests/e2e` expected 73, skipped 3; `tests/visual` expected 12; unexpected 0, flaky 0): chromium-paper 25/25 · chromium-night 24/24 · firefox-paper 18/18 · webkit-paper 18/18. The 3 skips are the crossfade test, which runs in chromium-paper only; axe: serious/critical = 0; visual baselines added/updated: 0
+- Unit tests: 130/130
+- Design review: `/impeccable doctor`, 2 findings: 1 fixed, 1 open (§8). No visual change
+- Deviations from plan: none new
+- Follow-ups: FU-012 extended
 
 ### P0.2 — Tokens, fonts, themes — Done — 2026-12-19
 
@@ -287,7 +299,7 @@ Review of that commit: one skill with reference files and images, plus three Nod
 | FU-009 | Medium   | DOMPurify advisories (1 high, 1 moderate) via monaco-editor ← @monaco-editor/react; option not enabled by Monaco, editor not built yet. Preferred fix: upgrade to a Monaco release that bundles a patched DOMPurify. Fallback: pnpm override to the patched version with editor specs green                                                                           | P5.1                                                         | Not started |
 | FU-010 | Medium   | Save the theme to the account: give `themeStore` (`src/lib/theme/theme.ts`) a `PreferencePersistence` that also calls `AuthApi.updateProfile({ uiTheme })`, and set the store from the profile after sign-in                                                                                                                                                          | P0.5                                                         | Not started |
 | FU-011 | Low      | Replace the 280 ms duration and easing written in `theme.ts` and `globals.css` with the motion tokens                                                                                                                                                                                                                                                                 | P0.4                                                         | Not started |
-| FU-012 | Low      | Visual baselines exist for Windows only (`-win32`). Another OS, or a Linux CI, needs its own baselines                                                                                                                                                                                                                                                                | P0.6 (Phase 0 close)                                         | Not started |
+| FU-012 | Low      | Visual baselines exist for Windows only (`-win32`). Another OS, or a Linux CI, needs its own baselines. Generate baselines in the official Playwright Docker image (version matching @playwright/test) as the single source of truth.                                                                                                                                 | P0.6 (Phase 0 close)                                         | Not started |
 
 ## 8. Decisions & Deviations Log
 
@@ -308,15 +320,17 @@ Review of that commit: one skill with reference files and images, plus three Nod
 | 2026-12-19 | `next` stays on 16.5.2. The 16.5.3 release notes list no security fixes (one `@next/mcp` publishing fix, one docs change, one test change)                                                                                                                                                                                                                                      | Approved (2026-12-19, Moaz)  | §1.2                     |
 | 2026-12-19 | `minimumReleaseAgeStrict: true` set in the new `pnpm-workspace.yaml`. Tested: pnpm now refuses packages younger than its default 24-hour release age instead of exempting them by itself                                                                                                                                                                                        | Approved (2026-12-19, Moaz)  | §1.1 (supply-chain rule) |
 | 2026-12-19 | DOMPurify advisories in the Monaco dependency chain deferred to P5.1 as FU-009; P5.1 now requires 0 high/critical advisories there                                                                                                                                                                                                                                              | Approved (2026-12-19, Moaz)  | §5 (P5.1)                |
-| 2026-12-19 | Night values for chart colours 4 to 6, which the plan gives only as "L 0.72–0.78": plum `oklch(0.75 0.10 320)`, teal `oklch(0.75 0.08 185)`, ochre `oklch(0.78 0.11 75)`. Colours 1 to 3 reuse primary, signal and success                                                                                                                                                      | Pending team approval        | §2.2.2                   |
+| 2026-12-19 | Night values for chart colours 4 to 6, which the plan gives only as "L 0.72–0.78": plum `oklch(0.75 0.10 320)`, teal `oklch(0.75 0.08 185)`, ochre `oklch(0.78 0.11 75)`. Colours 1 to 3 reuse primary, signal and success                                                                                                                                                      | Approved (2026-12-19, Moaz)  | §2.2.2                   |
 | 2026-12-19 | Role tints and glyphs are given as hex in the plan; `tokens.css` holds OKLCH values that convert back to exactly those hex codes (tested)                                                                                                                                                                                                                                       | Pending team approval        | §2.2.2                   |
-| 2026-12-19 | Night `--elev-drag` is written with "…" in the plan. Read as the hairline plus the Paper offsets: `0 0 0 1px var(--line-strong), 0 18px 40px -12px oklch(0 0 0 / .6)`                                                                                                                                                                                                           | Pending team approval        | §2.5                     |
-| 2026-12-19 | Night shadows keep the plan's `oklch(0 0 0 / …)`. They are translucent shadows, so they are not counted as pure black under WS-SLOP-09                                                                                                                                                                                                                                          | Pending team approval        | §1.3, §2.5               |
-| 2026-12-19 | Reduce motion "Off" overrides the OS setting. The plan says "media query or setting", under which Off would do the same as System                                                                                                                                                                                                                                               | Pending team approval        | §2.7.3                   |
+| 2026-12-19 | Night `--elev-drag` is written with "…" in the plan. Read as the hairline plus the Paper offsets: `0 0 0 1px var(--line-strong), 0 18px 40px -12px oklch(0 0 0 / .6)`                                                                                                                                                                                                           | Approved (2026-12-19, Moaz)  | §2.5                     |
+| 2026-12-19 | Night shadows keep the plan's `oklch(0 0 0 / …)`. They are translucent shadows, so they are not counted as pure black under WS-SLOP-09                                                                                                                                                                                                                                          | Approved (2026-12-19, Moaz)  | §1.3, §2.5               |
+| 2026-12-19 | Reduce motion has two values, Match system (default) and Always reduce. It can add reduction but never switch off an OS reduce preference. Stored values are migrated: `off` to `system`, and `on` to `always` so that nobody loses a reduction they asked for                                                                                                                  | Team (request of 2026-12-19) | §2.7.3, §3 (S-28)        |
 | 2026-12-19 | `UiTheme` is added to `lib/api/contracts` before P0.5, because FE-R3 allows enum types only there. It is a type only; no port was stubbed                                                                                                                                                                                                                                       | Pending team approval        | §4.2                     |
 | 2026-12-19 | `/dev` pages use the extension `.dev.tsx`, which is a page only when `NEXT_PUBLIC_DEV_TOOLS=1`. Playwright tests them on a second build in `.next-devtools`                                                                                                                                                                                                                     | Pending team approval        | §4.2 (FE-R7), §4.8.1     |
 | 2026-12-19 | `pnpm test:e2e:smoke`, and so `pnpm verify`, now runs all of `tests/e2e`. Visual specs run with `pnpm test:e2e`, in Chromium only                                                                                                                                                                                                                                               | Pending team approval        | §5 (P0.1)                |
 | 2026-12-19 | The fallback crossfade animates surfaces, borders and shadows; text colour changes at once, because transitions on an inherited colour lag behind                                                                                                                                                                                                                               | Pending team approval        | §2.2.4                   |
+| 2026-12-19 | Plan synced with the Project copy: WS-SLOP-09, §2.2.2 (Night charts), §2.2.3 (ink / surface-raised), §2.5 (Night `--elev-drag`), §2.7.3 and S-28                                                                                                                                                                                                                                | Team (request of 2026-12-19) | §1.3, §2, §3             |
+| 2026-12-19 | `DESIGN.md` gains a Components section, as `/impeccable doctor` asked. Its other finding, the size of the file, stays open: `design-compact` needs consent after its result is seen, and the sync test reads the full file                                                                                                                                                      | Team (request of 2026-12-19) | §1.1 (K-1)               |
 
 ## 9. Contract Gaps (frontend ↔ backend)
 

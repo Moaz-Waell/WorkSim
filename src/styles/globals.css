@@ -7,26 +7,23 @@
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
 /*
- * The in-app Reduce motion setting decides when it is On or Off; System follows the
- * media query (§2.7.3). These replace the built-in variants, which know only the latter.
+ * Motion is reduced when the OS asks for it or the in-app setting is "Always reduce"
+ * (§2.7.3). These replace the built-in variants, which know only the media query.
  */
 @custom-variant motion-reduce {
-  &:where([data-reduce-motion="on"], [data-reduce-motion="on"] *) {
+  &:where([data-reduce-motion="always"], [data-reduce-motion="always"] *) {
     @slot;
   }
   @media (prefers-reduced-motion: reduce) {
-    &:not(:where([data-reduce-motion="off"], [data-reduce-motion="off"] *)) {
-      @slot;
-    }
+    @slot;
   }
 }
 
 @custom-variant motion-safe {
-  &:where([data-reduce-motion="off"], [data-reduce-motion="off"] *) {
-    @slot;
-  }
   @media (prefers-reduced-motion: no-preference) {
-    &:not(:where([data-reduce-motion="on"], [data-reduce-motion="on"] *)) {
+    &:not(
+      :where([data-reduce-motion="always"], [data-reduce-motion="always"] *)
+    ) {
       @slot;
     }
   }

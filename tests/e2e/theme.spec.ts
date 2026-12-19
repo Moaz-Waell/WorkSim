@@ -144,8 +144,12 @@ test("the tooltip shows the theme on focus and stays open after a change", async
 test.describe("switching with motion", () => {
   test.use({ reducedMotion: "no-preference", colorScheme: "light" });
 
-  test("reveals the new theme for 280 ms", async ({ page, theme }) => {
+  test("reveals the new theme for 280 ms when the setting matches the system", async ({
+    page,
+    theme,
+  }) => {
     await store(page, THEME_KEY, "light");
+    await store(page, REDUCE_MOTION_KEY, "system");
     await page.goto("/");
     await page.evaluate(() => {
       const animate = Element.prototype.animate;
@@ -164,20 +168,61 @@ test.describe("switching with motion", () => {
     );
   });
 
-  test("is instant when the Reduce motion setting is On", async ({
+  test("is instant when the setting is Always reduce", async ({
     page,
     theme,
   }) => {
     await store(page, THEME_KEY, "light");
-    await store(page, REDUCE_MOTION_KEY, "on");
+    await store(page, REDUCE_MOTION_KEY, "always");
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute(
       "data-reduce-motion",
-      "on",
+      "always",
     );
 
     await toggle(page).click();
     await expect.poll(() => theme.current()).toBe("dark");
+    expect((await probe(page)).transitions).toBe(0);
+  });
+
+  test("crossfades in a browser without view transitions", async ({
+    page,
+    theme,
+  }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== "chromium-paper",
+      "The fallback does not depend on the engine.",
+    );
+    await store(page, THEME_KEY, "light");
+    await page.addInitScript(() => {
+      // The probe shadows the native method, so both have to go.
+      Reflect.deleteProperty(document, "startViewTransition");
+      Reflect.deleteProperty(Document.prototype, "startViewTransition");
+    });
+    await page.goto("/");
+    const html = page.locator("html");
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      new MutationObserver(() => {
+        if (!root.hasAttribute("data-theme-crossfade")) return;
+        root.dataset.fades = document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition)
+          .map(
+            (transition) =>
+              `${transition.transitionProperty} ${transition.effect?.getTiming().duration}`,
+          )
+          .join(", ");
+      }).observe(root, { attributeFilter: ["data-theme-crossfade"] });
+    });
+    expect(await page.evaluate(() => "startViewTransition" in document)).toBe(
+      false,
+    );
+
+    await toggle(page).click();
+    await expect.poll(() => theme.current()).toBe("dark");
+    await expect(html).toHaveAttribute("data-fades", /background-color 280/);
+    await expect(html).not.toHaveAttribute("data-theme-crossfade");
     expect((await probe(page)).transitions).toBe(0);
   });
 });
@@ -185,12 +230,23 @@ test.describe("switching with motion", () => {
 test.describe("switching with reducedMotion 'reduce'", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("is instant", async ({ page, theme }) => {
-    await store(page, THEME_KEY, "light");
-    await page.goto("/");
+  // "off" is a value from before the change; it must not bring motion back.
+  for (const setting of ["system", "off"]) {
+    test(`is instant with the stored setting "${setting}"`, async ({
+      page,
+      theme,
+    }) => {
+      await store(page, THEME_KEY, "light");
+      await store(page, REDUCE_MOTION_KEY, setting);
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-reduce-motion",
+        "system",
+      );
 
-    await toggle(page).click();
-    await expect.poll(() => theme.current()).toBe("dark");
-    expect((await probe(page)).transitions).toBe(0);
-  });
+      await toggle(page).click();
+      await expect.poll(() => theme.current()).toBe("dark");
+      expect((await probe(page)).transitions).toBe(0);
+    });
+  }
 });

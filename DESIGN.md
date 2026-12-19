@@ -301,11 +301,31 @@ Small radii give the engineering feel. Only dialogs and sheets use 10 px.
 
 - No bounce or elastic curves. Exit is faster than enter. Anything the user can trigger repeatedly is interruptible.
 - **Motion (`motion/react`)** runs all in-app UI. **GSAP** runs timelines (landing story, line drawing, onboarding unfold, stamps), always inside `useGSAP`, and never animates an element that Motion also animates. **R3F** runs the two 3D scenes only. **CSS** runs hover and focus transitions and the skeleton scan line.
-- **Reduced motion** (OS setting or the in-app setting): transforms become opacity crossfades of at most 120 ms, the scroll story becomes static sections, 3D scenes become SVG posters and spinners become static icons with text. There is no parallax and no looping.
+- **Reduced motion** (the OS asks for it, or the in-app setting is "Always reduce"; the setting cannot switch off an OS preference): transforms become opacity crossfades of at most 120 ms, the scroll story becomes static sections, 3D scenes become SVG posters and spinners become static icons with text. There is no parallax and no looping.
 
 ## Iconography
 
 Phosphor icons: `regular` in the UI, `bold` for active rail items, `duotone` only inside illustrations. Ticket types, agent roles, Kanban columns and the brand mark use custom glyphs. Every icon-only button has an `aria-label` and a tooltip with the same text.
+
+## Components
+
+Product components live in `src/components/ui` (primitives) and `src/components/patterns` (compositions). Plan §2.9 is the full standard. Only the theme toggle exists so far; the primitives come in P0.3 and the patterns in P0.4.
+
+Every component has default, hover, focus-visible, active, disabled and loading states, plus selected and invalid where they apply. The focus ring is 2 px `--focus` with a 2 px offset.
+
+### Built
+
+- **Theme toggle** (`theme-toggle.tsx`): a 32 px icon button with `--radius-sm`. `--ink-muted` at rest, `--surface-sunken` and `--ink` on hover, `--primary-soft` while pressed. The icon, accessible name and tooltip all state the choice ("Theme: System").
+- **Tooltip** (inside the toggle until P0.3): `--surface-raised` with `--elev-2` and no extra border, because the Night elevation already draws a hairline. 400 ms delay, instant on focus.
+
+### Planned
+
+- **Button:** primary (ink fill), secondary (surface with a `--line-input` border), ghost, danger and link; 28, 32 and 40 px high. One primary per region. Loading keeps the label and the width.
+- **Input:** label above, helper text below, inline error with an icon in `--danger`. A placeholder is never the label.
+- **Dialog and sheet:** title block header and `--radius-lg`; sheets are 420 or 560 px wide. Focus returns to the trigger.
+- **Badge and chip:** icon + word. Agents always carry a plain "AI" chip and never an online dot.
+- **Toast and banner:** at most three toasts; errors stay until dismissed. A banner has one icon, one sentence and one action.
+- **Skeleton, empty and error states:** skeletons appear after 300 ms and match the final layout. Empty states offer one next action. Errors give the cause and what to do.
 
 ## Do's and Don'ts
 
@@ -321,7 +341,7 @@ The WS-SLOP rule set (plan §1.3), checked in every review.
 - **Do** (WS-SLOP-06) Small radii (2–6 px) for the engineering feel; 10 px only on dialogs (§2.5)
 - **Do** (WS-SLOP-07) Role glyph avatars drawn as drafting symbols + a plain "AI" tag (UI-06)
 - **Do** (WS-SLOP-08) Decelerating curves, critically damped springs, motion only where state changes (§2.7)
-- **Do** (WS-SLOP-09) Tinted neutrals from the token set; every pair contrast-checked (§2.2.3)
+- **Do** (WS-SLOP-09) Tinted neutrals from the token set; every pair contrast-checked (§2.2.3). Translucent black inside shadow values (`oklch(0 0 0 / α)`) is allowed
 - **Do** (WS-SLOP-10) Phosphor icons + text labels; status shown by icon + word, never colour alone
 - **Do** (WS-SLOP-11) Plain professional copy from the label dictionary (§2.10) and the SRS vocabulary
 - **Do** (WS-SLOP-12) Inline expansion, side sheets, intercepted routes for deep-linkable dialogs; modals only for confirmation (UI-60) and focused tasks
@@ -339,7 +359,7 @@ The WS-SLOP rule set (plan §1.3), checked in every review.
 - **Don't** (WS-SLOP-06) 16–24 px radii on everything
 - **Don't** (WS-SLOP-07) Robot, brain, sparkle or "magic wand" imagery for AI
 - **Don't** (WS-SLOP-08) Bounce/elastic easing, everything fading up on scroll
-- **Don't** (WS-SLOP-09) Gray text on coloured fills; pure #000 / #FFF
+- **Don't** (WS-SLOP-09) Gray text on coloured fills; pure #000 / #FFF as a surface, text or line colour
 - **Don't** (WS-SLOP-10) Emoji as icons; blinking status dots everywhere
 - **Don't** (WS-SLOP-11) Placeholder copy ("Lorem", "Unlock your potential", "Seamless")
 - **Don't** (WS-SLOP-12) Modals for everything

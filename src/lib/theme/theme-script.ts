@@ -3,7 +3,8 @@ export const REDUCE_MOTION_KEY = "worksim.reduce-motion";
 
 /**
  * Runs in <head> before the first paint, so it is plain text without imports. It must
- * set the same classes and attributes as `applyTheme` in theme.ts.
+ * set the same classes and attributes as `applyTheme` in theme.ts. It also renames the
+ * reduce-motion values "on" and "off", saved before the setting had two options.
  */
 export const themeScript = `(function () {
   var root = document.documentElement;
@@ -17,5 +18,10 @@ export const themeScript = `(function () {
   root.classList.add(dark ? "dark" : "light");
   root.setAttribute("data-theme-source", chosen ? "account" : "system");
   var motion = stored("${REDUCE_MOTION_KEY}");
-  root.setAttribute("data-reduce-motion", motion === "on" || motion === "off" ? motion : "system");
+  var renamed = motion === "on" ? "always" : motion === "off" ? "system" : null;
+  if (renamed) {
+    motion = renamed;
+    try { localStorage.setItem("${REDUCE_MOTION_KEY}", motion); } catch (error) {}
+  }
+  root.setAttribute("data-reduce-motion", motion === "always" ? "always" : "system");
 })();`;
