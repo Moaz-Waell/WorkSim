@@ -1,0 +1,13 @@
+.next
+out
+pnpm-lock.yaml
+playwright-report
+test-results
+tests/results
+next-env.d.ts
+# Specifications and vendored agent skills keep their original formatting.
+docs/spec
+.claude
+.agents
+.impeccable
+skills-lock.json

@@ -1,0 +1,268 @@
+# WorkSim UI — Progress Tracker
+
+> Plan: docs/spec/UI_FRONTEND_PLAN.md (v1.1) · SRS rev. i · Last updated: 2026-12-19 · Current task: P0.1 · API mode: mock
+
+## 1. Status Overview
+
+| Phase                                            | Tasks | Done | Status      | Last Playwright run     |
+| ------------------------------------------------ | ----- | ---- | ----------- | ----------------------- |
+| 0 — Foundations                                  | 6     | 1    | In progress | 2026-12-19: smoke 16/16 |
+| 1 — Public & authentication                      | 3     | 0    | Not started | –                       |
+| 2 — Dashboard, catalog, enrollment               | 2     | 0    | Not started | –                       |
+| 3 — Project Genesis                              | 2     | 0    | Not started | –                       |
+| 4 — Workspace & board                            | 3     | 0    | Not started | –                       |
+| 5 — Editor & console                             | 3     | 0    | Not started | –                       |
+| 6 — Squad chat                                   | 2     | 0    | Not started | –                       |
+| 7 — Pull requests                                | 2     | 0    | Not started | –                       |
+| 8 — Sprint lifecycle                             | 2     | 0    | Not started | –                       |
+| 9 — Settings & portfolio                         | 3     | 0    | Not started | –                       |
+| 10 — Administration                              | 2     | 0    | Not started | –                       |
+| 11 — Certification «C» (Tier 2, kept by D-UI-09) | 2     | 0    | Not started | –                       |
+| 12 — Hardening                                   | 3     | 0    | Not started | –                       |
+
+## 2. Environment & Versions
+
+Node.js 22.24.0 (`.nvmrc` = 22, `engines` = `>=22 <25`) · pnpm 12.30.1
+
+| Package                    | Exact version | Type    |
+| -------------------------- | ------------- | ------- |
+| `@date-fns/tz`             | 1.5.0         | runtime |
+| `@dnd-kit/core`            | 6.3.1         | runtime |
+| `@dnd-kit/modifiers`       | 9.0.0         | runtime |
+| `@dnd-kit/sortable`        | 10.0.0        | runtime |
+| `@gsap/react`              | 2.1.2         | runtime |
+| `@monaco-editor/react`     | 4.7.0         | runtime |
+| `@phosphor-icons/react`    | 2.1.10        | runtime |
+| `@react-three/drei`        | 10.7.9        | runtime |
+| `@react-three/fiber`       | 9.8.2         | runtime |
+| `@tanstack/react-query`    | 5.108.8       | runtime |
+| `class-variance-authority` | 0.7.1         | runtime |
+| `cmdk`                     | 1.1.1         | runtime |
+| `cn`                       | 0.5.2         | runtime |
+| `date-fns`                 | 4.4.0         | runtime |
+| `gsap`                     | 3.15.1        | runtime |
+| `idb-keyval`               | 6.3.0         | runtime |
+| `mermaid`                  | 13.0.0        | runtime |
+| `motion`                   | 15.0.3        | runtime |
+| `next`                     | 16.5.2        | runtime |
+| `radix-ui`                 | 1.9.1         | runtime |
+| `react`                    | 19.3.1        | runtime |
+| `react-dom`                | 19.3.1        | runtime |
+| `react-hook-form`          | 7.93.0        | runtime |
+| `react-markdown`           | 10.1.0        | runtime |
+| `react-resizable-panels`   | 4.27.5        | runtime |
+| `react-zoom-pan-pinch`     | 4.4.0         | runtime |
+| `recharts`                 | 3.11.3        | runtime |
+| `rehype-sanitize`          | 6.0.0         | runtime |
+| `shiki`                    | 4.6.1         | runtime |
+| `sonner`                   | 2.0.8         | runtime |
+| `three`                    | 0.187.0       | runtime |
+| `tw-animate-css`           | 1.5.0         | runtime |
+| `zod`                      | 4.6.7         | runtime |
+| `zustand`                  | 5.1.0         | runtime |
+| `@axe-core/playwright`     | 4.14.1        | dev     |
+| `@playwright/test`         | 1.66.1        | dev     |
+| `@tailwindcss/postcss`     | 4.3.5         | dev     |
+| `@testing-library/react`   | 16.3.3        | dev     |
+| `@types/node`              | 22.20.8       | dev     |
+| `@types/react`             | 19.3.4        | dev     |
+| `@types/react-dom`         | 19.3.0        | dev     |
+| `@types/three`             | 0.187.0       | dev     |
+| `dependency-cruiser`       | 18.9.1        | dev     |
+| `eslint`                   | 9.39.5        | dev     |
+| `eslint-config-next`       | 16.5.2        | dev     |
+| `eslint-plugin-jsx-a11y`   | 6.10.2        | dev     |
+| `jsdom`                    | 31.3.0        | dev     |
+| `prettier`                 | 3.10.3        | dev     |
+| `shadcn`                   | 4.24.1        | dev     |
+| `tailwindcss`              | 4.3.5         | dev     |
+| `typescript`               | 5.9.3         | dev     |
+| `typescript-eslint`        | 8.76.0        | dev     |
+| `vitest`                   | 5.1.2         | dev     |
+
+Apart from `next`, `react`, `react-dom` and the styling packages (`tw-animate-css`, `cn`), the runtime packages are installed but not used yet.
+
+| Playwright browser | Version                   |
+| ------------------ | ------------------------- |
+| Chromium           | 161.0.8219.4 (build 1260) |
+| Firefox            | 162.0.1 (build 1589)      |
+| WebKit             | 27.2 (build 2413)         |
+
+| #    | Skill / MCP server                                                                   | Status                                                                                                                                        | Where                                                          |
+| ---- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| K-1  | Impeccable 4.13.16                                                                   | Installed. Its design hook is active only on the machine that installed it, because the installer writes it to `settings.local.json` (FU-003) | `.claude/skills/impeccable`, `.claude/agents`                  |
+| K-2  | unslop (`unslop@heydamir`, 7b01aa91a3f0)                                             | Installed, enabled                                                                                                                            | `.claude/settings.json`                                        |
+| K-3  | frontend-design                                                                      | Already installed                                                                                                                             | Claude Code plugin                                             |
+| K-4  | Design-engineering craft skills (`audit-suite:*`, `anthropic-skills:ui-animation`)   | **Not available** in this Claude Code session (FU-002)                                                                                        | –                                                              |
+| K-5  | Web interface guidelines (`audit-suite:web-design-guidelines`)                       | **Not available** in this session (FU-002)                                                                                                    | –                                                              |
+| K-6  | Accessibility audit (`audit-suite:audit-as-a11y-eng`, `design:accessibility-review`) | **Not available** in this session (FU-002)                                                                                                    | –                                                              |
+| K-7  | GSAP skills: core, react, scrolltrigger, plugins                                     | Installed                                                                                                                                     | `.claude/skills/gsap-*`, `skills-lock.json`                    |
+| K-8  | Motion docs MCP                                                                      | Configured, server answers; needs approval in Claude Code (FU-001)                                                                            | `.mcp.json`                                                    |
+| K-9  | threejs-react-three-fiber                                                            | Installed                                                                                                                                     | `.claude/skills/threejs-react-three-fiber`, `skills-lock.json` |
+| K-10 | Playwright MCP (`--caps=testing`)                                                    | Configured, server starts with 30 tools; needs approval in Claude Code (FU-001)                                                               | `.mcp.json`                                                    |
+| K-11 | Next.js DevTools MCP                                                                 | Configured, server starts with 4 tools; needs approval in Claude Code (FU-001)                                                                | `.mcp.json`                                                    |
+
+## 3. Task Log (newest first)
+
+### P0.1 — Repo, tooling, harness — Done — 2026-12-19
+
+- Scope delivered: Next.js 16.5.2 scaffold with strict TypeScript, Tailwind CSS 4 and the shadcn/ui base; pinned ADR-034 packages; plan §4.1 folder skeleton; import boundaries; Vitest; Playwright harness; project skills and MCP servers; `PRODUCT.md`, `DESIGN.md`, `docs/spec/README.md`
+- Screens / components: none (temporary `/` page only; S-01 is built in P1.1)
+- Requirements covered: none complete; the harness prepares NFR-21, NFR-25 and NFR-27
+- Files changed: root config and docs, `src/` (app, design, features, lib, content, styles), `tests/` (fixtures, e2e, unit), `.claude/`, `docs/spec/`
+- Playwright (`tests/results/summary.json`: expected 16, unexpected 0, flaky 0, skipped 0): chromium-paper 4/4 · chromium-night 4/4 · firefox-paper 4/4 · webkit-paper 4/4; axe: serious/critical = 0; visual baselines added/updated: 0
+- Unit tests: 3/3
+- Design review: N/A (no UI in P0.1); WS-SLOP: N/A (no UI in P0.1)
+- Deviations from plan: listed in §8
+- Follow-ups: FU-001 to FU-006
+
+## 4. Screen Coverage Matrix
+
+| Screen                                                        | Route                                                                  | Built       | Paper | Night | Axe | Visual baseline | Keyboard | Notes    |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------- | ----- | ----- | --- | --------------- | -------- | -------- |
+| S-01 Landing page                                             | `/`                                                                    | Not started | –     | –     | –   | –               | –        | Phase 1  |
+| S-02 How metrics are calculated (Appendix B)                  | `/methodology`                                                         | Not started | –     | –     | –   | –               | –        | Phase 9  |
+| S-10 Sign in (+ lockout state)                                | `/sign-in`                                                             | Not started | –     | –     | –   | –               | –        | Phase 1  |
+| S-11 Register                                                 | `/register`                                                            | Not started | –     | –     | –   | –               | –        | Phase 1  |
+| S-12 Verify email (pending + result)                          | `/verify-email`, `/verify-email/confirm?token=`                        | Not started | –     | –     | –   | –               | –        | Phase 1  |
+| S-13 Request password reset                                   | `/forgot-password`                                                     | Not started | –     | –     | –   | –               | –        | Phase 1  |
+| S-14 Set new password                                         | `/reset-password?token=`                                               | Not started | –     | –     | –   | –               | –        | Phase 1  |
+| S-15 Confirm Google account link (FR-07)                      | `/sign-in/link-account`                                                | Not started | –     | –     | –   | –               | –        | Phase 1  |
+| S-20 Learner dashboard                                        | `/dashboard`                                                           | Not started | –     | –     | –   | –               | –        | Phase 2  |
+| S-21 Simulation catalog                                       | `/catalog`                                                             | Not started | –     | –     | –   | –               | –        | Phase 2  |
+| S-22 Simulation detail + M-01 enrollment dialog               | `/catalog/[simulationId]`                                              | Not started | –     | –     | –   | –               | –        | Phase 2  |
+| S-23 Project Genesis stepper (+ BPMN viewer, shift step)      | `/enrollments/[enrollmentId]/onboarding?stage=1…7`                     | Not started | –     | –     | –   | –               | –        | Phase 3  |
+| S-24 Workspace shell (4 panels + status bar)                  | `/w/[enrollmentId]`                                                    | Not started | –     | –     | –   | –               | –        | Phase 4  |
+| S-24a Kanban board panel                                      | `/w/[id]?panel=board`                                                  | Not started | –     | –     | –   | –               | –        | Phase 4  |
+| S-24b Ticket detail (intercepted dialog; full page on reload) | `/w/[id]/tickets/[ticketId]`                                           | Not started | –     | –     | –   | –               | –        | Phase 4  |
+| S-24c Editor panel                                            | `/w/[id]?panel=editor&file=`                                           | Not started | –     | –     | –   | –               | –        | Phase 5  |
+| S-24d Per-file conflict resolution                            | `/w/[id]/working-copies/[copyId]/conflicts`                            | Not started | –     | –     | –   | –               | –        | Phase 5  |
+| S-24e Test console                                            | `/w/[id]?panel=console`                                                | Not started | –     | –     | –   | –               | –        | Phase 5  |
+| S-24f Squad chat                                              | `/w/[id]?panel=chat&channel=&message=`                                 | Not started | –     | –     | –   | –               | –        | Phase 6  |
+| S-24g Project Docs side sheet                                 | `/w/[id]?docs=[stage]`                                                 | Not started | –     | –     | –   | –               | –        | Phase 3  |
+| S-24h Sprint progress, burndown, velocity drawer              | `/w/[id]?drawer=sprint`                                                | Not started | –     | –     | –   | –               | –        | Phase 4  |
+| S-25 Pull request review & diff inspector                     | `/w/[id]/pull-requests/[prId]?rev=&mode=`                              | Not started | –     | –     | –   | –               | –        | Phase 7  |
+| S-26 Sprint knowledge check (+ results, history)              | `/w/[id]/knowledge-checks/[checkId]`                                   | Not started | –     | –     | –   | –               | –        | Phase 8  |
+| S-27 Notification center                                      | top-bar popover + `/notifications`                                     | Not started | –     | –     | –   | –               | –        | Phase 8  |
+| S-28 Profile & work settings (7 tabs)                         | `/settings/[tab]`                                                      | Not started | –     | –     | –   | –               | –        | Phase 9  |
+| S-29 My portfolio (owner preview, visibility state)           | `/portfolio`                                                           | Not started | –     | –     | –   | –               | –        | Phase 9  |
+| S-30 Simulation completed                                     | `/enrollments/[enrollmentId]/complete`                                 | Not started | –     | –     | –   | –               | –        | Phase 8  |
+| S-40 Public portfolio (SSR, ≥ 360 px)                         | `/portfolio/[slug]/[tab]`                                              | Not started | –     | –     | –   | –               | –        | Phase 9  |
+| S-41 Neutral "Not found"                                      | `/portfolio/[slug]` (unavailable)                                      | Not started | –     | –     | –   | –               | –        | Phase 9  |
+| S-50 Exam booking flow                                        | `/certification/book/[enrollmentId]`                                   | Not started | –     | –     | –   | –               | –        | Phase 11 |
+| S-51 My bookings & certificates                               | `/certification`                                                       | Not started | –     | –     | –   | –               | –        | Phase 11 |
+| S-52 Proctor portal: code validation + ID check               | `/proctor`                                                             | Not started | –     | –     | –   | –               | –        | Phase 11 |
+| S-53 Secure exam mode                                         | `/exam/[attemptId]`                                                    | Not started | –     | –     | –   | –               | –        | Phase 11 |
+| S-54 Certificate verification (SSR, ≥ 360 px)                 | `/verify/[certId]`                                                     | Not started | –     | –     | –   | –               | –        | Phase 11 |
+| S-60 Operational dashboard                                    | `/admin`                                                               | Not started | –     | –     | –   | –               | –        | Phase 10 |
+| S-61 User lifecycle                                           | `/admin/users`, `/admin/users/[userId]`                                | Not started | –     | –     | –   | –               | –        | Phase 10 |
+| S-62 Content versions & draft editor                          | `/admin/content`, `/admin/content/[simulationId]/versions/[versionId]` | Not started | –     | –     | –   | –               | –        | Phase 10 |
+| S-63 LLM usage & budgets                                      | `/admin/quotas`                                                        | Not started | –     | –     | –   | –               | –        | Phase 10 |
+| S-64 Audit log                                                | `/admin/audit`                                                         | Not started | –     | –     | –   | –               | –        | Phase 10 |
+| S-65 Centers & proctor accounts                               | `/admin/centers`                                                       | Not started | –     | –     | –   | –               | –        | Phase 11 |
+| S-66 Certificates & revocation                                | `/admin/certificates`                                                  | Not started | –     | –     | –   | –               | –        | Phase 11 |
+| S-70 404                                                      | `not-found.tsx`                                                        | Not started | –     | –     | –   | –               | –        | Phase 0  |
+| S-71 Error boundary                                           | `error.tsx` / `global-error.tsx`                                       | Not started | –     | –     | –   | –               | –        | Phase 0  |
+| S-72 Viewport guard < 1280 × 720                              | (component on workspace routes)                                        | Not started | –     | –     | –   | –               | –        | Phase 0  |
+| S-73 Account suspended                                        | `/suspended`                                                           | Not started | –     | –     | –   | –               | –        | Phase 1  |
+| S-74 403                                                      | `/forbidden`                                                           | Not started | –     | –     | –   | –               | –        | Phase 0  |
+| S-75 Component & token gallery (dev only)                     | `/dev/design-system`                                                   | Not started | –     | –     | –   | –               | –        | Phase 0  |
+| M-01 Enrollment confirmation                                  | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-02 Flag as Blocked                                          | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-03 Move to… menu                                            | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-04 Stale save                                               | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-05 Submit PR confirmation                                   | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-06 Keyboard shortcuts (`?`)                                 | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-07 Command palette (⌘K)                                     | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-08 Delete account                                           | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-09 Withdraw enrollment                                      | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-10 Publish content version                                  | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-11 Revoke certificate                                       | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-12 Withdraw PR                                              | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-13 Agent profile card                                       | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-14 Session expired                                          | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+| M-15 Discard draft (admin)                                    | (overlay)                                                              | Not started | –     | –     | –   | –               | –        |          |
+
+## 5. Requirement Coverage
+
+| UI-/FR- id | Screen(s) | Test file::test name | Status |
+| ---------- | --------- | -------------------- | ------ |
+
+No UI or functional requirement is implemented yet. P0.1 delivers the harness only.
+
+## 6. Mock Engine Coverage
+
+| Rule                                                  | Source         | Implemented in | Unit test   | E2E test    |
+| ----------------------------------------------------- | -------------- | -------------- | ----------- | ----------- |
+| T1 Backlog → To Do                                    | SRS Appendix A | Not started    | Not started | Not started |
+| T2 To Do → In Progress                                | SRS Appendix A | Not started    | Not started | Not started |
+| T3 In Progress → To Do                                | SRS Appendix A | Not started    | Not started | Not started |
+| T4 In Progress → Code Review                          | SRS Appendix A | Not started    | Not started | Not started |
+| T5 Code Review → In Progress                          | SRS Appendix A | Not started    | Not started | Not started |
+| T6 Code Review → In QA                                | SRS Appendix A | Not started    | Not started | Not started |
+| T7 In QA → Done                                       | SRS Appendix A | Not started    | Not started | Not started |
+| T8 In QA → In Progress                                | SRS Appendix A | Not started    | Not started | Not started |
+| F1 Blocked flag: set                                  | SRS Appendix A | Not started    | Not started | Not started |
+| F2 Blocked flag: clear                                | SRS Appendix A | Not started    | Not started | Not started |
+| P1 Any peer transition                                | SRS Appendix A | Not started    | Not started | Not started |
+| FR-23 Work-in-progress limit                          | SRS            | Not started    | Not started | Not started |
+| FR-25 Alternative work guarantee                      | SRS            | Not started    | Not started | Not started |
+| FR-40 Test run rate limit                             | SRS            | Not started    | Not started | Not started |
+| FR-47(a) Round definition                             | SRS            | Not started    | Not started | Not started |
+| FR-47(b) Round 1: full review                         | SRS            | Not started    | Not started | Not started |
+| FR-47(c) Rounds 2 and 3: scope rule                   | SRS            | Not started    | Not started | Not started |
+| FR-47(d) "Addressed" definition                       | SRS            | Not started    | Not started | Not started |
+| FR-47(e) Round 3: final LLM review                    | SRS            | Not started    | Not started | Not started |
+| FR-47(f) Gate-only resubmissions after round 3        | SRS            | Not started    | Not started | Not started |
+| FR-47(g) Termination guarantee                        | SRS            | Not started    | Not started | Not started |
+| FR-47(h) Recording                                    | SRS            | Not started    | Not started | Not started |
+| FR-47(i) Rebase-only resubmissions                    | SRS            | Not started    | Not started | Not started |
+| ADR-025 Review verdict consistency                    | ARCHITECTURE   | Not started    | Not started | Not started |
+| ADR-026 Rebase-only resubmissions keep their approval | ARCHITECTURE   | Not started    | Not started | Not started |
+| FR-55 Message routing                                 | SRS            | Not started    | Not started | Not started |
+| FR-60 Mentor solution guardrail                       | SRS            | Not started    | Not started | Not started |
+| FR-62 Streaming and typing indicators                 | SRS            | Not started    | Not started | Not started |
+| FR-66 After-hours message queuing                     | SRS            | Not started    | Not started | Not started |
+| FR-69 Auto-pause on inactivity                        | SRS            | Not started    | Not started | Not started |
+| FR-72 Event triggering rules                          | SRS            | Not started    | Not started | Not started |
+| MT-1 First-Pass QA Rate                               | SRS Appendix B | Not started    | Not started | Not started |
+| MT-2 Review Efficiency                                | SRS Appendix B | Not started    | Not started | Not started |
+| MT-3 Gate Pass Rate                                   | SRS Appendix B | Not started    | Not started | Not started |
+| MT-4 On-Time Delivery                                 | SRS Appendix B | Not started    | Not started | Not started |
+| MT-5 Agile Adaptability                               | SRS Appendix B | Not started    | Not started | Not started |
+| MT-6 Knowledge Score                                  | SRS Appendix B | Not started    | Not started | Not started |
+| MT-7 Participation                                    | SRS Appendix B | Not started    | Not started | Not started |
+
+## 7. Open Issues & Follow-ups
+
+| ID     | Severity | Description                                                                                                                                                                                               | Owner task        | Status      |
+| ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------- |
+| FU-001 | Medium   | Approve the three project MCP servers (motion, playwright, next-devtools): run `claude` in the repository and accept the prompt                                                                           | Team, before P0.2 | Not started |
+| FU-002 | Medium   | The `audit-suite:*`, `design:*` and `anthropic-skills:ui-animation` skills the plan lists as already installed (K-4 to K-6) are missing from this session; the a11y review in later phases relies on them | Team, before P0.3 | Not started |
+| FU-003 | Low      | Decide whether the Impeccable design hook should be shared through `.claude/settings.json`; it runs a command after every edit for everyone who trusts the repository                                     | Team              | Not started |
+| FU-004 | Low      | `eslint` 9 is marked deprecated on npm; moving to 10 needs a plan change                                                                                                                                  | P12.2             | Not started |
+| FU-005 | Low      | Plan inconsistency: `--surface-raised` in Paper is `#FFFFFF` (§2.2.1), while WS-SLOP-09 bans pure white                                                                                                   | Team, before P0.2 | Not started |
+| FU-006 | Medium   | `next` 16.5.3 is already published; the plan pins 16.5.2. Check whether 16.5.3 carries security fixes and decide on an upgrade                                                                            | Team              | Not started |
+
+## 8. Decisions & Deviations Log
+
+| Date       | Decision                                                                                                                                                                                                                                       | Approved by | Plan section affected |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------- |
+| 2026-12-19 | Context7 needs a sign-in that was not available, so the official documentation sites and the `create-next-app@16.5.2` template were used instead                                                                                               | Pending     | §1.1 (K-12)           |
+| 2026-12-19 | `shadcn init` adds a Button, `lucide-react`, the Geist font and default colours. All were removed; the icon library is set to Phosphor. Pinned packages kept from it: `radix-ui`, `class-variance-authority`, `cn`, `tw-animate-css`, `shadcn` | Pending     | §1.2                  |
+| 2026-12-19 | `@tanstack/react-query` 5.108.8 and `react-hook-form` 7.93.0 are one release behind the latest, because the newest ones were less than a day old and needed an exemption from pnpm's release-age protection                                    | Pending     | §1.2                  |
+| 2026-12-19 | TypeScript stays on 5.9.3 as planned: `typescript-eslint` supports versions below 6.1 only                                                                                                                                                     | Pending     | §1.2                  |
+| 2026-12-19 | The skip link has an explicit `tabIndex={0}`, because Safari leaves plain links out of the Tab order                                                                                                                                           | Pending     | §4.7                  |
+| 2026-12-19 | Of the GSAP skills, only the four named in K-7 were installed                                                                                                                                                                                  | Pending     | §1.1                  |
+
+## 9. Contract Gaps (frontend ↔ backend)
+
+Handled client-side now and proposed to the backend at integration (D-UI-08).
+
+| ID     | Gap                                                                       | Temporary handling                                                                 | Proposed contract                     |
+| ------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------- |
+| G-UI-1 | Per-learner workspace panel layout persistence (UI-08) has no CD-28 route | Stored client-side, keyed by user id                                               | A `ui_prefs` field on `updateProfile` |
+| G-UI-2 | `board.allowedMoves` capability for the FR-22 / UI-23 move preview        | Derived client-side from a shared Appendix A table                                 | The API exposes the capability        |
+| G-UI-3 | WebSocket frame names                                                     | Taken from SDD_03a (SEQ-05) and SDD_03e, listed in `contracts/realtime.ts` in P0.5 | Frame names confirmed at integration  |
+
+## 10. Handover Notes (filled in P12.3)

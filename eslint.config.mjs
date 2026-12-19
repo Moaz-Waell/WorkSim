@@ -1,0 +1,80 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+
+const bannedPackages = [
+  {
+    name: "framer-motion",
+    message: "Use `motion/react` (ADR-034).",
+  },
+  {
+    name: "lucide-react",
+    message: "Use `@phosphor-icons/react` (plan §2.6).",
+  },
+  {
+    name: "msw",
+    message:
+      "Mocks live behind the typed ports in SimEngine (ADR-034, D-UI-04).",
+  },
+];
+
+const bannedPackagePaths = {
+  group: ["framer-motion/*", "lucide-react/*", "msw/*"],
+  message: "This package is banned (ADR-034).",
+};
+
+const adapterImports = {
+  regex: "(^|/)(adapters|fixtures)(/|$)",
+  message:
+    "FE-R1: pages and components never import adapters or fixtures. Use a feature hook backed by lib/api/query.",
+};
+
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  {
+    files: ["**/*.{jsx,tsx}"],
+    // The jsx-a11y plugin itself is already registered by eslint-config-next.
+    rules: jsxA11y.flatConfigs.recommended.rules,
+  },
+  {
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: bannedPackages, patterns: [bannedPackagePaths] },
+      ],
+    },
+  },
+  {
+    // A later no-restricted-imports entry replaces the earlier one, so the bans are repeated here.
+    files: [
+      "src/app/**/*.{ts,tsx}",
+      "src/components/**/*.{ts,tsx}",
+      "src/features/**/components/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: bannedPackages,
+          patterns: [bannedPackagePaths, adapterImports],
+        },
+      ],
+    },
+  },
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "playwright-report/**",
+    "test-results/**",
+    "tests/results/**",
+    // Vendored agent skills, not application code.
+    ".claude/**",
+    ".agents/**",
+    ".impeccable/**",
+  ]),
+]);

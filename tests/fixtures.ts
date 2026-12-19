@@ -1,0 +1,138 @@
+import AxeBuilder from "@axe-core/playwright";
+import { test as base, expect, type Page } from "@playwright/test";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const BLOCKING_IMPACTS = ["critical", "serious"];
+
+export type Theme = "light" | "dark";
+
+interface A11yOptions {
+  /** Limit the scan to these CSS selectors. */
+  include?: string[];
+  /** Leave these CSS selectors out of the scan. */
+  exclude?: string[];
+}
+
+interface ClockHelper {
+  /** Must be called before any other clock method, and before the page loads. */
+  install(time?: Date | string | number): Promise<void>;
+  setFixedTime(time: Date | string | number): Promise<void>;
+  /** Advance by milliseconds, or by a "mm:ss" / "hh:mm:ss" string, firing due timers. */
+  runFor(ticks: number | string): Promise<void>;
+}
+
+interface MockHelper {
+  /** Reset the mock engine to a seed. Does nothing until the engine exists (P0.5). */
+  reset(seedId: string): Promise<void>;
+}
+
+interface ThemeHelper {
+  /** The theme class on <html>, or null while no theme is applied (before P0.2). */
+  current(): Promise<Theme | null>;
+}
+
+interface WorkSimFixtures {
+  consoleGuard: void;
+  clock: ClockHelper;
+  mock: MockHelper;
+  theme: ThemeHelper;
+}
+
+/** Fail on any critical or serious WCAG 2.1 A/AA violation (NFR-21). */
+export async function expectNoA11yViolations(
+  page: Page,
+  options: A11yOptions = {},
+): Promise<void> {
+  const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS);
+  for (const selector of options.include ?? []) builder.include(selector);
+  for (const selector of options.exclude ?? []) builder.exclude(selector);
+
+  const { violations } = await builder.analyze();
+  const blocking = violations
+    .filter(({ impact }) => BLOCKING_IMPACTS.includes(impact ?? ""))
+    .map(({ id, impact, help, nodes }) => ({
+      id,
+      impact,
+      help,
+      targets: nodes.map((node) => node.target.join(" ")),
+    }));
+
+  expect(blocking, "critical or serious axe violations").toEqual([]);
+}
+
+export const test = base.extend<WorkSimFixtures>({
+  consoleGuard: [
+    async ({ context }, provide) => {
+      const problems: string[] = [];
+
+      context.on("console", (message) => {
+        if (message.type() === "error") {
+          problems.push(`console.error: ${message.text()}`);
+        }
+      });
+      // "weberror" covers uncaught exceptions and unhandled rejections in every page.
+      context.on("weberror", (webError) => {
+        problems.push(`pageerror: ${webError.error().message}`);
+      });
+      context.on("requestfailed", (request) => {
+        const reason = request.failure()?.errorText ?? "unknown";
+        // Navigating away cancels in-flight requests; that is not a failure.
+        const cancelled = /ERR_ABORTED|NS_BINDING_ABORTED|cancelled/i;
+        if (isNextAsset(request.url()) && !cancelled.test(reason)) {
+          problems.push(`request failed: ${request.url()} (${reason})`);
+        }
+      });
+      context.on("response", (response) => {
+        if (isNextAsset(response.url()) && response.status() >= 400) {
+          problems.push(`HTTP ${response.status()}: ${response.url()}`);
+        }
+      });
+
+      await provide();
+
+      expect(problems, "browser errors during the test").toEqual([]);
+    },
+    { auto: true },
+  ],
+
+  clock: async ({ page }, provide) => {
+    await provide({
+      install: (time) =>
+        page.clock.install(time === undefined ? undefined : { time }),
+      setFixedTime: (time) => page.clock.setFixedTime(time),
+      runFor: (ticks) => page.clock.runFor(ticks),
+    });
+  },
+
+  mock: async ({ page }, provide) => {
+    await provide({
+      reset: (seedId) =>
+        page.evaluate((id) => window.__WORKSIM_MOCK__?.reset(id), seedId),
+    });
+  },
+
+  theme: async ({ page }, provide) => {
+    await provide({
+      current: () =>
+        page.evaluate(() => {
+          const { classList } = document.documentElement;
+          if (classList.contains("dark")) return "dark";
+          if (classList.contains("light")) return "light";
+          return null;
+        }),
+    });
+  },
+});
+
+export { expect };
+
+function isNextAsset(url: string): boolean {
+  return new URL(url).pathname.startsWith("/_next");
+}
+
+declare global {
+  interface Window {
+    /** Exposed by the mock engine in dev and test builds only (FE-R7). */
+    __WORKSIM_MOCK__?: { reset(seedId: string): Promise<void> | void };
+  }
+}
