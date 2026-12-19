@@ -1,5 +1,32 @@
 {
   "skills": {
+    "accessibility-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "47f1742bc651c43275a313d159623cf51b5cda8934bfc9088c404a593e5a7e9e",
+      "installMode": "copy",
+      "ref": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "skillPath": "design/skills/accessibility-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "audit-as-a11y-eng": {
+      "commit": "11024cd8437aae061463348d4f1f6f3f0bd8e3b3",
+      "computedHash": "c3cb66b1f1389f0c0cbae68ad79d9b29d917bb8aa97cb2fb4377016527198828",
+      "installMode": "copy",
+      "ref": "11024cd8437aae061463348d4f1f6f3f0bd8e3b3",
+      "skillPath": "audit-as-a11y-eng/SKILL.md",
+      "source": "Recusive/Skills",
+      "sourceType": "github"
+    },
+    "emil-design-eng": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "04a0079d8c7ffa2223872da7ec4422608ceefa5e07b714355ed9b7000c028b3d",
+      "installMode": "copy",
+      "ref": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "gsap-core": {
       "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
       "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5",
@@ -32,12 +59,30 @@
       "source": "greensock/gsap-skills",
       "sourceType": "github"
     },
+    "make-interfaces-feel-better": {
+      "commit": "2a1d3affe5ba207b68e084feef52b3254e9f7485",
+      "computedHash": "59fae6e68350a61031048ec68eb503e790a9ebf39fb5ac9508092b75e22c94f6",
+      "installMode": "copy",
+      "ref": "2a1d3affe5ba207b68e084feef52b3254e9f7485",
+      "skillPath": "skills/make-interfaces-feel-better/SKILL.md",
+      "source": "jakubkrehel/make-interfaces-feel-better",
+      "sourceType": "github"
+    },
     "threejs-react-three-fiber": {
       "commit": "0e181866f095b5f06d005133876e926515390d95",
       "computedHash": "68a27f2c540653a732e8339b35a51d135fc26acbd9a4258e02cc301e2290f594",
       "ref": "0e181866f095b5f06d005133876e926515390d95",
       "skillPath": "skills/threejs-react-three-fiber/SKILL.md",
       "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "installMode": "copy",
+      "ref": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }
   },

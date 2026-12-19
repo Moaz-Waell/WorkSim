@@ -823,7 +823,7 @@ worksim-web/
 | FE-R4 | Ports mirror CD-28 routers one-to-one (operation names and parameters), plus `RealtimeApi` for the `WebSocketGateway` frames, `AdminApi` and `CertApi` for the routers CD-28 reserves for later. Every port method returns `Promise<T>` and rejects with `ApiError { code, status, rule?, retryAfter?, fieldErrors? }` using the `ErrorMapper` codes (CD-28 §5). |
 | FE-R5 | The caller's identity is never passed by the UI (R-3 analogue): ports take resource ids only; the adapter supplies the session. |
 | FE-R6 | Business rules (Appendix A, FR-47, FR-19, FR-23 …) live in the mock **engine**, never in components. Components may *preview* validity for UX (valid drop targets) only through a port-provided capability (`board.allowedMoves`), so the real API can supply the same data later. |
-| FE-R7 | Dev tools (`/dev/*`, scenario panel, `window.__WORKSIM_MOCK__`) compile only when `NEXT_PUBLIC_DEV_TOOLS=1`; production builds fail if they are referenced (SF-06: no fast-forward in any role's UI). |
+| FE-R7 | Dev tools (`/dev/*`, scenario panel, `window.__WORKSIM_MOCK__`) compile only when `NEXT_PUBLIC_DEV_TOOLS=1`; production builds fail if they are referenced (SF-06: no fast-forward in any role's UI). Implemented with the `.dev.tsx` page extension, which is enabled only under that flag; Playwright tests dev pages on a separate dev-tools build (`.next-devtools`). |
 | FE-R8 | Server-state writes go through TanStack Query mutations; optimistic updates must declare their rollback. |
 
 **Contract gaps to settle with the backend later (no SRS/SDD change now):** G-UI-1 per-learner workspace panel layout persistence (UI-08) has no CD-28 route → stored client-side keyed by user id, proposed as a `ui_prefs` field on `updateProfile`; G-UI-2 `board.allowedMoves` capability (FR-22/UI-23 preview) — derive client-side from a shared Appendix A table until the API exposes it; G-UI-3 WebSocket frame names — taken from SDD_03a (SEQ-05) and SDD_03e and listed in `contracts/realtime.ts` in task P0.5.
@@ -910,7 +910,7 @@ Skip link "Skip to main content"; landmark roles per shell; visible 2 px focus r
 | Determinism | Seeded mock state via fixture `mock.reset(seedId)` (exposed through `window.__WORKSIM_MOCK__` only in dev/test builds); `page.clock.install()` + `setFixedTime()` / `runFor()` to drive business time; `reducedMotion: 'reduce'` for visual snapshots |
 | Guards | Fixture fails the test on any `console.error`, `pageerror`, unhandled rejection, or failed request to `/_next` |
 | Accessibility | `@axe-core/playwright` with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` on every screen state in both themes; 0 critical/serious violations (NFR-21) |
-| Visual | `toHaveScreenshot` per screen and key state (both themes), `maxDiffPixelRatio: 0.01`, masks for clocks and relative times; baselines committed per browser |
+| Visual | `toHaveScreenshot` per screen and key state (both themes), `maxDiffPixelRatio: 0.01`, masks for clocks and relative times; baselines committed per browser. Until baselines come from the Playwright Docker image (FU-012), visual specs run separately in Chromium and are not part of `pnpm verify`; after that they rejoin it |
 | Keyboard | Dedicated specs for UI-24 (Move to…, keyboard drag), UI-68 tab order, UI-69 shortcuts |
 | Production check | `next build && next start` smoke: dev routes return 404, no `__WORKSIM_MOCK__`, no scenario panel |
 | Reports | HTML report + `tests/results/summary.json`; Completion Report quotes pass/fail counts per project |
