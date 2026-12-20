@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Response } from "@playwright/test";
 
 import { expect, test } from "../fixtures";
 
@@ -13,13 +13,16 @@ const PARTS = {
 type Part = keyof typeof PARTS;
 
 function watch(page: Page) {
-  const scripts: Promise<string>[] = [];
+  const scripts: Response[] = [];
   page.on("response", (response) => {
-    if (/\/_next\/.*\.js/.test(response.url())) scripts.push(response.text());
+    if (/\/_next\/.*\.js/.test(response.url())) scripts.push(response);
   });
   return async (): Promise<Part[]> => {
     await page.waitForLoadState("networkidle");
-    const code = (await Promise.all(scripts)).join("\n");
+    // Not earlier: in Firefox, reading a script while it arrives can hide its end, and the
+    // page then never counts as idle.
+    const bodies = scripts.map((response) => response.text());
+    const code = (await Promise.all(bodies)).join("\n");
     return (Object.keys(PARTS) as Part[]).filter((part) =>
       code.includes(PARTS[part]),
     );
