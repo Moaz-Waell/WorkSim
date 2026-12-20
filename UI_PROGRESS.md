@@ -7,7 +7,7 @@
 | Phase                                            | Tasks | Done | Status                  | Last Playwright run               |
 | ------------------------------------------------ | ----- | ---- | ----------------------- | --------------------------------- |
 | 0 — Foundations                                  | 6     | 6    | Done; closed 2026-12-19 | 2026-12-19: 621 passed, 3 skipped |
-| 1 — Public & authentication                      | 3     | 1    | In progress             | @@RUN@@                           |
+| 1 — Public & authentication                      | 3     | 1    | In progress             | 2026-12-20: 709 passed, 3 skipped |
 | 2 — Dashboard, catalog, enrollment               | 2     | 0    | Not started             | –                                 |
 | 3 — Project Genesis                              | 2     | 0    | Not started             | –                                 |
 | 4 — Workspace & board                            | 3     | 0    | Not started             | –                                 |
@@ -142,6 +142,21 @@ claude plugin list                          # must show unslop version 7b01aa91a
 Review of that commit: one skill with reference files and images, plus three Node.js scripts (`snapshot.mjs`, `story.mjs`, `story-path.mjs`). No hooks, MCP servers, commands or agents, and no release tags. The scripts run only when the skill calls them: they open a page in Playwright, write files to the given output path, and `story.mjs` also serves files on localhost and runs `ffmpeg`. To move to a newer commit, review the diff first, then change the SHA here. Use it for audits only; where its advice differs from the plan (uppercase labels, heading weights, Lucide icons), the plan wins.
 
 ## 3. Task Log (newest first)
+
+### P1.1 — Landing structure — Done — 2026-12-20
+
+- Scope delivered: S-01 with sections 1 to 8 (the story in the stacked form that reduced motion keeps in P1.2), a placeholder for `/register`, showcase records behind the read-only server engine, visual baselines from the Playwright Docker image (FU-012)
+- Screens / components: S-01; TicketCard, BoardColumn, CodeBlock, TestResults, ReviewComment, IncidentCard, MetricList, RecordMark, ShiftWeek (`components/patterns`, reused from P3.1, P4.2, P5.2, P6.2, P7.1 and P9.2 on); IL-09, IL-14, the still of 3D-01
+- Requirements covered: SCR-17, FR-65, FR-71, FR-72 (shown), UI-05, UI-06, UI-22, UI-25 to UI-27, UI-35, UI-54, NFR-21, NFR-22; all partial until the product screens use them
+- Files changed: `src/features/landing` (new), `src/components/patterns` (9 new), `src/design/illustrations` (3 new, 1 changed), `src/lib` (3), `src/lib/api/adapters/mock` (5 new, 6 changed), `src/app` (4 new or changed, gallery), `src/content` (2), `scripts/visual.mjs`, `README.md`, `tests/` (unit 4, e2e 2, visual 1 and all baselines), config, the plan (§4.8.1)
+- Playwright (`tests/results/summary.json`; unexpected 0, flaky 0): chromium-paper 162/162 · chromium-night 161/161 · firefox-paper 161/161 · webkit-paper 161/161 · visual-paper 32/32 · visual-night 32/32. The 3 skips are the crossfade test, which runs in chromium-paper only; axe: serious/critical = 0 on the landing page at 360, 768, 1024, 1280 and 1920 px in both themes; visual baselines: 158, all written again in Docker, 36 of them for the landing page
+- Unit tests: 666/666
+- First load of the landing page (gzip, KB; http build / mock build): 162.6 / 162.6 of 220. LCP on this computer about 0.2 s (the headline), layout shift 0
+- Design review: Impeccable critique (one context, no sub-agents) and audit 19/20; no P0. Fixed: an overdue card clipped its points and its date in a board-wide column (P1), the metric list clipped its values in a narrow container (P1), the hero card hid two stations (P2), focusing "Skip story" moved the page (P2), a due date before the planning step (P2), two panel headers that ended early (P2), labels that touched in the hero drawing (P3). Detector: 4 notes left, all intended (the headline and its label from §3.3, the hazard stripe, the skip link). WS-SLOP 15/15
+- unslop audit at `7b01aa91a3f0`: light slop, no high finding. Left, because the plan decides: the uppercase label above the headline, uppercase title-block labels, heading weights, the grid behind the hero
+- Deviations from plan: listed in §8
+- Test repairs found on the way: the bundle spec read scripts while they arrived, which in Firefox could keep a page from ever counting as idle; the theme spec clicked before the profile was there. Both are races of the specs, shown by their traces
+- Follow-ups: FU-027 to FU-031
 
 ### P0.6 — Shells & system pages — Done — 2026-12-19
 
@@ -404,6 +419,8 @@ Paths are relative to `src/lib/api/adapters/mock/`. T1 and T4 to T8 are rules on
 | FU-027 | Medium   | Landing page: add "See a sample portfolio" (hero, to `/portfolio/nour-adel`) and "How metrics are calculated" (section 7 and footer, to `/methodology`) when these pages exist                                                                                                                                                                                                                                                                                                                         | P9.2                                                         | Not started |
 | FU-028 | Medium   | P1.2 asks for the poster as the LCP element. An SVG drawn in the page can never be one; the browser reports the headline. Either the criterion becomes "the headline or the poster", or the poster becomes an image file for each theme, without live tokens                                                                                                                                                                                                                                           | Team, before P1.2                                            | Not started |
 | FU-029 | Low      | The default seed has an incident in Sprint 1, which FR-72 forbids. The showcase is right; the seed needs a second sprint                                                                                                                                                                                                                                                                                                                                                                               | P4.2                                                         | Not started |
+| FU-030 | Low      | Every page loads all of `en.ts`: the text of the landing page added about 2.7 KB to the dashboard and the workspace. Split the strings by area before they grow further                                                                                                                                                                                                                                                                                                                                | P2.1                                                         | Not started |
+| FU-031 | Low      | `shells.spec.ts::the rail is 232 or 64 px wide` failed once in Firefox (no tooltip within 5 s) and then passed 56 times in a row and in two full runs. The cause is not known. If it comes back, keep the trace                                                                                                                                                                                                                                                                                        | P2.1                                                         | Not started |
 
 ## 8. Decisions & Deviations Log
 
