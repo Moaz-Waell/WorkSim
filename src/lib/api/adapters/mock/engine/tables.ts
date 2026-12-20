@@ -4,14 +4,27 @@ import type {
   ActorKind,
   AgentRole,
   BusinessDate,
+  CommentId,
+  CommentView,
   Difficulty,
   EnrollmentId,
   EnrollmentStatus,
+  FileChange,
   Instant,
   KanbanColumn,
+  MetricValue,
+  PortfolioEnrollment,
+  PrStatus,
+  PullRequestId,
+  RoundKind,
+  RunKind,
+  RunStatus,
+  SandboxRunId,
+  Severity,
   SimulationId,
   SprintId,
   SprintStatus,
+  TestResult,
   TicketId,
   TicketOwner,
   TicketType,
@@ -21,7 +34,11 @@ import type {
   UiTheme,
   UserId,
   UserRole,
+  Verdict,
   VersionStatus,
+  Visibility,
+  WorkingCopyId,
+  WorkingCopyStatus,
 } from "../../../contracts";
 
 import type { Pause, ShiftVersion } from "./clock";
@@ -91,6 +108,9 @@ export interface EnrollmentRow {
   status: EnrollmentStatus;
   currentSprintNo?: number;
   createdAt: Instant;
+  completedAt?: Instant;
+  /** Not a column: the newest `main_revisions.seq` of its repository. */
+  mainRevision: number;
   /** Not a column: `pause_intervals`. */
   pauses: Pause[];
 }
@@ -147,6 +167,102 @@ export interface ActivityRow {
   occurredAt: Instant;
 }
 
+export interface WorkingCopyRow {
+  id: WorkingCopyId;
+  ticketId: TicketId;
+  enrollmentId: EnrollmentId;
+  status: WorkingCopyStatus;
+}
+
+/** Its key in the table is `{workingCopyId}:{path}`. */
+export interface FileRow {
+  workingCopyId: WorkingCopyId;
+  path: string;
+  content: string;
+  revision: number;
+}
+
+export interface RunRow {
+  id: SandboxRunId;
+  enrollmentId: EnrollmentId;
+  kind: RunKind;
+  workingCopyId?: WorkingCopyId;
+  prRevisionId?: string;
+  status: RunStatus;
+  outputTruncated: boolean;
+  durationMs?: number;
+  startedAt?: Instant;
+  /** Not a column: `test_case_results`. */
+  results: TestResult[];
+}
+
+export interface PullRequestRow {
+  id: PullRequestId;
+  ticketId: TicketId;
+  enrollmentId: EnrollmentId;
+  status: PrStatus;
+  currentRevisionNo: number;
+  mergedAt?: Instant;
+}
+
+export interface RevisionRow {
+  id: string;
+  pullRequestId: PullRequestId;
+  revisionNo: number;
+  submittedAt: Instant;
+  unifiedDiff: string;
+  incrementalDiff?: string;
+  /** Not a column: the `seq` behind `base_revision_id`. */
+  baseRevision: number;
+  /** Not a column: the paths of `snapshot_manifest`, with their line counts. */
+  files: FileChange[];
+}
+
+export interface RoundRow {
+  id: string;
+  pullRequestId: PullRequestId;
+  prRevisionId: string;
+  roundNo: number;
+  kind: RoundKind;
+  recordedVerdict: Verdict;
+  reviewedAt: Instant;
+}
+
+export interface CommentRow {
+  id: CommentId;
+  reviewRoundId: string;
+  pullRequestId: PullRequestId;
+  filePath: string;
+  line: number;
+  severity: Severity;
+  downgraded: boolean;
+  body: string;
+  createdAt: Instant;
+  /** Not a column: `comment_resolutions`. */
+  resolved: boolean;
+  /** Not a column: `comment_replies`. */
+  replies: CommentView["replies"];
+}
+
+export interface PortfolioRow {
+  id: string;
+  userId: UserId;
+  slug: string;
+  visibility: Visibility;
+}
+
+/**
+ * The scores of one enrollment: `metric_snapshots`, `metric_values` and the parts of
+ * `portfolio_projections` that go with them. Its key is the enrollment.
+ */
+export interface MetricsRow {
+  enrollmentId: EnrollmentId;
+  computedAt: Instant;
+  values: MetricValue[];
+  eventsHandled: number;
+  knowledgeScores: PortfolioEnrollment["knowledgeScores"];
+}
+
 type Table<Row> = Record<string, Row>;
 
 export interface Tables {
@@ -157,6 +273,15 @@ export interface Tables {
   sprints: Table<SprintRow>;
   tickets: Table<TicketRow>;
   activity: Table<ActivityRow>;
+  workingCopies: Table<WorkingCopyRow>;
+  files: Table<FileRow>;
+  runs: Table<RunRow>;
+  pullRequests: Table<PullRequestRow>;
+  revisions: Table<RevisionRow>;
+  rounds: Table<RoundRow>;
+  comments: Table<CommentRow>;
+  portfolios: Table<PortfolioRow>;
+  metrics: Table<MetricsRow>;
 }
 
 export interface EngineState {

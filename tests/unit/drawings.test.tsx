@@ -9,10 +9,13 @@ import { Stamp, type StampKind } from "@/design/drafting/stamp";
 import { COLUMN_GLYPHS } from "@/design/glyphs/columns";
 import { ROLE_GLYPHS } from "@/design/glyphs/roles";
 import { TICKET_GLYPHS } from "@/design/glyphs/tickets";
+import { DeskAtNight } from "@/design/illustrations/desk-at-night";
 import { EmptyTable } from "@/design/illustrations/empty-table";
 import { JammedPlotter } from "@/design/illustrations/jammed-plotter";
 import { LockedSheet } from "@/design/illustrations/locked-sheet";
 import { MisplacedSheet } from "@/design/illustrations/misplaced-sheet";
+import { SprintMachine } from "@/design/illustrations/sprint-machine";
+import { SquadTable } from "@/design/illustrations/squad-table";
 import { ViewportSheet } from "@/design/illustrations/viewport-sheet";
 import type { AgentRole } from "@/lib/api/contracts";
 
@@ -21,6 +24,8 @@ import { fromRoot } from "../support/files";
 afterEach(cleanup);
 
 const ILLUSTRATIONS = {
+  DeskAtNight,
+  SquadTable,
   EmptyTable,
   MisplacedSheet,
   JammedPlotter,
@@ -107,9 +112,40 @@ describe.each(Object.entries(ILLUSTRATIONS))("%s", (_, Drawing) => {
 
 it("every illustration file is covered here", () => {
   const files = readdirSync(fromRoot("src/design/illustrations")).filter(
-    (file) => file !== "illustration.tsx",
+    // The frame, and the hero of the landing page, which has a test of its own.
+    (file) => !["illustration.tsx", "sprint-machine.tsx"].includes(file),
   );
   expect(files).toHaveLength(Object.keys(ILLUSTRATIONS).length);
+});
+
+describe("SquadTable (IL-14)", () => {
+  it("has a seat for each of the seven roles", () => {
+    const { container } = render(<SquadTable />);
+    const seats = [...container.querySelectorAll("[data-seat]")];
+    expect(seats.map((seat) => seat.getAttribute("data-seat"))).toEqual(
+      Object.keys(ROLE_GLYPHS),
+    );
+  });
+});
+
+describe("SprintMachine (the still of 3D-01)", () => {
+  it("has a station for each column, the ticket, and one accent", () => {
+    const { container, getByRole } = render(
+      <SprintMachine ticketKey="SIM-14" />,
+    );
+    expect(getByRole("img").getAttribute("aria-label")).toBe(
+      en["illustration.sprintMachine"],
+    );
+    const stations = [...container.querySelectorAll("[data-station]")];
+    expect(
+      new Set(stations.map((one) => one.getAttribute("data-station"))),
+    ).toEqual(new Set(Object.keys(COLUMN_GLYPHS)));
+    expect(container.textContent).toContain("SIM-14");
+    expect(
+      container.querySelectorAll("circle[fill='var(--signal)']"),
+    ).toHaveLength(1);
+    expectTokenPaint(container);
+  });
 });
 
 describe("Stamp", () => {

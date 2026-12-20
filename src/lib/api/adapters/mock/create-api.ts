@@ -5,6 +5,9 @@ import { mockAuth } from "./auth";
 import type { SimEngine } from "./engine/sim-engine";
 import { mockEnrollment } from "./enrollment";
 import { mockKanban } from "./kanban";
+import { mockMetrics } from "./metrics";
+import { mockReview } from "./review";
+import { mockWorkspace } from "./workspace";
 
 /** The ports over one engine. What a later task builds rejects with `NotImplementedError`. */
 export function createMockApi(engine: SimEngine): Api {
@@ -14,6 +17,9 @@ export function createMockApi(engine: SimEngine): Api {
     auth: { ...missing.auth, ...mockAuth(engine) },
     enrollment: { ...missing.enrollment, ...mockEnrollment(engine) },
     kanban: { ...missing.kanban, ...mockKanban(engine) },
+    workspace: { ...missing.workspace, ...mockWorkspace(engine) },
+    review: { ...missing.review, ...mockReview(engine) },
+    metrics: { ...missing.metrics, ...mockMetrics(engine) },
     realtime: unimplementedRealtime(),
     admin: {},
     cert: {},

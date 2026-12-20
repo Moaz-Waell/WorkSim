@@ -18,9 +18,11 @@ import { COLUMN_GLYPHS } from "@/design/glyphs/columns";
 import type { Glyph } from "@/design/glyphs/glyph";
 import { ROLE_GLYPHS } from "@/design/glyphs/roles";
 import { TICKET_GLYPHS } from "@/design/glyphs/tickets";
+import { DeskAtNight } from "@/design/illustrations/desk-at-night";
 import { EmptyTable } from "@/design/illustrations/empty-table";
 import { JammedPlotter } from "@/design/illustrations/jammed-plotter";
 import { MisplacedSheet } from "@/design/illustrations/misplaced-sheet";
+import { SquadTable } from "@/design/illustrations/squad-table";
 import { ViewportSheet } from "@/design/illustrations/viewport-sheet";
 import { STATUS, type StatusKey } from "@/design/status";
 import type { AgentRole } from "@/lib/api/contracts";
@@ -232,7 +234,9 @@ const ILLUSTRATIONS = [
   { id: "IL-01", use: "empty board", Drawing: EmptyTable },
   { id: "IL-05", use: "404", Drawing: MisplacedSheet },
   { id: "IL-06", use: "500", Drawing: JammedPlotter },
+  { id: "IL-09", use: "off shift", Drawing: DeskAtNight },
   { id: "IL-13", use: "viewport guard", Drawing: ViewportSheet },
+  { id: "IL-14", use: "the squad", Drawing: SquadTable },
 ];
 
 function IllustrationSection() {

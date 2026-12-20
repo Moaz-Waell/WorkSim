@@ -1,7 +1,6 @@
 import {
   ApiError,
   type BoardView,
-  type EnrollmentId,
   type TicketId,
   type TicketView,
 } from "../../contracts";
@@ -16,22 +15,13 @@ import {
   type TicketFacts,
 } from "./engine/kanban-rules";
 import type { Context, SimEngine } from "./engine/sim-engine";
-import type { ActivityRow, EnrollmentRow, TicketRow } from "./engine/tables";
+import type { ActivityRow, TicketRow } from "./engine/tables";
+import { ownEnrollment } from "./ownership";
 
 /** FR-23: the default. */
 const WIP_LIMIT = 2;
 /** FR-24 */
 const MIN_REASON = 10;
-
-/** Someone else's enrollment looks like one that does not exist (R-3). */
-function ownEnrollment(
-  { tables, user }: Context,
-  id: EnrollmentId | undefined,
-): EnrollmentRow {
-  const enrollment = id ? tables.enrollments[id] : undefined;
-  if (enrollment?.learnerId !== user.id) throw new ApiError("NotFound");
-  return enrollment;
-}
 
 function ownTicket(context: Context, id: TicketId) {
   const ticket = context.tables.tickets[id];

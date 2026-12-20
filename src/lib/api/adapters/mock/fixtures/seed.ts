@@ -373,6 +373,7 @@ export function createSeed(seedId: string): EngineState {
           status: "active",
           currentSprintNo: 1,
           createdAt: START,
+          mainRevision: 41,
           pauses: [],
         },
       },
@@ -387,6 +388,15 @@ export function createSeed(seedId: string): EngineState {
       },
       tickets: Object.fromEntries(tickets.map((ticket) => [ticket.id, ticket])),
       activity: {},
+      workingCopies: {},
+      files: {},
+      runs: {},
+      pullRequests: {},
+      revisions: {},
+      rounds: {},
+      comments: {},
+      portfolios: {},
+      metrics: {},
     },
   });
 }

@@ -16,6 +16,7 @@ import { Section, ThemePair } from "./frame";
 import { DrawingSections } from "./drawing-sections";
 import { PanelSections } from "./panel-sections";
 import { PatternSections } from "./pattern-sections";
+import { RecordSections } from "./record-sections";
 import {
   ELEVATIONS,
   RADII,
@@ -198,6 +199,7 @@ export default function DesignSystemPage() {
       <ControlSections />
       <PanelSections />
       <PatternSections />
+      <RecordSections />
       <DrawingSections />
     </main>
   );

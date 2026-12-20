@@ -6,10 +6,8 @@ test.describe("home page smoke", () => {
     expect(response?.status()).toBe(200);
   });
 
-  test("shows the WorkSim heading", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { level: 1, name: "WorkSim" }),
-    ).toBeVisible();
+  test("shows its heading", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 

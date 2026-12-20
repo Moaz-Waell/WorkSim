@@ -58,6 +58,7 @@ export const mergeClasses = createTailwindMerge(() => ({
     flex: [{ flex: [any] }],
     grow: [{ grow: ["", any] }],
     shrink: [{ shrink: ["", any] }],
+    "col-start": [{ "col-start": [any] }],
     ...simple(["grid-cols", "grid-rows", "col", "row"]),
     ...simple(["gap", "gap-x", "gap-y"]),
     "justify-items": [{ "justify-items": [any] }],
@@ -65,7 +66,7 @@ export const mergeClasses = createTailwindMerge(() => ({
     "justify-content": [{ justify: [any] }],
     ...simple(["content", "items", "self", "place-items", "place-content"]),
 
-    ...simple([...sided("p"), ...sided("m")]),
+    ...simple([...sided("p"), ...sided("m"), "scroll-mt"]),
     ...simple(["size", "w", "min-w", "max-w", "h", "min-h", "max-h"]),
 
     /** The `type-*` utilities of src/styles/typography.css. */
@@ -74,6 +75,7 @@ export const mergeClasses = createTailwindMerge(() => ({
     "text-align": [{ text: ["left", "center", "right", "start", "end"] }],
     "text-wrap": [{ text: ["wrap", "nowrap", "balance", "pretty"] }],
     "text-overflow": ["truncate", "text-ellipsis", "text-clip"],
+    "line-clamp": [{ "line-clamp": [any] }],
     "text-color": [{ text: [any] }],
     "text-decoration": ["underline", "line-through", "no-underline"],
     "underline-offset": [{ "underline-offset": [any] }],
@@ -165,6 +167,7 @@ export const mergeClasses = createTailwindMerge(() => ({
     "border-color-x": ["border-color-r", "border-color-l"],
     "border-color-y": ["border-color-t", "border-color-b"],
     overflow: ["overflow-x", "overflow-y"],
+    "line-clamp": ["display", "overflow"],
     translate: ["translate-x", "translate-y"],
     scale: ["scale-x", "scale-y"],
   },

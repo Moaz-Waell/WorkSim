@@ -1,7 +1,7 @@
 import type { EngineState } from "./tables";
 
 /** Raise this when the shape of the tables changes: the old data is then dropped. */
-export const STORAGE_VERSION = 3;
+export const STORAGE_VERSION = 4;
 const PREFIX = "worksim-mock-v";
 export const STORAGE_KEY = `${PREFIX}${STORAGE_VERSION}`;
 
@@ -42,7 +42,8 @@ export function createPersistence(store: KeyValueStore): Persistence {
   };
 }
 
-export const memoryPersistence = (): Persistence => ({
-  load: () => Promise.resolve(undefined),
+/** Starts with the given data, or with the seed. Nothing is kept. */
+export const memoryPersistence = (initial?: EngineState): Persistence => ({
+  load: () => Promise.resolve(initial),
   save: () => Promise.resolve(),
 });

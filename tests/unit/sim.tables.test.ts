@@ -26,6 +26,14 @@ const TABLES = {
   SprintRow: "sprints",
   TicketRow: "tickets",
   ActivityRow: "ticket_activities",
+  WorkingCopyRow: "working_copies",
+  FileRow: "working_copy_files",
+  RunRow: "test_runs",
+  PullRequestRow: "pull_requests",
+  RevisionRow: "pr_revisions",
+  RoundRow: "review_rounds",
+  CommentRow: "review_comments",
+  PortfolioRow: "portfolios",
 } as const;
 
 const snake = (name: string) =>

@@ -11,9 +11,24 @@ module.exports = {
       severity: "error",
       from: {
         path: "^src/",
-        pathNot: ["^src/lib/api/adapters/", "^src/lib/api/client\\.ts$"],
+        pathNot: [
+          "^src/lib/api/adapters/",
+          "^src/lib/api/client\\.ts$",
+          "^src/lib/api/showcase\\.ts$",
+        ],
       },
       to: { path: "^src/lib/api/adapters/" },
+    },
+    {
+      name: "fe-r1-the-showcase-is-read-only",
+      comment:
+        "§4.3.4: the demo records of the public pages come from the read-only server engine.",
+      severity: "error",
+      from: { path: "^src/lib/api/showcase\\.ts$" },
+      to: {
+        path: "^src/lib/api/adapters/",
+        pathNot: "^src/lib/api/adapters/mock/server\\.ts$",
+      },
     },
     {
       name: "fe-r1-fixtures-stay-in-the-mock",

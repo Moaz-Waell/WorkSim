@@ -160,6 +160,138 @@ export const en = {
 
   "illustration.sheetNotFound": "Sheet not found",
   "illustration.viewportMinimum": "1280 × 720 min",
+  "illustration.sprintMachine":
+    "A drafting table with six stations, from Backlog to Done, and one ticket on its way between them.",
+  "illustration.oneSprint": "One sprint",
+
+  "action.runTests": "Run Tests",
+  "action.register": "Register",
+  "action.startFirstSprint": "Start your first sprint",
+
+  "field.ticket": "Ticket",
+  "field.revision": "Revision",
+  "field.review": "Review",
+  "field.main": "Main",
+  "field.track": "Track",
+  "field.status": "Status",
+  "field.events": "Events",
+
+  "ticket.points": "{count} pts",
+  "ticket.due": "Due {date}",
+  "ticket.peerLocked": "A teammate's ticket. You can't move it.",
+  "column.totals": "{count} · {points} pts",
+  "run.summary": "{passed} passed · {failed} failed · {seconds} s",
+  "outcome.passed": "Passed",
+  "outcome.failed": "Failed",
+  "outcome.error": "Error",
+  "outcome.skipped": "Skipped",
+  "review.round": "Round {round} of {rounds}",
+  "main.revision": "main@r{revision}",
+  "shift.summary": "{days} · {from}–{to} {zone}",
+  "track.frontend": "Frontend",
+  "track.backend": "Backend",
+  "enrollment.completed": "Completed",
+  "portfolio.eventsHandled": "{count} handled",
+  "marker.recordedAt": "System-recorded · {time}",
+  "availability.shift": "Shift-bound",
+  "availability.always": "Available 24/7",
+
+  "event.external_service_outage": "External service outage",
+  "event.upstream_dependency_delay": "Upstream dependency delay",
+  "event.scope_adjustment": "Mid-sprint scope adjustment",
+  "event.teammate_handoff": "Teammate code handoff",
+  "event.breaking_schema_update": "Breaking schema update",
+  "event.qa_bug_report": "Intermittent QA bug report",
+
+  "metric.mt1.code": "MT-1",
+  "metric.mt1.name": "First-Pass QA Rate",
+  "metric.mt2.code": "MT-2",
+  "metric.mt2.name": "Review Efficiency",
+  "metric.mt3.code": "MT-3",
+  "metric.mt3.name": "Gate Pass Rate",
+  "metric.mt4.code": "MT-4",
+  "metric.mt4.name": "On-Time Delivery",
+  "metric.mt5.code": "MT-5",
+  "metric.mt5.name": "Agile Adaptability",
+  "metric.mt6.code": "MT-6",
+  "metric.mt6.name": "Knowledge Score",
+  "metric.mt7.code": "MT-7",
+  "metric.mt7.name": "Participation",
+  "metric.outOf": "{value} out of 100",
+  "metric.none": "Not yet available",
+
+  "landing.label": "WorkSim · Virtual work experience",
+  "landing.headline":
+    "Ship real tickets with an AI squad before your first job.",
+  "landing.sub":
+    "Pull tickets, write and test code, pass code review and QA, and leave with a portfolio recruiters can verify.",
+  "landing.nav.story": "How it works",
+  "landing.nav.recruiters": "For recruiters",
+  "landing.nav.metrics": "Metrics",
+
+  "landing.story.title": "One ticket, start to merge",
+  "landing.story.intro":
+    "Follow {ticket} through the six columns of the board. The panels are parts of the workspace, filled with sample data.",
+  "landing.story.skip": "Skip story",
+  "landing.story.backlog":
+    "The Product Owner keeps the backlog. Each ticket has acceptance criteria and a size in points.",
+  "landing.story.to_do":
+    "The Scrum Master plans the sprint and moves the ticket to To Do with a due date. A teammate works on the other track at the same time.",
+  "landing.story.in_progress":
+    "You write the code in the browser and run the tests until they pass.",
+  "landing.story.code_review":
+    "The Tech Lead reviews your pull request line by line. Resolve every Blocking comment, then submit the next revision.",
+  "landing.story.in_qa":
+    "A hidden test suite checks what the visible tests don't. You see names and categories, never the test code.",
+  "landing.story.done":
+    "Your change is merged into main, and the pull request joins your portfolio.",
+
+  "landing.squad.title": "Your squad",
+  "landing.squad.note": "Every teammate is an AI agent and is labelled as one.",
+  "landing.squad.project_manager":
+    "Keeps the dates, announces incidents and asks about overdue tickets.",
+  "landing.squad.product_owner":
+    "Owns the backlog and explains user stories and business rules.",
+  "landing.squad.scrum_master":
+    "Plans the sprint, runs standups and helps when you are blocked.",
+  "landing.squad.tech_lead":
+    "Reviews your pull requests line by line and gives the verdict.",
+  "landing.squad.peer_developer":
+    "Builds the other track of the product while you build yours.",
+  "landing.squad.qa_automation":
+    "Runs the hidden tests, files bugs and signs off finished work.",
+  "landing.squad.technical_mentor":
+    "Answers with hints, questions and links to the docs, never with the full solution.",
+
+  "landing.shift.title": "Work like a real shift",
+  "landing.shift.intro":
+    "You choose a time zone, your workdays and when your 8 hours start. Deadlines, reviews and your teammates' work count only that time.",
+  "landing.shift.off": "Write at any hour",
+  "landing.shift.offText":
+    "Messages sent off shift wait in a queue. When your next shift starts, each teammate you wrote to answers once per channel.",
+  "landing.shift.pause": "Take a break without falling behind",
+  "landing.shift.pauseText":
+    "After 3 business days without activity, the simulation pauses. It resumes when you sign in again, and the deadlines have moved with it.",
+
+  "landing.events.title": "Disruptions happen",
+  "landing.events.intro":
+    "From the second sprint on, something can go wrong: at most twice a sprint, and never two at once. Each one brings a ticket that has to be solved before the sprint can close.",
+  "landing.events.yours": "What you do",
+  "landing.event.external_service_outage":
+    "Handle the failure in your code, with a timeout and a retry.",
+  "landing.event.upstream_dependency_delay":
+    "Flag the ticket that has to wait as Blocked, and go on with other work.",
+  "landing.event.scope_adjustment":
+    "Read the new acceptance criteria and adapt your code before you submit it.",
+
+  "landing.evidence.title": "Evidence recruiters can check",
+  "landing.evidence.intro":
+    "WorkSim records merged code, reviews and test results while the work happens. The metrics are calculated from those records with fixed formulas.",
+  "landing.evidence.metrics": "Competency metrics, out of 100",
+  "landing.evidence.sample": "Sample portfolio. {name} is not a real person.",
+
+  "landing.footer":
+    "WorkSim is a graduation project at the Arab Academy for Science, Technology & Maritime Transport (AASTMT).",
 } as const satisfies Record<string, string>;
 
 export type StringKey = keyof typeof en;

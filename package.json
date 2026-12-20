@@ -17,9 +17,11 @@
     "format": "prettier --write .",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:smoke": "playwright test tests/e2e",
+    "test:visual": "node scripts/visual.mjs",
+    "test:visual:update": "node scripts/visual.mjs --update",
+    "test:browser": "node scripts/visual.mjs --all",
     "check:budgets": "node scripts/check-budgets.mjs",
-    "verify": "pnpm typecheck && pnpm lint && pnpm lint:deps && pnpm test:unit && pnpm test:e2e:smoke && pnpm check:budgets"
+    "verify": "pnpm typecheck && pnpm lint && pnpm lint:deps && pnpm test:unit && pnpm test:browser && pnpm check:budgets"
   },
   "dependencies": {
     "@date-fns/tz": "1.5.0",

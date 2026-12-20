@@ -10,18 +10,31 @@ import {
 const useDevServer = process.env.PW_DEV === "1";
 
 const viewport = { width: 1280, height: 720 };
-// Snapshot baselines exist for Chromium only.
-const noVisual = { testIgnore: "visual/**" };
+
+/*
+ * The browsers of the official Docker image, started by scripts/visual.mjs. The visual
+ * projects exist only with them, so no other computer can write or fail a baseline (FU-012).
+ */
+const visualServer = process.env.WORKSIM_VISUAL_SERVER;
+const inDocker = visualServer && {
+  testMatch: "visual/**/*.spec.ts",
+  testIgnore: [],
+};
+const connectOptions = {
+  wsEndpoint: visualServer ?? "",
+  // The container reaches the servers of this computer as "localhost".
+  exposeNetwork: "<loopback>",
+};
 
 const serve = (port: number) =>
   useDevServer ? `pnpm dev -p ${port}` : `pnpm build && pnpm start -p ${port}`;
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: "{e2e,visual,a11y,contract}/**/*.spec.ts",
+  testMatch: "{e2e,a11y,contract}/**/*.spec.ts",
   outputDir: "./test-results",
   snapshotPathTemplate:
-    "{testDir}/visual/__screenshots__/{arg}-{projectName}-{platform}{ext}",
+    "{testDir}/visual/__screenshots__/{arg}-{projectName}{ext}",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
@@ -50,14 +63,24 @@ export default defineConfig({
     },
     {
       name: "firefox-paper",
-      ...noVisual,
       use: { ...devices["Desktop Firefox"], viewport, colorScheme: "light" },
     },
     {
       name: "webkit-paper",
-      ...noVisual,
       use: { ...devices["Desktop Safari"], viewport, colorScheme: "light" },
     },
+    ...(inDocker
+      ? (["light", "dark"] as const).map((colorScheme) => ({
+          name: colorScheme === "light" ? "visual-paper" : "visual-night",
+          ...inDocker,
+          use: {
+            ...devices["Desktop Chrome"],
+            viewport,
+            colorScheme,
+            connectOptions,
+          },
+        }))
+      : []),
   ],
   // Started one after the other, so the two builds never overlap.
   webServer: [

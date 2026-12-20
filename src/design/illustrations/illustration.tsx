@@ -11,6 +11,12 @@ export interface IllustrationProps {
   className?: string;
 }
 
+interface FrameProps extends IllustrationProps {
+  /** Larger drawings get a larger sheet, so that the strokes keep their width. */
+  size?: readonly [width: number, height: number];
+  children: ReactNode;
+}
+
 /**
  * The frame of every illustration (§2.8.2): 1.5 px strokes in the text colour and one
  * accent. The plain styles are the finished drawing; the animation only leads up to it.
@@ -18,14 +24,15 @@ export interface IllustrationProps {
 export function Illustration({
   title,
   draw = true,
+  size: [width, height] = [240, 160],
   className,
   children,
-}: IllustrationProps & { children: ReactNode }) {
+}: FrameProps) {
   return (
     <svg
-      viewBox="0 0 240 160"
-      width={240}
-      height={160}
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
       fill="none"
       stroke="currentColor"
       strokeWidth={1.5}
