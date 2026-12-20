@@ -88,14 +88,12 @@ if (started.status !== 0)
   fail(`The container did not start: ${started.stderr}`);
 const container = started.stdout.trim();
 
+/** Docker opens the port before the server is there, so its own message counts. */
 async function listening() {
   for (let second = 0; second < WAIT_SECONDS; second += 1) {
-    try {
-      await fetch(`http://127.0.0.1:${PORT}`);
-      return true;
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
+    const { stdout, stderr } = docker("logs", container);
+    if (/Listening on ws:/.test(stdout + stderr)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   return false;
 }
