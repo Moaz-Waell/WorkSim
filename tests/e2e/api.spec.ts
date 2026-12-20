@@ -77,6 +77,8 @@ test("a theme change goes to the account and survives a reload", async ({
   page,
   theme,
 }) => {
+  // The profile comes apart from the catalog, and brings the theme of the account.
+  await expect(page.getByText("Signed in as Nour Adel")).toBeVisible();
   const toggle = page.getByRole("button", { name: /^Theme: / });
   await expect(toggle).toHaveAccessibleName("Theme: System");
   await toggle.click();
