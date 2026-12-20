@@ -7,7 +7,6 @@ import { ReviewComment } from "@/components/patterns/review-comment";
 import { ShiftWeek } from "@/components/patterns/shift-week";
 import { TestResults } from "@/components/patterns/test-results";
 import { TicketCard } from "@/components/patterns/ticket-card";
-import { en } from "@/content/strings/en";
 import type { TicketView } from "@/lib/api/contracts";
 import { readShowcase } from "@/lib/api/showcase";
 
@@ -92,7 +91,7 @@ export async function RecordSections() {
               <IncidentCard {...incidents[0]!} />
               <ShiftWeek shift={learner.shiftWindow!} />
               <MetricList metrics={[...completed.metrics, { metric: "mt7" }]} />
-              <Group title={en["marker.recordedAt"]}>
+              <Group title="integrity marker">
                 <RecordMark at={completed.completedAt!} />
               </Group>
             </>

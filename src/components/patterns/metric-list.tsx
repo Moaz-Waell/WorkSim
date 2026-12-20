@@ -8,7 +8,7 @@ const shown = (value: number) => String(Math.round(value * 10) / 10);
 /** The competency metrics as a ruled table of code, name and value out of 100. */
 export function MetricList({ metrics }: { metrics: MetricValue[] }) {
   return (
-    <dl className="grid overflow-hidden border border-line-strong md:grid-cols-2 lg:grid-cols-3">
+    <dl className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] overflow-hidden border border-line-strong">
       {metrics.map(({ metric, value }) => (
         <div
           key={metric}

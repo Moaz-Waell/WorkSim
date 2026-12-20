@@ -71,7 +71,7 @@ export const mergeClasses = createTailwindMerge(() => ({
 
     /** The `type-*` utilities of src/styles/typography.css. */
     type: [{ type: [any] }],
-    ...simple(["font", "tabular"]),
+    ...simple(["font", "tabular", "tracking"]),
     "text-align": [{ text: ["left", "center", "right", "start", "end"] }],
     "text-wrap": [{ text: ["wrap", "nowrap", "balance", "pretty"] }],
     "text-overflow": ["truncate", "text-ellipsis", "text-clip"],

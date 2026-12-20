@@ -446,7 +446,10 @@ function TabsSection() {
           (["underline", "segmented"] as const).map((variant) => (
             <Group key={variant} title={variant}>
               <Tabs variant={variant} defaultValue="overview">
-                <TabsList aria-label={`Portfolio, ${variant}`}>
+                <TabsList
+                  aria-label={`Portfolio, ${variant}`}
+                  className="flex-wrap"
+                >
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="code" data-force="hover">
                     Hover

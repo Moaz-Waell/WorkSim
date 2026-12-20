@@ -38,11 +38,11 @@ export function ShiftWeek({ shift }: { shift: ShiftWindow }) {
     (shift.workdays as number[]).includes(index),
   ).map(({ long }) => long);
   return (
-    <figure className="min-w-0 border border-line-strong bg-surface">
+    <figure className="@container min-w-0 overflow-hidden border border-line-strong bg-surface">
       <div aria-hidden className="grid grid-cols-7 divide-x divide-line">
         {WEEKDAYS.map(({ index, short }) => (
           <div key={index} className="min-w-0">
-            <p className="type-label border-b border-line-strong py-2 text-center">
+            <p className="type-label border-b border-line-strong py-2 text-center @max-xs:tracking-normal">
               {short}
             </p>
             <div className="relative h-48">
@@ -57,8 +57,10 @@ export function ShiftWeek({ shift }: { shift: ShiftWindow }) {
                 >
                   {index === first && (
                     <>
-                      <span className="type-mono-sm">{from}</span>
-                      <span className="type-mono-sm">{to}</span>
+                      <span className="type-mono-sm @max-xs:hidden">
+                        {from}
+                      </span>
+                      <span className="type-mono-sm @max-xs:hidden">{to}</span>
                     </>
                   )}
                 </div>

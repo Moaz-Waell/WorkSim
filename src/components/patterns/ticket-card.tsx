@@ -31,7 +31,7 @@ export function TicketCard({ ticket, learner }: TicketCardProps) {
   return (
     <article
       className={cn(
-        "grid min-w-0 gap-2 overflow-hidden rounded-md border bg-surface-raised p-3 text-ink",
+        "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 overflow-hidden rounded-md border bg-surface-raised p-3 text-ink",
         peer ? "border-dashed border-line-input" : "border-line-strong",
       )}
     >
@@ -57,15 +57,7 @@ export function TicketCard({ ticket, learner }: TicketCardProps) {
         <div className="flex flex-wrap gap-1.5">
           {incident && <StatusChip status="ticket.incident" />}
           {ticket.blocked && <StatusChip status="ticket.blocked" />}
-          {ticket.overdue &&
-            (ticket.dueOn ? (
-              <StatusChip
-                status="ticket.overdue"
-                missed={formatBusinessDate(ticket.dueOn)}
-              />
-            ) : (
-              <StatusChip status="ticket.overdue" />
-            ))}
+          {ticket.overdue && <StatusChip status="ticket.overdue" />}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -76,9 +68,9 @@ export function TicketCard({ ticket, learner }: TicketCardProps) {
         )}
         <span className="min-w-0 truncate">{name}</span>
         {assignee && <AiBadge />}
-        {ticket.dueOn && !ticket.overdue && (
+        {ticket.dueOn && (
           <span className="ml-auto text-ink-muted">
-            {format(en["ticket.due"], {
+            {format(en[ticket.overdue ? "ticket.missed" : "ticket.due"], {
               date: formatBusinessDate(ticket.dueOn),
             })}
           </span>

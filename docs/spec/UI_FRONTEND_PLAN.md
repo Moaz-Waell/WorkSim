@@ -913,7 +913,7 @@ Skip link "Skip to main content"; landmark roles per shell; visible 2 px focus r
 | Determinism | Seeded mock state via fixture `mock.reset(seedId)` (exposed through `window.__WORKSIM_MOCK__` only in dev/test builds); `page.clock.install()` + `setFixedTime()` / `runFor()` to drive business time; `reducedMotion: 'reduce'` for visual snapshots |
 | Guards | Fixture fails the test on any `console.error`, `pageerror`, unhandled rejection, or failed request to `/_next` |
 | Accessibility | `@axe-core/playwright` with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` on every screen state in both themes; 0 critical/serious violations (NFR-21) |
-| Visual | `toHaveScreenshot` per screen and key state (both themes), `maxDiffPixelRatio: 0.01`, masks for clocks and relative times; baselines committed per browser. Until baselines come from the Playwright Docker image (FU-012), visual specs run separately in Chromium and are not part of `pnpm verify`; after that they rejoin it |
+| Visual | `toHaveScreenshot` per screen and key state (both themes), `maxDiffPixelRatio: 0.01`, masks for clocks and relative times; baselines come only from the official Playwright Docker image of the pinned `@playwright/test` version (`pnpm test:visual:update`, see `README.md`), Chromium in both themes. The projects `visual-paper` and `visual-night` exist only with that image and are part of `pnpm verify` |
 | Keyboard | Dedicated specs for UI-24 (Move to…, keyboard drag), UI-68 tab order, UI-69 shortcuts |
 | Production check | `next build && next start` smoke: dev routes return 404, no `__WORKSIM_MOCK__`, no scenario panel |
 | Reports | HTML report + `tests/results/summary.json`; Completion Report quotes pass/fail counts per project |

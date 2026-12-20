@@ -74,7 +74,7 @@ describe("TicketCard", () => {
     ).toBeTruthy();
   });
 
-  it("stacks Incident, Blocked, Overdue in this order, and the missed date once", () => {
+  it("stacks Incident, Blocked, Overdue in this order, and says which date was missed", () => {
     const { container } = render(
       <TicketCard
         learner="Nour Adel"
@@ -86,12 +86,12 @@ describe("TicketCard", () => {
       />,
     );
     const text = container.textContent!;
-    const places = ["Blocked", "Overdue · missed Wed 16 Dec"].map((label) =>
+    const places = ["Blocked", "Overdue", "Missed Wed 16 Dec"].map((label) =>
       text.indexOf(label),
     );
     expect(text.lastIndexOf("Incident")).toBeLessThan(places[0]!);
     expect(places[0]).toBeGreaterThan(0);
-    expect(places[0]).toBeLessThan(places[1]!);
+    expect(places).toEqual(places.toSorted((a, b) => a - b));
     expect(text).not.toContain("Due Wed");
   });
 

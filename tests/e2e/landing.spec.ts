@@ -115,7 +115,8 @@ test("every link leads somewhere", async ({ page }) => {
   for (const href of targets.filter((target) => !target.startsWith("#"))) {
     expect(new URL(href, APP_URL).origin, href).toBe(APP_URL);
     const response = await page.goto(href);
-    expect(response?.status(), href).toBe(200);
+    // Firefox asks again for a page it has, and hears that it is still the same.
+    expect([200, 304], href).toContain(response?.status());
     await expect(page.getByRole("heading", { level: 1 }), href).toBeVisible();
   }
 });
@@ -173,7 +174,11 @@ test.describe("sizes", () => {
 });
 
 test.describe("without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
+  // Chromium reports the preloaded scripts that it then may not run.
+  test.use({
+    javaScriptEnabled: false,
+    allowedErrors: /request failed: .*\.js \(csp\)/,
+  });
 
   test("the whole page is there", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 2 })).toHaveCount(5);
@@ -190,11 +195,18 @@ test.describe("with motion", () => {
     const drawing = page
       .getByRole("region", { name: "Your squad" })
       .locator("svg[data-draw]");
-    const running = () =>
-      drawing.evaluate((svg) => svg.getAnimations({ subtree: true }).length);
-    await page.reload();
-    await expect.poll(running).toBeGreaterThan(0);
-    await expect.poll(running).toBe(0);
+    const names = await drawing
+      .locator("path, [data-seat]")
+      .evaluateAll((all) =>
+        all.map((one) => getComputedStyle(one).animationName),
+      );
+    expect(names.filter((name) => name === "appear")).toHaveLength(7);
+    expect(names.filter((name) => name === "draw").length).toBeGreaterThan(8);
+    await drawing.evaluate((svg) =>
+      Promise.all(
+        svg.getAnimations({ subtree: true }).map(({ finished }) => finished),
+      ),
+    );
     const opacities = await drawing
       .locator("[data-seat]")
       .evaluateAll((seats) =>

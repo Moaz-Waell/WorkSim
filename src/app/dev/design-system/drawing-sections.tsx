@@ -64,7 +64,7 @@ function AgentSection() {
       <ThemePair>
         {() => (
           <>
-            <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2">
               {keysOf<AgentRole>(ROLE_GLYPHS).map((role) => (
                 <li key={role} className="flex items-center gap-2.5">
                   <Avatar agent={role} decorative />

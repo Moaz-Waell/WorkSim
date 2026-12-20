@@ -178,6 +178,7 @@ export const en = {
 
   "ticket.points": "{count} pts",
   "ticket.due": "Due {date}",
+  "ticket.missed": "Missed {date}",
   "ticket.peerLocked": "A teammate's ticket. You can't move it.",
   "column.totals": "{count} · {points} pts",
   "run.summary": "{passed} passed · {failed} failed · {seconds} s",
