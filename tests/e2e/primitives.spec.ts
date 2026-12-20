@@ -328,6 +328,77 @@ test("Tooltip: opens at once on focus, after 400 ms on hover", async ({
   await expect(tooltip).toBeVisible();
 });
 
+test.describe("Tooltip: WCAG 1.4.13 and UI-02", () => {
+  const TEXT = "Search or run a command";
+
+  test("Escape closes it and leaves the focus where it is", async ({
+    page,
+  }) => {
+    const trigger = button(page, "Tooltip with keys");
+    const tooltip = page.getByRole("tooltip");
+    await trigger.focus();
+    await expect(tooltip).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    // Opened by the pointer, while the focus is on another control.
+    const other = button(page, "Open popover");
+    await other.focus();
+    await trigger.hover();
+    await expect(tooltip).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
+    await expect(other).toBeFocused();
+  });
+
+  test("it stays while the pointer is over it, and closes after", async ({
+    page,
+  }) => {
+    const trigger = button(page, "Tooltip with keys");
+    const tooltip = page.getByRole("tooltip");
+    await trigger.hover();
+    await expect(tooltip).toContainText(TEXT);
+    await tooltip.hover();
+    // Well past the 100 ms that the pointer has to cross the gap.
+    await page.waitForTimeout(500);
+    await expect(tooltip).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(tooltip).toBeHidden();
+  });
+
+  test("a focused control keeps it when the pointer passes by", async ({
+    page,
+  }) => {
+    const trigger = button(page, "Tooltip with keys");
+    const tooltip = page.getByRole("tooltip");
+    await trigger.focus();
+    await page.keyboard.press("Shift");
+    await expect(tooltip).toBeVisible();
+    await trigger.hover();
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await expect(tooltip).toBeVisible();
+    await trigger.blur();
+    await expect(tooltip).toBeHidden();
+  });
+
+  test("it has the role and describes its control while it is open", async ({
+    page,
+  }) => {
+    const trigger = button(page, "Tooltip with keys");
+    await expect(trigger).not.toHaveAttribute("aria-describedby");
+    await trigger.focus();
+    const tooltip = page.getByRole("tooltip");
+    await expect(tooltip).toContainText(TEXT);
+    await expect(trigger).toHaveAttribute(
+      "aria-describedby",
+      (await tooltip.getAttribute("id"))!,
+    );
+    await expect(trigger).toHaveAccessibleDescription(new RegExp(TEXT));
+  });
+});
+
 test("Popover: Escape closes it and focus returns", async ({ page }) => {
   const trigger = button(page, "Open popover");
   await trigger.focus();

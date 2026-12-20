@@ -25,7 +25,20 @@ import type {
 } from "../../../contracts";
 
 import type { Pause, ShiftVersion } from "./clock";
-import type { PeerStep, TicketFacts } from "./kanban-rules";
+import type { TicketFacts } from "./kanban-rules";
+
+/**
+ * One stage of the authored path in `ticket_templates.peer_plan`. The column is untyped
+ * `jsonb`; UC-20 and SEQ-19 give what it holds: a business-time duration for each stage and,
+ * where one is written, a milestone.
+ */
+export interface PeerStage {
+  column: KanbanColumn;
+  /** How long the ticket stays here. Absent for the last stage. */
+  businessMinutes?: number;
+  /** What the peer posts in #dev-team on arrival (FR-61). */
+  milestone?: string;
+}
 
 /**
  * The tables of SDD_04a that the screens need so far: the same columns, in camelCase. A
@@ -103,6 +116,8 @@ export interface TicketRow {
   storyPoints?: number;
   required: boolean;
   parentTicketId?: TicketId;
+  /** An active event, such as a late dependency, stops the peer's schedule (SEQ-19). */
+  heldByEventId?: string;
   blockedReason?: string;
   blockedByTicketId?: TicketId;
   doneAt?: Instant;
@@ -112,8 +127,8 @@ export interface TicketRow {
   assignee?: { agentRole: AgentRole; displayName: string };
   /** Not a column: the date of `soft_deadline_b`, until the board computes it (P4.2). */
   dueOn?: BusinessDate;
-  /** Not a column: `ticket_templates.peer_plan` and how far the ticket is on it. */
-  peerPlan?: { steps: PeerStep[]; done: number; columnSince: Instant };
+  /** Not a column: `ticket_templates.peer_plan`, and since when the ticket is in its column. */
+  peerPlan?: { stages: PeerStage[]; columnSince: Instant };
   /** Not a column: what later tables (runs, PRs) will answer. Set by the seed until then. */
   facts: Pick<
     TicketFacts,

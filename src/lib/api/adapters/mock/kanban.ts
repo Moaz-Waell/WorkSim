@@ -42,14 +42,26 @@ function ownTicket(context: Context, id: TicketId) {
 /** Where P1 allows the peer ticket to go next, and how long it has waited for it. */
 function peerFacts(
   { tables, now, clockOf }: Context,
-  { enrollmentId, peerPlan }: TicketRow,
+  { enrollmentId, peerPlan, kanbanColumn, heldByEventId }: TicketRow,
 ): Pick<TicketFacts, "peerStep" | "minutesInColumn"> {
   if (!peerPlan) return {};
+  const enrollment = tables.enrollments[enrollmentId]!;
+  const { stages, columnSince } = peerPlan;
+  // Backlog is not a stage: the path starts with sprint planning.
+  const index = stages.findIndex(({ column }) => column === kanbanColumn);
+  const minutes = stages[index]?.businessMinutes;
+  const next = stages[index + 1];
+  const running = enrollment.status === "active" && !heldByEventId;
   return {
-    peerStep: peerPlan.steps[peerPlan.done],
-    minutesInColumn: clockOf(
-      tables.enrollments[enrollmentId]!,
-    ).businessMinutesBetween(Date.parse(peerPlan.columnSince), now),
+    minutesInColumn: clockOf(enrollment).businessMinutesBetween(
+      Date.parse(columnSince),
+      now,
+    ),
+    ...(running &&
+      minutes !== undefined &&
+      next && {
+        peerStep: { to: next.column, afterBusinessMinutes: minutes },
+      }),
   };
 }
 

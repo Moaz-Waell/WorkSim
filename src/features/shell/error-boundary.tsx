@@ -41,7 +41,7 @@ export interface BoundaryProps {
  * S-71. Next.js ships an error boundary with every page, so this part is tiny and the sheet
  * loads when something fails. The reference is the digest in the server log or the
  * correlation id of the API. An error of the browser has neither, so it gets an id here,
- * written to the console together with it.
+ * written to the console together with it and under the same "Reference: …" label.
  */
 export function ErrorBoundaryView({ error, retry }: BoundaryProps) {
   const [ownId] = useState(() => crypto.randomUUID().slice(0, 8));
@@ -49,7 +49,7 @@ export function ErrorBoundaryView({ error, retry }: BoundaryProps) {
   const reference = known ?? ownId;
 
   useEffect(() => {
-    if (!known) console.error(`Reference ${ownId}:`, error);
+    if (!known) console.error(`Reference: ${ownId}`, error);
   }, [error, known, ownId]);
 
   return <ErrorSheet reference={reference} onRetry={retry} />;

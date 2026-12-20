@@ -38,13 +38,16 @@ export interface TicketFacts {
   merged?: boolean;
   /** T8: the hidden suite failed, or `main` has moved on. */
   failedQa?: boolean;
-  /** P1: the next step of the authored path. Absent when the path is finished. */
+  /**
+   * P1: the next step of the authored path. Absent before sprint planning starts the path, at
+   * its end, and while an event or a pause holds the ticket (SEQ-19).
+   */
   peerStep?: PeerStep;
   /** P1: business minutes since the ticket came into its column. */
   minutesInColumn?: number;
 }
 
-/** One step of a peer ticket's authored path (`ticket_templates.peer_plan`). */
+/** The move that the authored path of a peer ticket has next. */
 export interface PeerStep {
   to: KanbanColumn;
   /** How long the ticket stays in the column before it. */
@@ -142,13 +145,15 @@ const reject = (rule: RuleCode): Decision => ({ allowed: false, rule });
 
 /**
  * P1 (PeerScheduleGuard): only the scheduler moves a peer ticket, only to the next column on
- * its authored path, and only once the authored time has passed. T1 to T8 do not apply.
+ * its authored path, and only once the authored time has passed. T2 to T8 do not apply. For
+ * the learner it is a question of ownership, whatever the target (UC-15 A4).
  */
 function checkPeerMove(
   actor: Actor,
   { peerStep, minutesInColumn = 0 }: TicketFacts,
   to: KanbanColumn,
 ): Decision {
+  if (actor === "learner") return reject("FR-22");
   const due =
     peerStep?.to === to && minutesInColumn >= peerStep.afterBusinessMinutes;
   return actor === "system" && due ? allow("P1") : reject("P1");
@@ -160,7 +165,12 @@ export function checkMove(
   ticket: TicketFacts,
   to: KanbanColumn,
 ): Decision {
-  if (ticket.owner === "peer") return checkPeerMove(actor, ticket, to);
+  // Sprint planning moves the peer tickets too (T1, UC-19); their schedule starts there.
+  const planning =
+    actor === "scrum_master" && ticket.column === "backlog" && to === "to_do";
+  if (ticket.owner === "peer" && !planning) {
+    return checkPeerMove(actor, ticket, to);
+  }
   if (actor === "learner") {
     const forbidden = to === "in_qa" || to === "done";
     if (forbidden && to !== ticket.column) return reject("FR-22");

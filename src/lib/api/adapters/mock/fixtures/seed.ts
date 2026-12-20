@@ -1,7 +1,11 @@
 import type { UserRole } from "../../../contracts";
-import type { PeerStep } from "../engine/kanban-rules";
 import { createIds, createRandom } from "../engine/random";
-import type { EngineState, TicketRow, VersionRow } from "../engine/tables";
+import type {
+  EngineState,
+  PeerStage,
+  TicketRow,
+  VersionRow,
+} from "../engine/tables";
 
 export const DEFAULT_SEED = "default";
 
@@ -32,12 +36,12 @@ const PEER = {
 } as const;
 
 /** The path that every peer ticket of this seed was written for (FR-26). */
-const PEER_STEPS: PeerStep[] = [
-  { to: "to_do", afterBusinessMinutes: 60 },
-  { to: "in_progress", afterBusinessMinutes: 240 },
-  { to: "code_review", afterBusinessMinutes: 480 },
-  { to: "in_qa", afterBusinessMinutes: 120 },
-  { to: "done", afterBusinessMinutes: 60 },
+const PEER_STAGES: PeerStage[] = [
+  { column: "to_do", businessMinutes: 240 },
+  { column: "in_progress", businessMinutes: 480 },
+  { column: "code_review", businessMinutes: 120 },
+  { column: "in_qa", businessMinutes: 60 },
+  { column: "done" },
 ];
 
 /**
@@ -282,12 +286,7 @@ export function createSeed(seedId: string): EngineState {
       ...(parent && { parentTicketId: ticketIds.get(parent) }),
       ...(ticket.kanbanColumn === "done" && { doneAt: START }),
       ...(ticket.owner === "peer" && {
-        peerPlan: {
-          steps: PEER_STEPS,
-          done:
-            PEER_STEPS.findIndex(({ to }) => to === ticket.kanbanColumn) + 1,
-          columnSince: START,
-        },
+        peerPlan: { stages: PEER_STAGES, columnSince: START },
       }),
       ...ticket,
     }),

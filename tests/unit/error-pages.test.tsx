@@ -55,7 +55,7 @@ describe("S-71", () => {
       render(<ErrorBoundaryView error={error} retry={() => {}} />);
       const line = await screen.findByText(/^Reference: [0-9a-f]{8}$/);
       const id = line.textContent!.replace("Reference: ", "");
-      expect(logged).toHaveBeenCalledWith(`Reference ${id}:`, error);
+      expect(logged).toHaveBeenCalledWith(`Reference: ${id}`, error);
     },
   );
 

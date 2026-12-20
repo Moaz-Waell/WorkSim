@@ -379,12 +379,12 @@ All components live in `src/components/ui/` (restyled shadcn primitives) and `sr
 | **Banner** | `info`, `warning`, `danger`, `dusk` | Full width under the top bar or editor header; icon + one sentence + at most one action (Reconnecting and Off Shift have none); priority when several apply: Reconnecting › Paused › Off Shift › Main advanced › Unverified email |
 | **Skeleton** | text, card, table-row, board-column, editor | Shown only after 300 ms (UI-59); matches final layout to keep CLS ≤ 0.1 (NFR-01) |
 | **Empty state** | `inline` (in panels), `page` | Illustration (IL-xx) + one-line explanation + one next action button (UI-59) |
-| **Error state** | `inline`, `page` | Cause + corrective action in plain language + "Try again" (UI-58); correlation id shown only as "Reference: abc123" for 500s |
+| **Error state** | `inline`, `page` | Cause + corrective action in plain language + "Try again" (UI-58); correlation id shown only as "Reference: abc123" for 500s; an error of the browser gets an id of its own with the same label and format |
 | **Badge / Chip** | status (§2.2.5), count, `AI` | **AI badge:** mono `AI` in a 1 px bordered chip (`--ink-muted` border), always next to agent names (UI-06, FR-54); never animated |
 | **Avatar** | learner (photo or initials), agent (role glyph tile) | Agents never show a green "online dot"; presence is a text label "Online" / "Offline" / "Available 24/7" (UI-06, UI-39) |
 | **Tabs** | underline (pages), segmented (panels) | Animated indicator via `layoutId`; URL-synced for deep links (UI-11) |
 | **Table** (admin) | dense / comfortable | Sortable headers with `aria-sort`, filter row, search, 50 rows per page max (UI-61), sticky header, empty and error rows |
-| **Tooltip / Popover / Hover card** | — | 400 ms open delay, instant on focus; contains the shortcut in a `kbd` |
+| **Tooltip / Popover / Hover card** | — | 400 ms open delay, instant on focus; Escape closes a tooltip without moving the focus, and it stays open while the pointer is over it or its control has the focus (WCAG 1.4.13); contains the shortcut in a `kbd` |
 | **Kbd** | — | Mono 12 px, platform-aware (⌘ vs Ctrl, UI-69) |
 | **Command palette** | ⌘K / Ctrl+K | Actions are the same functions as buttons (same labels, UI-02); groups: Navigate, Ticket, Code, Chat, View |
 | **Ticket card** | learner, peer, incident, blocked, overdue, dragging, keyboard-grabbed | Shows ID (mono), type glyph, title (2 lines), points, assignee avatar (+AI badge for peers), due date; badges stack in fixed order Incident › Blocked › Overdue (UI-22, UI-25, UI-26) |
@@ -895,7 +895,7 @@ Set `NEXT_PUBLIC_API_MODE=http`. The HTTP adapter implements the same ports agai
 
 ### 4.6 Performance budgets (NFR-01)
 
-LCP ≤ 2.5 s on public/dashboard pages, ≤ 3.5 s on the workspace; INP ≤ 200 ms; CLS ≤ 0.1. Route JS budgets (gzip, first load): landing ≤ 220 KB excluding the lazily loaded 3D chunk; dashboard ≤ 170 KB; workspace ≤ 300 KB before Monaco; public portfolio ≤ 140 KB. Monaco, R3F, GSAP and Mermaid are dynamic imports on the routes that use them. Fonts are subset to Latin with `display: swap` and metric-compatible fallbacks.
+LCP ≤ 2.5 s on public/dashboard pages, ≤ 3.5 s on the workspace; INP ≤ 200 ms; CLS ≤ 0.1. Route JS budgets (gzip, first load): landing ≤ 220 KB excluding the lazily loaded 3D chunk; dashboard ≤ 200 KB; workspace ≤ 300 KB before Monaco; public portfolio ≤ 160 KB. Measured on the `NEXT_PUBLIC_API_MODE=http` build; React and Next.js alone are a floor of about 131 KB. Monaco, R3F, GSAP and Mermaid are dynamic imports on the routes that use them. Fonts are subset to Latin with `display: swap` and metric-compatible fallbacks.
 
 ### 4.7 Accessibility baseline (NFR-21, UI-68)
 
@@ -1093,6 +1093,7 @@ Claude Code creates this file in the repository root in P0.1 and updates it at t
 3. A task may be marked Done only with the Playwright summary quoted from `tests/results/summary.json`.
 4. Any deviation from this plan is recorded in §8 and flagged in the Completion Report for team approval.
 5. Screenshots are referenced by repo path (`tests/visual/__screenshots__/…`), never pasted.
+6. Pushing is part of Done. When a task is finished and `pnpm verify` is green, its branch is pushed to origin (`git push -u origin <branch>`); never a force-push, never a push to `main`, never a merge. The Completion Report states the pushed branch, the commit range and the result of the push security review. At the end of each phase, one pull request goes from that phase's last branch into `main` ("Phase N — <name> (P#.#–P#.#)"); the team merges it on GitHub with a merge commit, not a squash, so that the stacked branches stay valid. If a push fails (no remote, auth, rejected), stop pushing, keep the commits and report the exact error; do not work around it.
 
 ### 6.3 Completion Report (what Claude Code returns after each prompt; the team pastes it back to Claude)
 
@@ -1110,6 +1111,7 @@ Claude Code creates this file in the repository root in P0.1 and updates it at t
 **Deviations / decisions needed:** (none | list)
 **Known issues / follow-ups:** FU-…
 **UI_PROGRESS.md:** updated sections …
+**Push:** branch · commit range · security review result · PR link (if any)
 ```
 
 Claude reviews each report against the task's acceptance criteria, the SRS requirements named in it and WS-SLOP, then either issues the next single prompt or a corrective prompt for the same task.

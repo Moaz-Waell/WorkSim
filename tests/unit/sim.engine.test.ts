@@ -6,15 +6,26 @@ import {
   STORAGE_KEY,
   type KeyValueStore,
 } from "@/lib/api/adapters/mock/engine/persistence";
-import { checkMove } from "@/lib/api/adapters/mock/engine/kanban-rules";
+import {
+  checkMove,
+  COLUMNS,
+} from "@/lib/api/adapters/mock/engine/kanban-rules";
 import { memorySettings } from "@/lib/api/adapters/mock/engine/settings";
 import { LATENCY, SimEngine } from "@/lib/api/adapters/mock/engine/sim-engine";
-import type { EngineState } from "@/lib/api/adapters/mock/engine/tables";
+import type {
+  EngineState,
+  EnrollmentRow,
+  TicketRow,
+} from "@/lib/api/adapters/mock/engine/tables";
 import { createSeed } from "@/lib/api/adapters/mock/fixtures/seed";
 import { factsOf } from "@/lib/api/adapters/mock/kanban";
 import { createServerMockApi } from "@/lib/api/adapters/mock/server";
 import { createApi, readApiMode } from "@/lib/api/client";
-import { ApiError, NotImplementedError } from "@/lib/api/contracts";
+import {
+  ApiError,
+  NotImplementedError,
+  type KanbanColumn,
+} from "@/lib/api/contracts";
 import type { Api } from "@/lib/api/ports";
 
 /** Monday 14 December 2026, 10:00 in Cairo. */
@@ -153,7 +164,7 @@ describe("board through the port", () => {
     ["SIM-9", "in_progress", "T2"],
     ["SIM-14", "done", "FR-22"],
     ["SIM-14", "backlog", "Appendix A"],
-    ["SIM-15", "in_progress", "P1"],
+    ["SIM-15", "in_progress", "FR-22"],
     ["SIM-8", "in_progress", "T5"],
   ] as const)(
     "refuses %s → %s with rule %s and changes nothing",
@@ -221,6 +232,40 @@ describe("board through the port", () => {
     expect(checkMove("system", due, "code_review").allowed).toBe(false);
     // The night does not count.
     expect((await at("2026-12-14T07:00:00Z")).minutesInColumn).toBe(480);
+  });
+
+  it("moves no peer ticket that is held, paused or not planned yet (SEQ-19)", async () => {
+    const decide = (
+      key: string,
+      to: KanbanColumn,
+      change: (ticket: TicketRow, enrollment: EnrollmentRow) => void = () => {},
+    ) => {
+      // Two weeks later, so every authored duration has passed.
+      const now = () => Date.parse("2026-12-27T11:00:00Z");
+      return start({ now }).engine.write("kanban.moveTicket", (context) => {
+        const { tickets, enrollments } = context.tables;
+        const ticket = Object.values(tickets).find(
+          ({ displayKey }) => displayKey === key,
+        )!;
+        change(ticket, enrollments[ticket.enrollmentId]!);
+        return checkMove("system", factsOf(context, ticket), to).allowed;
+      });
+    };
+    expect(await decide("SIM-15", "in_progress")).toBe(true);
+    expect(
+      await decide("SIM-15", "in_progress", (ticket) => {
+        ticket.heldByEventId = "event-1";
+      }),
+    ).toBe(false);
+    expect(
+      await decide("SIM-15", "in_progress", (_, enrollment) => {
+        enrollment.status = "paused";
+      }),
+    ).toBe(false);
+    // In Backlog the schedule has not started: planning (T1) starts it.
+    for (const to of COLUMNS) {
+      expect(await decide("SIM-25", to), to).toBe(false);
+    }
   });
 
   it("the seed keeps the rules of the schema", () => {

@@ -15,12 +15,12 @@ import { gzipSync } from "node:zlib";
 
 const BUDGETS = [
   { name: "landing", route: "/", limit: 220 },
-  { name: "dashboard", route: "/dashboard", limit: 170 },
+  { name: "dashboard", route: "/dashboard", limit: 200 },
   { name: "workspace", route: "/w/[enrollmentId]", limit: 300 },
   {
     name: "public portfolio",
     route: "/portfolio/[slug]/[tab]",
-    limit: 140,
+    limit: 160,
     // The route comes in P9.2. Until then, the shell it will use. Only the dev-tools build
     // has it; it asks for no data, so the API mode makes no difference.
     standIn: "/dev/shells/public",

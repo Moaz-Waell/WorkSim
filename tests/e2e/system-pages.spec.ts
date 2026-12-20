@@ -26,7 +26,7 @@ test.describe("S-71", () => {
     baseURL: DEV_TOOLS_URL,
     allowedErrors:
       // Firefox reports an error without its message.
-      /Thrown by \/dev\/throw|console\.error: (?:Reference \w+: )?Error$|An error occurred in the Server Components render|React error #441|the server responded with a status of 500/,
+      /Thrown by \/dev\/throw|console\.error: (?:Reference: \w+ )?Error$|An error occurred in the Server Components render|React error #441|the server responded with a status of 500/,
   });
 
   test("an error in the browser: reference, retry, recovery", async ({
@@ -44,7 +44,7 @@ test.describe("S-71", () => {
     await expectNoA11yViolations(page);
     // The id on the page finds the error in the console.
     const id = (await reference.textContent())!.replace("Reference: ", "");
-    expect(logged.some((text) => text.includes(`Reference ${id}`))).toBe(true);
+    expect(logged.some((text) => text.includes(`Reference: ${id}`))).toBe(true);
 
     await page.evaluate(() => sessionStorage.setItem("worksim.throw", "off"));
     await page.getByRole("button", { name: "Try again" }).click();

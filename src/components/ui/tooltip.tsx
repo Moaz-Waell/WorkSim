@@ -45,6 +45,7 @@ export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pressed = useRef(false);
+  const hovered = useRef(false);
   const [open, setOpen] = useState(false);
   const shown = open && Boolean(label);
 
@@ -59,6 +60,16 @@ export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
   const close = () => {
     clearTimeout(timer.current);
     setOpen(false);
+  };
+  /** It stays until neither the pointer nor the focus needs it (WCAG 1.4.13). */
+  const onEnter = () => {
+    hovered.current = true;
+    clearTimeout(timer.current);
+  };
+  const onLeave = () => {
+    hovered.current = false;
+    if (trigger.current?.matches(":focus-visible")) clearTimeout(timer.current);
+    else schedule(false, CLOSE_DELAY);
   };
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -90,11 +101,11 @@ export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
         onPointerEnter={({ pointerType }: PointerEvent) => {
           if (pointerType === "touch" || !label) return;
           TooltipPanel.preload().catch(() => {});
+          onEnter();
           const recent = performance.now() - lastClosedAt < SKIP_DELAY;
-          if (open) clearTimeout(timer.current);
-          else schedule(true, recent ? 0 : OPEN_DELAY);
+          if (!open) schedule(true, recent ? 0 : OPEN_DELAY);
         }}
-        onPointerLeave={() => schedule(false, CLOSE_DELAY)}
+        onPointerLeave={onLeave}
         onPointerDown={(event: PointerEvent) => {
           pressed.current = true;
           document.addEventListener(
@@ -112,7 +123,9 @@ export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
         onFocus={() => {
           if (!pressed.current) show();
         }}
-        onBlur={close}
+        onBlur={() => {
+          if (!hovered.current) close();
+        }}
       >
         {children}
       </Slot.Root>
@@ -123,8 +136,8 @@ export function Tooltip({ label, shortcut, side, children }: TooltipProps) {
           label={label!}
           shortcut={shortcut}
           side={side}
-          onHover={() => clearTimeout(timer.current)}
-          onLeave={() => schedule(false, CLOSE_DELAY)}
+          onHover={onEnter}
+          onLeave={onLeave}
           onDismiss={close}
         />
       )}

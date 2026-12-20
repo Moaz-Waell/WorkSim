@@ -148,12 +148,32 @@ describe("P1: peer tickets (PeerScheduleGuard)", () => {
     }
   });
 
-  it("no one else moves a peer ticket, not even to the next column", () => {
-    for (const actor of ACTORS.filter((name) => name !== "system")) {
-      for (const { from, to } of PAIRS) {
-        expect(checkMove(actor, peer(from, to), to), actor).toEqual(REJECTED);
-      }
+  it("no one else moves a peer ticket along its path", () => {
+    for (const { from, to } of PAIRS) {
+      expect(checkMove("tech_lead", peer(from, to), to)).toEqual(REJECTED);
+      if (from === "backlog" && to === "to_do") continue;
+      expect(checkMove("scrum_master", peer(from, to), to)).toEqual(REJECTED);
     }
+  });
+
+  it("a learner's request is refused as ownership (UC-15 A4, SEQ-16)", () => {
+    for (const { from, to } of PAIRS) {
+      expect(checkMove("learner", peer(from, to), to)).toEqual({
+        allowed: false,
+        rule: "FR-22",
+      });
+    }
+  });
+
+  it("sprint planning brings it from Backlog to To Do by T1 (UC-19)", () => {
+    const waiting = ticket({ column: "backlog", owner: "peer" });
+    expect(
+      checkMove("scrum_master", { ...waiting, planned: true }, "to_do"),
+    ).toEqual({ allowed: true, code: "T1" });
+    expect(checkMove("scrum_master", waiting, "to_do")).toEqual({
+      allowed: false,
+      rule: "T1",
+    });
   });
 
   it("a ticket at the end of its path stays there", () => {
