@@ -1,0 +1,31 @@
+# Paths that only docs/* branches (the architect's wrap-up, kickoff and setup PRs) or the
+# dev -> main release may change. One extended regex per line, matched against repo-relative
+# paths. Lines starting with # are comments. Edit this file only in a docs/* PR.
+# WorkSim: WORKSIM_REPO_SETUP_PLAN.md §4.5 (approved 2026-12-21, DI-11).
+^CLAUDE\.md$
+^AGENTS\.md$
+^frontend/CLAUDE\.md$
+^PRODUCT\.md$
+^DESIGN\.md$
+^docs/project/
+^docs/spec/
+^docs/adr/
+^docs/templates/
+^docs/diagrams/
+^docs/impl/progress_implementation\.md$
+^docs/impl/tasks/
+^docs/impl/[A-Z_]+\.md$
+^frontend/src/styles/tokens\.css$
+^\.github/workflows/repo\.yml$
+^\.github/scripts/
+^\.github/protected-paths\.txt$
+^\.github/CODEOWNERS$
+^\.claude/settings\.json$
+^\.claude/skills/
+^\.claude/agents/
+^skills-lock\.json$
+^\.mcp\.json$
+^\.cursor/
+# Deliberately NOT protected: frontend/AGENTS.md (Next.js rewrites it, DI-12),
+# frontend/UI_PROGRESS.md and frontend/ui-progress/ (UI agents, DI-08 / DI-13),
+# frontend/tests/visual/__screenshots__/, docs/api/ (generated), docs/impl/reports/.

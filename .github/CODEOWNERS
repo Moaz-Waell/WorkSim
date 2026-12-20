@@ -1,0 +1,4 @@
+# WorkSim — every PR needs approval from the other lead (playbook rule, DI-01 – DI-12).
+# The author never approves their own PR; the approver must not be the last pusher.
+# Youstina, Yassin and Ziad join with Write access in the next phase; owners stay the two leads.
+* @Moaz-Waell @shahd-soud
