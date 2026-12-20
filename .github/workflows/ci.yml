@@ -1,0 +1,101 @@
+# One always-triggered CI workflow (DI-11). In-job change detection decides which area jobs
+# run; ci-gate is the only required check from this file, and it passes when area jobs were
+# skipped, fails when any ended failure or cancelled. Platform Phase 0 adds backend, sandbox
+# and infra jobs and lists them under ci-gate.needs (WORKSIM_REPO_SETUP_PLAN.md §4.3 – §4.4).
+name: ci
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.diff.outputs.frontend }}
+      backend: ${{ steps.diff.outputs.backend }}
+      sandbox: ${{ steps.diff.outputs.sandbox }}
+      infra: ${{ steps.diff.outputs.infra }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash .github/scripts/changed-areas.sh | tee -a "$GITHUB_OUTPUT"
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # The same steps as `pnpm verify`, one per step, so local and CI agree line by line.
+      - run: pnpm exec prettier --check .
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm lint:deps # FE-R1 – FE-R7 (dependency-cruiser)
+      - run: pnpm test:unit # incl. contrast and spec-drift tests against docs/spec
+      # Browsers for the host projects (chromium/firefox/webkit). The visual projects use the
+      # pinned Playwright Docker image that scripts/visual.mjs starts (FU-012).
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm test:browser # e2e + axe (0 serious/critical) + visual baselines
+      - run: pnpm check:budgets # plan §4.6 route JS budgets
+      - run: pnpm audit --prod --audit-level high
+        continue-on-error: true # informational until FU-009 (Monaco / DOMPurify chain) closes
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/tests/results/summary.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+  ci-gate:
+    needs: [changes, frontend] # + backend, sandbox, infra when they exist
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "area results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in
+              success|skipped) ;;
+              *) echo "::error::an area job ended '$r'"; exit 1 ;;
+            esac
+          done
