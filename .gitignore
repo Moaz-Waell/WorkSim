@@ -1,31 +1,40 @@
-# dependencies
-/node_modules
-.pnpm-debug.log*
+# WorkSim — root .gitignore (H-01a). Each subproject keeps its own file too:
+# frontend/.gitignore (its anchored patterns now anchor to frontend/).
 
-# next.js
-/.next/
-/.next-devtools/
-/.next-http/
-/out/
-next-env.d.ts
-*.tsbuildinfo
-
-# testing
-/coverage
-/tests/results/
-/playwright-report/
-/test-results/
-/.playwright-mcp/
-
-# env files (only the example is committed)
-.env*
+# Secrets — never commit
+.env
+.env.*
 !.env.example
-
-# local tooling
-/.claude/settings.local.json
-/.superpowers/
-
-# misc
-.DS_Store
+infra/secrets/*
+!infra/secrets/.gitkeep
+!infra/secrets/README.md
+*service-account*.json
 *.pem
-npm-debug.log*
+*.key
+*-secrets.txt
+
+# Drop folder and local tool output (MCP servers and agents run from the repo root)
+local/*
+!local/.gitkeep
+/node_modules/
+/.playwright-mcp/
+/.superpowers/
+/.impeccable/
+.claude/settings.local.json
+
+# Python (backend/, from Platform Phase 0)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
