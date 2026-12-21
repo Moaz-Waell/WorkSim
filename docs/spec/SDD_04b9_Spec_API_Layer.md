@@ -1,32 +1,30 @@
 # WorkSim — SDD §4, Step 4B: Class Diagrams — CD-28: API Layer & Routers
-
+ 
 > Part of `claude/SDD_04_Class_Diagram.md` (index: conventions C-1 – C-13, CD-00, package catalogue, patterns, SOLID gate, UML standards). Baseline: SRS v1.1 rev. h · ADR-001 – ADR-033 · SDD_04a rev. 2 (locked) · SDD_04 Batches 1 – 8 (locked 2026-11-19). Notation: `SDD_04b2` §1. Every diagram is validated with mermaid-cli 11.
-> **Status:** **approved and locked 2026-11-20** (P-23 option (b); I-57 – I-60 confirmed 2026-11-20). Added after the team approved **P-23 option (b)** (SDD_03 index §3): the `api/` layer, until now only a package in CD-00a, gets its own specification panels so that every REST and WebSocket entry point drawn in SDD_03 is a real class. Contents: **CD-28a** request pipeline, `AuthRouter`, `EnrollmentRouter`, `NotificationRouter` (I-83) and `WebSocketGateway`; **CD-28b** `KanbanRouter`, `WorkspaceRouter`, `ReviewRouter`, `QuizRouter` (I-75), `MetricsRouter`. Amendments (§6): **I-57 – I-60** confirmed with the lock; **I-61 – I-64** (Phase 3–4 refactor, `SDD_03c`) **confirmed 2026-11-20**, which closes open gap G-5 and adds three `WorkspaceRouter` operations to CD-28b (re-rendered); **I-65 – I-67** (Phase 5 refactor, `SDD_03d`) **confirmed 2026-11-20 with the Phase 5 lock**; **I-68 – I-71** (Phase 6 refactor, `SDD_03e`) **confirmed 2026-11-20 with the Phase 6 lock** (none changes a CD-28 class; I-68 states that `WebSocketGateway` never opens a Unit of Work); **I-72 – I-74** (Phase 7 refactor, `SDD_03f`) **confirmed 2026-11-20 with the Phase 7 lock** (none changes a CD-28 class); **I-75 – I-78** (Phase 8 refactor, `SDD_03g`) **confirmed 2026-11-21 with the Phase 8 lock**: I-75 adds `QuizRouter` to CD-28b (re-rendered 2026-11-21; 11 classes in CD-28, 441 in total); I-76 – I-78 change no CD-28 class; **I-79 – I-82** (Phase 9 refactor, `SDD_03h`) **confirmed 2026-11-21 with the Phase 9 lock**: `MetricsRouter` gains the public deliverables and collaboration operations and takes the public slug as text (I-79, CD-28b), `RequestGuard` gains the per-client throttle `throttleClient` (I-82, CD-28a); both panels re-rendered 2026-11-21 (operations only, class count unchanged at 441); I-80 and I-81 change no CD-28 class. **I-83 – I-85** (Detailed Use Case Specifications Part 1, `SDD_02c` §8.1 DN-1, DN-6, DN-8, DN-11) **confirmed 2026-11-22**: `NotificationRouter` added to CD-28a (I-83; 12 classes in CD-28, **442** in total), `WorkspaceRouter.resolveConflict` added to CD-28b (I-84), three error codes added to §5 (I-85); both panels re-rendered 2026-11-22. **I-86 – I-93** (CD-28 amendment **Batch A**, the G-UI-5 gaps 1 – 7 and 24 of `frontend/UI_PROGRESS.md` §9; draft `claude/SDD_04b9a_CD28_BatchA_Draft.md`; baseline SRS v1.1 rev. i · ADR-001 – ADR-034) **confirmed 2026-12-21** with Q-A1 – Q-A4: nine routes on `AuthRouter` (+5: resend verification, federated start, callback, pending link, link), `EnrollmentRouter` (+3: enrollment list, resume, shift status) and `KanbanRouter` (+1: sprint summaries with knowledge-check state); the changed `IdentitySvc.loginFederated`; value objects `FlowClaims` (CD-25b) and `FederatedOutcome` (CD-26b), so **444** classes in total; the domain-only enumeration `FlowPurpose` (CD-03b); the rate rule `verify_resend`; four error codes; both panels re-rendered 2026-12-21. No SRS, ADR or schema change. Amendments change no other locked diagram except where §6 names a re-drawn panel; they are stated here and in the index §11, as I-53 did.
-
+> **Status:** **approved and locked 2026-11-20** (P-23 option (b); I-57 – I-60 confirmed 2026-11-20). Added after the team approved **P-23 option (b)** (SDD_03 index §3): the `api/` layer, until now only a package in CD-00a, gets its own specification panels so that every REST and WebSocket entry point drawn in SDD_03 is a real class. Contents: **CD-28a** request pipeline, `AuthRouter`, `EnrollmentRouter`, `NotificationRouter` (I-83) and `WebSocketGateway`; **CD-28b** `KanbanRouter`, `WorkspaceRouter`, `ReviewRouter`, `QuizRouter` (I-75), `MetricsRouter`. Amendments (§6): **I-57 – I-60** confirmed with the lock; **I-61 – I-64** (Phase 3–4 refactor, `SDD_03c`) **confirmed 2026-11-20**, which closes open gap G-5 and adds three `WorkspaceRouter` operations to CD-28b (re-rendered); **I-65 – I-67** (Phase 5 refactor, `SDD_03d`) **confirmed 2026-11-20 with the Phase 5 lock**; **I-68 – I-71** (Phase 6 refactor, `SDD_03e`) **confirmed 2026-11-20 with the Phase 6 lock** (none changes a CD-28 class; I-68 states that `WebSocketGateway` never opens a Unit of Work); **I-72 – I-74** (Phase 7 refactor, `SDD_03f`) **confirmed 2026-11-20 with the Phase 7 lock** (none changes a CD-28 class); **I-75 – I-78** (Phase 8 refactor, `SDD_03g`) **confirmed 2026-11-21 with the Phase 8 lock**: I-75 adds `QuizRouter` to CD-28b (re-rendered 2026-11-21; 11 classes in CD-28, 441 in total); I-76 – I-78 change no CD-28 class; **I-79 – I-82** (Phase 9 refactor, `SDD_03h`) **confirmed 2026-11-21 with the Phase 9 lock**: `MetricsRouter` gains the public deliverables and collaboration operations and takes the public slug as text (I-79, CD-28b), `RequestGuard` gains the per-client throttle `throttleClient` (I-82, CD-28a); both panels re-rendered 2026-11-21 (operations only, class count unchanged at 441); I-80 and I-81 change no CD-28 class. **I-83 – I-85** (Detailed Use Case Specifications Part 1, `SDD_02c` §8.1 DN-1, DN-6, DN-8, DN-11) **confirmed 2026-11-22**: `NotificationRouter` added to CD-28a (I-83; 12 classes in CD-28, **442** in total), `WorkspaceRouter.resolveConflict` added to CD-28b (I-84), three error codes added to §5 (I-85); both panels re-rendered 2026-11-22. Amendments change no other locked diagram; they are stated here and in the index §11, as I-53 did.
+ 
 **Layer.** All classes in this part live in `api/` (CD-00a), the outermost application layer and one of the two composition roots. They carry the stereotype «boundary» (the UML / Jacobson boundary class: the system's interface to an actor). Only the operations are specified; routers hold no state except their injected collaborators.
-
+ 
 **Scope.** The seven classes named by the team (`WebSocketGateway`, `AuthRouter`, `EnrollmentRouter`, `KanbanRouter`, `WorkspaceRouter`, `ReviewRouter`, `MetricsRouter`) plus three supporting classes every route needs: the abstract base `ApiRouter`, `RequestGuard` (authentication, CSRF, role, rate limit) and `ErrorMapper` (error catalog, NFR-22). The quiz router was added this way with the SEQ-42 refactor (`QuizRouter`, I-75, confirmed 2026-11-21), and the notification router with the Detailed Use Case Specifications (`NotificationRouter`, I-83, confirmed 2026-11-22); admin and certification routers are added in the same style when the flows that use them (Tier-2, deferred Extended diagrams) are drawn.
-
+ 
 ---
-
+ 
 ## 1. Rules of the `api/` layer
-
+ 
 | # | Rule | Enforced by |
 |---|---|---|
 | R-1 | A router or the gateway calls **application services** (`services/`) and, for live agent turns only, `AgentOrchestrator` (`agents/`). It never calls a repository or read port and never changes a domain object. The ports it may use are request-level infrastructure from `services/ports/`: `TokenIssuer` and `RateLimiter` (through `RequestGuard`), `PresenceStore` and the subscription side of `EventPublisher` (gateway). | CD-00a arrows; `import-linter` contract 1 (index §7.2) extended with a forbidden contract `api → repositories` |
-| R-2 | Every route declares `RequestGuard` as a FastAPI dependency: `authenticate` (access JWT from the HttpOnly cookie), `requireCsrf` (double-submit token on every state-changing method), `authorize` (role permission of the route, FR-09), `throttle` (`api_per_user`, 100 / min, NFR-17). Public routes skip `authenticate` and `authorize` only: `register`, `verifyEmail`, `login`, `refresh`, `requestPasswordReset`, `resetPassword`, `publicPortfolio`, `publicDeliverables`, `publicCollaboration`, and the four federated routes `federatedStart`, `federatedCallback`, `pendingLink`, `linkFederated` (I-87, I-88). The three public portfolio routes and the four federated routes have no access claims, so they are throttled per client with `throttleClient` (`public_per_ip`, I-82) instead of `throttle`; on the federated routes the caller's identity comes only from the signed flow cookie (I-87). `resendVerification` is not public: an unverified learner can sign in (UC-01), so it is authenticated (I-86). | Route table §4 |
+| R-2 | Every route declares `RequestGuard` as a FastAPI dependency: `authenticate` (access JWT from the HttpOnly cookie), `requireCsrf` (double-submit token on every state-changing method), `authorize` (role permission of the route, FR-09), `throttle` (`api_per_user`, 100 / min, NFR-17). Public routes skip `authenticate` and `authorize` only: `register`, `verifyEmail`, `login`, `refresh`, `requestPasswordReset`, `resetPassword`, `publicPortfolio`, `publicDeliverables`, `publicCollaboration`. The three public portfolio routes have no access claims, so they are throttled per client with `throttleClient` (`public_per_ip`, I-82) instead of `throttle`. | Route table §4 |
 | R-3 | The caller's identity comes **only** from `AccessClaims.userId`, never from a path or body field. Every route scoped to an enrollment first calls `EnrollSvc.access(userId, enrollmentId)`, which answers `NotFound` when the enrollment belongs to someone else, so another learner's ids cannot be probed (404, not 403). **Resource-scoped routes** (keyed by a ticket, working-copy, run, pull-request, comment or notification id) pass `claims.userId` to the service, and the service checks ownership with `EnrollSvc.access` before it locks anything (I-63, I-65) or, for a notification, by its recipient (I-83); the answer for another user's resource is the same `NotFound`. | `EnrollSvc.access` (I-58); service-side check (I-63, I-65, I-83) |
 | R-4 | Request bodies are Pydantic v2 DTOs (`schemas/`). A router converts them into domain value objects (`Email`, `ShiftWindow`, `PortfolioSlug`, …); a value object that rejects its input is a 422 with field errors before any service runs. **Exception (I-79):** the public portfolio routes take the slug as path text (`slug: str`); `MetricsSvc` parses it, and a slug `PortfolioSlug.parse` rejects is `NotFound` (404), the same answer as every other unavailable portfolio, so the format check reveals nothing (FR-85, I-18). | `schemas/` → `domain/shared` types (CD-00a); I-79 |
 | R-5 | A router makes **one** service call per write (plus the R-3 ownership read). Business rules, transactions and locks belong to the service; `ErrorMapper` turns every `DomainError` into an error-catalog response. | Code review; SOLID row S |
-
+ 
 ## 2. CD-28a — Request pipeline, `AuthRouter`, `EnrollmentRouter`, `NotificationRouter`, `WebSocketGateway`
-
+ 
 > **2026-11-21 (I-82 confirmed with the Phase 9 lock):** `RequestGuard` gains `throttleClient(client: ClientInfo)` with the rule `public_per_ip`; the «use» label on `RateLimiter` names both rules. Re-rendered with mermaid-cli 11.16.0.
-
+ 
 > **2026-11-22 (I-83 confirmed with the SDD_02c Part 1 lock):** `NotificationRouter` added with its «call» dependencies on `NotifySvc` (stub of CD-22) and `IdentitySvc` (digest preference). Re-rendered with mermaid-cli 11.
-
-> **2026-12-21 (I-86 – I-89, I-91 – I-93 confirmed, Batch A):** `AuthRouter` gains `resendVerification`, `federatedStart`, `federatedCallback`, `pendingLink` and `linkFederated` (11 → 16 operations) and the «call» `AdminSvc.recordSecurityEvent` for a rejected callback (I-93); `EnrollmentRouter` gains `myEnrollments`, `resume` and `shift` (7 → 10); the «call» label on `EnrollSvc` names `enrollments`, `resumeByLearner` and `shiftStatus`. Re-rendered with mermaid-cli 11.16.0.
-
+ 
 ```mermaid
 classDiagram
     direction TB
@@ -82,16 +80,11 @@ classDiagram
         <<boundary>>
         +register(body: RegisterRequest) UserView
         +verifyEmail(token: SecretToken) None
-        +resendVerification() None
         +login(body: LoginRequest, client: ClientInfo) SessionResponse
         +refresh(refreshCookie: SecretToken) SessionResponse
         +logout(refreshCookie: SecretToken) None
         +requestPasswordReset(body: EmailRequest) None
         +resetPassword(body: ResetRequest) None
-        +federatedStart(provider: IdpProvider, returnTo: str [0..1]) RedirectResponse
-        +federatedCallback(provider: IdpProvider, code: str, state: str, flowCookie: FlowToken) RedirectResponse
-        +pendingLink(linkCookie: FlowToken) PendingLinkView
-        +linkFederated(linkCookie: FlowToken, body: LinkRequest, client: ClientInfo) SessionResponse
         +me() ProfileView
         +updateProfile(body: ProfileRequest) ProfileView
         +requestDataExport() DataRequestView
@@ -100,14 +93,11 @@ classDiagram
     class EnrollmentRouter {
         <<boundary>>
         +catalog(filter: CatalogFilter) list~CatalogEntry~
-        +myEnrollments() list~EnrollmentCard~
         +enroll(body: EnrollRequest) EnrollmentView
         +onboarding(id: EnrollmentId) OnboardingView
         +genesisStage(id: EnrollmentId, stage: GenesisStage) ArtifactView
         +confirmStage(id: EnrollmentId, stage: GenesisStage) OnboardingView
         +completeOnboarding(id: EnrollmentId, body: ShiftWindowRequest) EnrollmentView
-        +resume(id: EnrollmentId) EnrollmentView
-        +shift(id: EnrollmentId) ShiftStatusView
         +withdraw(id: EnrollmentId) None
     }
     class NotificationRouter {
@@ -127,7 +117,7 @@ classDiagram
         +onEvent(event: IntegrationEvent) None
         +closeUserSessions(userId: UserId, code: int) None
     }
-
+ 
     ApiRouter <|-- AuthRouter
     ApiRouter <|-- EnrollmentRouter
     ApiRouter <|-- NotificationRouter
@@ -138,8 +128,7 @@ classDiagram
     RequestGuard ..> RateLimiter : «use» api_per_user · public_per_ip
     RequestGuard ..> AdminSvc : «call» recordSecurityEvent
     AuthRouter ..> IdentitySvc : «call»
-    AuthRouter ..> AdminSvc : «call» recordSecurityEvent {federatedCallback only · I-93}
-    EnrollmentRouter ..> EnrollSvc : «call» catalog · enrollments · enroll · onboarding · genesisArtifact · confirmGenesisStage · completeOnboarding · resumeByLearner · shiftStatus · withdraw
+    EnrollmentRouter ..> EnrollSvc : «call» catalog · enroll · onboarding · genesisArtifact · confirmGenesisStage · completeOnboarding · withdraw
     NotificationRouter ..> NotifySvc : «call» inbox · markRead · markAllRead
     NotificationRouter ..> IdentitySvc : «call» setDigestPreference
     WebSocketGateway ..> ChatSvc : «call» postLearnerMessage · history
@@ -147,7 +136,7 @@ classDiagram
     WebSocketGateway ..> EnrollSvc : «call» access (subscribe)
     WebSocketGateway ..> PresenceStore : «use»
     WebSocketGateway ..> EventPublisher : «use» subscription side
-
+ 
     style TokenIssuer fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
     style RateLimiter fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
     style PresenceStore fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
@@ -159,7 +148,7 @@ classDiagram
     style NotifySvc fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
     style AgentOrchestrator fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
 ```
-
+ 
 **Walkthrough.**
 - **`ApiRouter` «abstract».** Holds the route prefix and the two collaborators every router shares: the `RequestGuard` and the `ErrorMapper`. The concrete routers add only endpoint operations. Each operation is one FastAPI path operation; the decorator (method and path) is listed in §4.
 - **`RequestGuard`.** The R-2 pipeline as four operations, called in order by every protected route (SEQ-08 ②), plus the per-client throttle of the public routes:
@@ -169,26 +158,21 @@ classDiagram
   - `throttle` applies `api_per_user` through `RateLimiter.hit` (429 + `Retry-After`).
   - `throttleClient` (I-82, confirmed 2026-11-21) applies `public_per_ip` (subject = client IP; default 100 / 1 min, configurable) through `RateLimiter.hit` on the three public portfolio routes, which have no access claims (SEQ-46, NFR-17).
 - **`ErrorMapper`.** One table from `DomainError` codes to HTTP status and error-catalog text (NFR-22, §5). It never exposes stack traces or internal ids.
-- **`AuthRouter`.** The identity endpoints. Each calls exactly one `IdentitySvc` operation; `login`, `refresh` and `logout` also set or expire the `HttpOnly; Secure; SameSite=Lax` cookies and issue the CSRF token (SEQ-08). `me()` reads through the query operation `IdentitySvc.profile` (I-58). `register` answers 409 `EmailTaken` for an email that is already registered (I-85, SDD_02c UC-01 A2). **Batch A (confirmed 2026-12-21):**
-  - `resendVerification` (I-86) → `IdentitySvc.resendVerification(userId)`: a verified account is a no-op; otherwise the open verification tokens are consumed, a new 24-hour token and one `send_email` job are inserted; cooldown through the rate rule `verify_resend` (1 / 60 s per user) → 429 with `Retry-After` for the UI-13 countdown.
-  - `federatedStart` and `federatedCallback` «S» (I-87, FR-07, UC-03) are browser navigations that answer 302, never JSON. `federatedStart` → `IdentitySvc.beginFederated`, which builds state, nonce and PKCE verifier; the router stores them as a signed 10-minute flow token in the cookie `ws_oidc` (`HttpOnly; Secure; SameSite=Lax; Path=/api/auth/oidc; Max-Age=600`; Q-A1: no table, no Redis key). `federatedCallback` → `IdentitySvc.loginFederated(provider, code, state, flow, client)`, which returns a `FederatedOutcome`: a session (cookies set, redirect to `returnTo` or the role home), or a link token for an existing account (cookie `ws_link`, redirect to `/sign-in/link-account`). Every failure redirects to `/sign-in?error=<key>`. On `FederatedFlowInvalid` the router records a security event through `AdminSvc.recordSecurityEvent` (kind `csrf_failure`, route = the callback path; the OIDC `state` check is the OAuth CSRF defence, RFC 6749 §10.12), as `RequestGuard.authorize` does for a refusal; IdentitySvc never calls AdminSvc (both L1, ADR-032 rule 2). A disabled provider (LinkedIn «C» off) is 404.
-  - `pendingLink` and `linkFederated` «S» (I-88, S-15) read the `ws_link` cookie: `pendingLink` → `IdentitySvc.pendingLink(flow)` (provider and email, token check only); `linkFederated` → `IdentitySvc.linkFederated(flow, password, client)`, with the same constant-time password check and lockout as `login` (I-57); success adds the `FederatedIdentity`, starts the session and clears `ws_link`. An account that already has another subject for this provider gets 409 `ProviderAlreadyLinked`.
-- **`EnrollmentRouter`.** The catalog, enrollment and Genesis onboarding endpoints (SEQ-13, SEQ-14). Commands go to `EnrollSvc.enroll`, `confirmGenesisStage`, `completeOnboarding` and `withdraw` «S»; reads go to the query operations `catalog`, `onboarding` and `genesisArtifact` (I-58). `completeOnboarding` builds the `ShiftWindow` value object from the request (R-4). `withdraw` accepts an Onboarding, Active or Paused enrollment (SRS rev. h §2.1.3; `EnrollmentLifecycle`, CD-12a). **Batch A (confirmed 2026-12-21):** `myEnrollments` (I-89) → the query `EnrollSvc.enrollments(learnerId)` over `EnrollmentRepository.forLearner`: Onboarding, Active, Paused and Completed enrollments, ordered Active, Paused, Onboarding, Completed and newest first inside each; Withdrawn ones are left out (Q-A3). `resume(id)` (I-91) → `EnrollSvc.resumeByLearner(learnerId, id)`: ownership (404 for another learner's id), lock 40, then a Paused enrollment resumes exactly as SEQ-38 ③ and counts as meaningful activity (FR-69); an Active enrollment is an idempotent no-op that changes nothing (another tab already resumed it); any other status is 409 `IllegalEnrollmentTransition` (Q-A2). `shift(id)` (I-92) → the query `EnrollSvc.shiftStatus(learnerId, id)`, which reads `ClockSvc.shiftState` and `nextShiftStart` and returns `onShift`, `enrollmentStatus`, `timezone` and `nextChangeAt`; the client re-reads at `nextChangeAt` and on `enrollment.paused` / `enrollment.resumed`, never on a timer.
+- **`AuthRouter`.** The identity endpoints. Each calls exactly one `IdentitySvc` operation; `login`, `refresh` and `logout` also set or expire the `HttpOnly; Secure; SameSite=Lax` cookies and issue the CSRF token (SEQ-08). `me()` reads through the query operation `IdentitySvc.profile` (I-58). `register` answers 409 `EmailTaken` for an email that is already registered (I-85, SDD_02c UC-01 A2).
+- **`EnrollmentRouter`.** The catalog, enrollment and Genesis onboarding endpoints (SEQ-13, SEQ-14). Commands go to `EnrollSvc.enroll`, `confirmGenesisStage`, `completeOnboarding` and `withdraw` «S»; reads go to the query operations `catalog`, `onboarding` and `genesisArtifact` (I-58). `completeOnboarding` builds the `ShiftWindow` value object from the request (R-4). `withdraw` accepts an Onboarding, Active or Paused enrollment (SRS rev. h §2.1.3; `EnrollmentLifecycle`, CD-12a).
 - **`NotificationRouter` (I-83, confirmed 2026-11-22).** The notification centre of SDD_02c UC-08 (FR-105, FR-106, UI-56): `list` (the caller's notifications newest first, read and unread, paged by cursor, with the unread count) → the query `NotifySvc.inbox(userId, cursor)`, which reads `NotificationInbox`; `markRead(id)` → `NotifySvc.markRead(userId, [id])`; `markAllRead()` → `NotifySvc.markAllRead(userId)`; `setDigest(body)` «S» → `IdentitySvc.setDigestPreference(userId, enabled)`, which writes `users.email_digest_enabled` (Package A owns the column). NotifySvc ignores ids whose recipient is not the caller, so another user's notification id changes nothing (R-3).
 - **`WebSocketGateway`.** The single WSS endpoint (SEQ-05). `connect` authenticates the handshake through the guard (Origin check, access JWT); `subscribe` checks ownership with `EnrollSvc.access` and touches `PresenceStore`; `onChatSend` hands a learner message to `ChatSvc.postLearnerMessage` (which applies `api_per_user`, ownership and the channel check itself) and starts the live turn with `AgentOrchestrator.runTurn` (SEQ-32); the gateway never opens a Unit of Work: the orchestrator opens the live turn's persist Unit of Work (I-68, confirmed 2026-11-20); `onEvent` fans out integration events received from Redis Pub/Sub; `closeUserSessions` closes every socket of a user on `session.revoked` (code 4401). `subscriptions` is the only state in `api/`: the sockets of this process per enrollment, rebuilt on reconnect.
-
+ 
 ## 3. CD-28b — `KanbanRouter`, `WorkspaceRouter`, `ReviewRouter`, `QuizRouter`, `MetricsRouter`
-
+ 
 > **2026-11-20 (I-62, I-63 confirmed):** `WorkspaceRouter` gains `openWorkingCopy`, `file` and `recordPaste` «C»; the `EnrollSvc.access` dependency applies to `workspace(enrollmentId)` only, because resource-scoped routes leave the ownership check to SnapshotSvc (R-3). Re-rendered with mermaid-cli 11.16.0.
-
+ 
 > **2026-11-21 (I-75 confirmed with the Phase 8 lock):** `QuizRouter` added with its «call» dependency on `QuizSvc` (stub of CD-26c). Re-rendered with mermaid-cli 11.16.0.
-
+ 
 > **2026-11-21 (I-79 confirmed with the Phase 9 lock):** `MetricsRouter` gains `publicDeliverables` and `publicCollaboration`, and `publicPortfolio` takes the slug as text (`slug: str`, parsed by MetricsSvc, R-4 exception); the «call» label on `MetricsSvc` names the two new operations. Re-rendered with mermaid-cli 11.16.0.
-
+ 
 > **2026-11-22 (I-84 confirmed with the SDD_02c Part 1 lock):** `WorkspaceRouter` gains `resolveConflict` (FR-42, UI-32, SDD_02c UC-28); the «call» label on `SnapshotSvc` names it. Re-rendered with mermaid-cli 11.
-
-> **2026-12-21 (I-90 confirmed, Batch A):** `KanbanRouter` gains `sprints(enrollmentId)` (5 → 6 operations); the «call» label on `KanbanSvc` names it. Re-rendered with mermaid-cli 11.16.0.
-
+ 
 ```mermaid
 classDiagram
     direction TB
@@ -216,7 +200,6 @@ classDiagram
     class KanbanRouter {
         <<boundary>>
         +board(enrollmentId: EnrollmentId) BoardView
-        +sprints(enrollmentId: EnrollmentId) list~SprintSummary~
         +moveTicket(ticketId: TicketId, body: MoveRequest) TicketView
         +flagBlocked(ticketId: TicketId, body: BlockRequest) TicketView
         +clearFlag(ticketId: TicketId) TicketView
@@ -258,19 +241,19 @@ classDiagram
         +publicDeliverables(slug: str, enrollmentId: EnrollmentId) DeliverablesPage
         +publicCollaboration(slug: str, enrollmentId: EnrollmentId, cursor: Cursor [0..1]) CollaborationPage
     }
-
+ 
     ApiRouter <|-- KanbanRouter
     ApiRouter <|-- WorkspaceRouter
     ApiRouter <|-- ReviewRouter
     ApiRouter <|-- QuizRouter
     ApiRouter <|-- MetricsRouter
-    KanbanRouter ..> KanbanSvc : «call» board · sprints · moveTicket · flagBlocked · clearFlag · answerStandup
+    KanbanRouter ..> KanbanSvc : «call» board · moveTicket · flagBlocked · clearFlag · answerStandup
     WorkspaceRouter ..> EnrollSvc : «call» access {workspace(enrollmentId) only · I-63}
     WorkspaceRouter ..> SnapshotSvc : «call» workingCopyView · fileView · saveFile · recordPaste · requestVisibleRun · runStatus · diffSummary · updateFromMain · resolveConflict
     ReviewRouter ..> ReviewSvc : «call» submit · pullRequest · reply · resolve · withdraw
     QuizRouter ..> QuizSvc : «call» currentAttempt · answer · startRetake {claims.userId · R-3 · I-75}
     MetricsRouter ..> MetricsSvc : «call» learnerMetrics · changeSlug · setVisibility · publicPortfolio · publicDeliverables · publicCollaboration
-
+ 
     style ApiRouter fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
     style KanbanSvc fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
     style SnapshotSvc fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
@@ -279,52 +262,43 @@ classDiagram
     style EnrollSvc fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
     style QuizSvc fill:#ECEFF1,stroke:#90A4AE,stroke-dasharray:3 3
 ```
-
+ 
 **Walkthrough.**
-- **`KanbanRouter`.** Board read through `KanbanSvc.board` (I-58, which reads `BoardQuery`) and the learner's board commands: `moveTicket` (T2, T3; SEQ-16), `flagBlocked` / `clearFlag` (F1, F2; SEQ-17) and `answerStandup` «S» (FR-31; one answer per prompt, a second gets 409 `AlreadyAnswered`, I-85). A rejected move returns the `RuleViolation` named by `KanbanStateMachine` (UI-23, SF-09). The commands pass `claims.userId`; KanbanSvc checks ownership (I-63). **`sprints(enrollmentId)` (I-90, confirmed 2026-12-21)** → the query `KanbanSvc.sprints(learnerId, enrollmentId)`: ownership through `EnrollSvc.access`, then `SprintRepository.forEnrollment` and `KnowledgeCheckStatusReader.status` per sprint (which now carries `checkId`). It serves the dashboard's sprint seals (closed sprints) and the "Take Sprint n knowledge check" call to action (check exists, attempt 1 not submitted); KanbanSvc still never calls QuizSvc (ADR-032 rule 3).
+- **`KanbanRouter`.** Board read through `KanbanSvc.board` (I-58, which reads `BoardQuery`) and the learner's board commands: `moveTicket` (T2, T3; SEQ-16), `flagBlocked` / `clearFlag` (F1, F2; SEQ-17) and `answerStandup` «S» (FR-31; one answer per prompt, a second gets 409 `AlreadyAnswered`, I-85). A rejected move returns the `RuleViolation` named by `KanbanStateMachine` (UI-23, SF-09). The commands pass `claims.userId`; KanbanSvc checks ownership (I-63).
 - **`WorkspaceRouter`.** `workspace(enrollmentId)` passes the workspace gate `EnrollSvc.access(...).workspaceUnlocked` (FR-17, SEQ-14 ①). Every other route is keyed by a ticket, working-copy or run id and goes to `SnapshotSvc` with `claims.userId`; SnapshotSvc checks ownership and the gate itself (I-63): `workingCopyView` and `fileView` (I-62 queries, SEQ-22), autosave `saveFile` (SEQ-22), `recordPaste` «C» (FR-37 telemetry, I-62), `requestVisibleRun` (SEQ-23, rate limit `visible_runs` inside the service), `diffSummary` (SEQ-26), `updateFromMain` (SEQ-31), and `resolveConflict` (I-84: one conflicting file resolved as `keep_mine`, `take_main` or `edit_manually` with the edited content; returns the remaining conflicts; SDD_02c UC-28); `runStatus` is the I-58 query that adds the queue position (`QueuePositionQuery`).
 - **`ReviewRouter`.** PR submission and the learner's review actions (SEQ-26, SEQ-28): `ReviewSvc.submit`, `reply`, `resolve`, `withdraw`; `pullRequest` is the I-58 query. ReviewSvc checks ownership through `EnrollSvc.access` (I-65, confirmed 2026-11-20). `submit` on a working copy with an unresolved conflicting file gets 409 `UnresolvedConflicts` (I-84, I-85).
 - **`QuizRouter` (I-75, confirmed 2026-11-21).** The sprint knowledge check (SEQ-42): `currentAttempt` (the next unanswered question, or after attempt 1 the results, UI-49, UI-51), `answer` (immediate feedback, UI-50) and `startRetake` (practice attempt, FR-81). Each passes `claims.userId`; QuizSvc checks ownership with `EnrollSvc.access` before it locks the check (R-3).
 - **`MetricsRouter`.** The learner's metrics (`MetricsSvc.learnerMetrics`, I-58; UI-52, UI-53), portfolio settings (`changeSlug`, `setVisibility`; UI-55) and the three public, unauthenticated operations of SEQ-46 (I-79, confirmed 2026-11-21), each throttled per client (`throttleClient`, I-82) and each passing the slug as text: `publicPortfolio(slug)` → `MetricsSvc.publicPortfolio` (page, Overview and Competency Metrics), `publicDeliverables(slug, enrollmentId)` → `MetricsSvc.publicDeliverables` (Code Deliverables tab) and `publicCollaboration(slug, enrollmentId, cursor)` → `MetricsSvc.publicCollaboration` (Collaboration Logs tab, paged by cursor). MetricsSvc parses the slug and reads through `PortfolioReader`; every unavailable case, a malformed slug included, is the same 404, and every tab request checks visibility again.
-
+ 
 ## 4. Route catalogue
-
-Method and path are the FastAPI decorator of each operation. "Guard" lists the R-2 steps applied (A = authenticate, C = CSRF, R = role, T = throttle). Phase 1–4 routes are drawn in SDD_03b and SDD_03c, Phase 5 routes in SDD_03d (locked), the chat frames in SDD_03e (locked 2026-11-20), the quiz routes in SDD_03g (SEQ-42, locked 2026-11-21), the public portfolio routes in SDD_03h (SEQ-46, locked 2026-11-21); `AuthRouter.login` and `KanbanRouter.moveTicket` also appear in SDD_03f (SEQ-38 ①, SEQ-40 ④, locked 2026-11-20); the notification and conflict-resolution routes are specified by SDD_02c UC-08 and UC-28 (I-83, I-84); the nine Batch A routes are specified by I-86 – I-92 (confirmed 2026-12-21; DTOs in `SDD_04b9a` §4); the others are listed so that the classes are complete and are drawn when their phase is refactored.
-
+ 
+Method and path are the FastAPI decorator of each operation. "Guard" lists the R-2 steps applied (A = authenticate, C = CSRF, R = role, T = throttle). Phase 1–4 routes are drawn in SDD_03b and SDD_03c, Phase 5 routes in SDD_03d (locked), the chat frames in SDD_03e (locked 2026-11-20), the quiz routes in SDD_03g (SEQ-42, locked 2026-11-21), the public portfolio routes in SDD_03h (SEQ-46, locked 2026-11-21); `AuthRouter.login` and `KanbanRouter.moveTicket` also appear in SDD_03f (SEQ-38 ①, SEQ-40 ④, locked 2026-11-20); the notification and conflict-resolution routes are specified by SDD_02c UC-08 and UC-28 (I-83, I-84); the others are listed so that the classes are complete and are drawn when their phase is refactored.
+ 
 | Router operation | Method · path | Guard | Service operation | SEQ |
 |---|---|---|---|---|
 | `AuthRouter.register` | POST `/api/auth/register` | C, T | `IdentitySvc.register` | SEQ-07 |
 | `AuthRouter.verifyEmail` | POST `/api/auth/verify-email` | C, T | `IdentitySvc.verifyEmail` | SEQ-07 |
-| `AuthRouter.resendVerification` | POST `/api/auth/verify-email/resend` | A, C, R, T (+ `verify_resend` inside the service) | `IdentitySvc.resendVerification(userId)` (I-86) | FR-02, UC-01 A3 |
 | `AuthRouter.login` | POST `/api/auth/login` | — (`login_per_ip` inside the service) | `IdentitySvc.login` | SEQ-08, SEQ-38 |
 | `AuthRouter.refresh` | POST `/api/auth/refresh` | C | `IdentitySvc.refresh` | SEQ-08 |
 | `AuthRouter.logout` | POST `/api/auth/logout` | C | `IdentitySvc.logout` | SEQ-08 |
 | `AuthRouter.requestPasswordReset` | POST `/api/auth/password-reset` | C, T | `IdentitySvc.requestPasswordReset` | SEQ-10 |
 | `AuthRouter.resetPassword` | POST `/api/auth/password-reset/confirm` | C, T | `IdentitySvc.resetPassword` | SEQ-10 |
-| `AuthRouter.federatedStart` «S» | GET `/api/auth/oidc/{provider}/start?returnTo` | T per client (`throttleClient`) | `IdentitySvc.beginFederated(provider, returnTo)` (I-87) | FR-07, UC-03 |
-| `AuthRouter.federatedCallback` «S» | GET `/api/auth/oidc/{provider}/callback?code&state` | T per client | `IdentitySvc.loginFederated(provider, code, state, flow, client)` (I-87, changed signature) | FR-07, UC-03 |
-| `AuthRouter.pendingLink` «S» | GET `/api/auth/oidc/link` | T per client | `IdentitySvc.pendingLink(flow)` (I-88) | FR-07, UC-03 A2 |
-| `AuthRouter.linkFederated` «S» | POST `/api/auth/oidc/link` | C, T per client (+ `login_failures` / `account_lock` inside the service) | `IdentitySvc.linkFederated(flow, password, client)` (I-88) | FR-07, UC-03 A2 |
 | `AuthRouter.me` | GET `/api/auth/me` | A, R, T | `IdentitySvc.profile` (I-58) | — |
 | `AuthRouter.updateProfile` | PATCH `/api/auth/me` | A, C, R, T | `IdentitySvc.updateProfile` | SEQ-08 ② |
 | `AuthRouter.requestDataExport` | POST `/api/auth/me/export` | A, C, R, T | `IdentitySvc.requestDataExport` | — |
 | `AuthRouter.requestDeletion` | POST `/api/auth/me/deletion` | A, C, R, T | `IdentitySvc.requestDeletion` | — |
 | `EnrollmentRouter.catalog` | GET `/api/simulations` | A, R, T | `EnrollSvc.catalog` (I-58) | SEQ-13 |
-| `EnrollmentRouter.myEnrollments` | GET `/api/enrollments` | A, R, T | `EnrollSvc.enrollments(learnerId)` (I-89) | FR-14, SCR-02 |
 | `EnrollmentRouter.enroll` | POST `/api/enrollments` | A, C, R, T | `EnrollSvc.enroll` | SEQ-13 |
 | `EnrollmentRouter.onboarding` | GET `/api/enrollments/{id}/onboarding` | A, R, T | `EnrollSvc.onboarding` (I-58) | SEQ-14 |
 | `EnrollmentRouter.genesisStage` | GET `/api/enrollments/{id}/onboarding/stages/{n}` | A, R, T | `EnrollSvc.genesisArtifact` (I-58) | SEQ-14 |
 | `EnrollmentRouter.confirmStage` | POST `/api/enrollments/{id}/onboarding/stages/{n}/confirm` | A, C, R, T | `EnrollSvc.access` → `confirmGenesisStage` | SEQ-14 |
 | `EnrollmentRouter.completeOnboarding` | POST `/api/enrollments/{id}/onboarding/complete` | A, C, R, T | `EnrollSvc.access` → `completeOnboarding` | SEQ-14 |
 | `EnrollmentRouter.withdraw` «S» | POST `/api/enrollments/{id}/withdraw` | A, C, R, T | `EnrollSvc.withdraw` (Onboarding, Active or Paused; SRS rev. h) | FR-15 |
-| `EnrollmentRouter.resume` | POST `/api/enrollments/{id}/resume` | A, C, R, T | `EnrollSvc.resumeByLearner(learnerId, id)` (I-91) | FR-69, UI-59 |
-| `EnrollmentRouter.shift` | GET `/api/enrollments/{id}/shift` | A, R, T | `EnrollSvc.shiftStatus(learnerId, id)` (I-92) | FR-19, FR-64, UI-09 |
 | `NotificationRouter.list` | GET `/api/notifications?cursor` | A, R, T | `NotifySvc.inbox(userId, cursor)` (I-83) | FR-105 |
 | `NotificationRouter.markRead` | POST `/api/notifications/{id}/read` | A, C, R, T | `NotifySvc.markRead(userId, [id])` | FR-105 |
 | `NotificationRouter.markAllRead` | POST `/api/notifications/read-all` | A, C, R, T | `NotifySvc.markAllRead(userId)` | FR-105 |
 | `NotificationRouter.setDigest` «S» | PUT `/api/notifications/digest` | A, C, R, T | `IdentitySvc.setDigestPreference(userId, enabled)` (I-83) | FR-106 |
 | `KanbanRouter.board` | GET `/api/enrollments/{id}/board` | A, R, T | `KanbanSvc.board` (I-58) | SEQ-05, SEQ-16 |
-| `KanbanRouter.sprints` | GET `/api/enrollments/{id}/sprints` | A, R, T | `KanbanSvc.sprints(learnerId, id)` (I-90) | FR-30, FR-78 |
 | `KanbanRouter.moveTicket` | POST `/api/tickets/{id}/move` | A, C, R, T | `KanbanSvc.moveTicket` (learner id, I-63) | SEQ-16, SEQ-40 |
 | `KanbanRouter.flagBlocked` / `clearFlag` | POST · DELETE `/api/tickets/{id}/flag` | A, C, R, T | `KanbanSvc.flagBlocked` / `clearFlag` (learner id, I-63) | SEQ-17 |
 | `KanbanRouter.answerStandup` «S» | POST `/api/standups/{id}/answer` | A, C, R, T | `KanbanSvc.answerStandup` | FR-31 |
@@ -351,29 +325,25 @@ Method and path are the FastAPI decorator of each operation. "Guard" lists the R
 | `MetricsRouter.publicDeliverables` | GET `/api/public/portfolios/{slug}/deliverables?enrollment` | T per client (`throttleClient`, I-82) | `MetricsSvc.publicDeliverables(slug, enrollmentId)` (I-79) | SEQ-46 |
 | `MetricsRouter.publicCollaboration` | GET `/api/public/portfolios/{slug}/collaboration?enrollment&cursor` | T per client (`throttleClient`, I-82) | `MetricsSvc.publicCollaboration(slug, enrollmentId, cursor)` (I-79) | SEQ-46 |
 | `WebSocketGateway.connect` · `subscribe` · `onChatSend` · `onPing` | GET `/ws` (upgrade) and frames | A at handshake, then per frame T (`api_per_user` applied inside `ChatSvc.postLearnerMessage` for `chat.send`) | `EnrollSvc.access`, `ChatSvc.postLearnerMessage` / `history`, `AgentOrchestrator.runTurn` | SEQ-05, SEQ-32, SEQ-35 |
-
+ 
 **Gap G-5 closed (I-63, confirmed 2026-11-20).** `SnapshotSvc.diffSummary` and `updateFromMain` now take `(learnerId, copyId)`, and every learner-facing KanbanSvc and SnapshotSvc operation checks ownership (and, for SnapshotSvc, the workspace gate) with `EnrollSvc.access` before it locks. R-3 therefore holds for every route above; the SDD_03 index records G-5 as resolved.
-
+ 
 ## 5. Error mapping (`ErrorMapper`, NFR-22)
-
+ 
 | Domain error (code) | HTTP | Used in |
 |---|---|---|
 | `ValidationError`, value-object rejection (`InvalidShiftWindow`, `InvalidEmail`, …) | 422 + field errors | SEQ-14 ④, SEQ-17 |
 | `InvalidCredentials`, `TokenExpired`, `SessionExpired`, `SessionRevoked` | 401 (refresh paths also clear cookies) | SEQ-08 |
-| `FederatedFlowInvalid` (I-93: state mismatch, expired or replayed flow token, wrong purpose) | 401; the callback route redirects with `federated_expired` and the router records a security event (`csrf_failure`) | I-87, I-88; SDD_02c UC-03 A5 |
-| `AccountSuspended`, `Forbidden`, `EmailNotVerified` (also an identity provider that reports the email as unverified, I-93), `WorkspaceLocked`, `CsrfMismatch`, `ReadOnlyFile` (I-62) | 403 | SEQ-08, SEQ-13, SEQ-14, SEQ-22; UC-03 A3 |
+| `AccountSuspended`, `Forbidden`, `EmailNotVerified`, `WorkspaceLocked`, `CsrfMismatch`, `ReadOnlyFile` (I-62) | 403 | SEQ-08, SEQ-13, SEQ-14, SEQ-22 |
 | `NotFound` (including another user's resource, R-3, and a malformed slug on a public portfolio route, I-79) | 404 | SEQ-05, SEQ-13, SEQ-14, SEQ-16 – SEQ-28, SEQ-42, SEQ-46 |
-| `EnrollmentLimit`, `StageOutOfOrder`, `OnboardingIncomplete`, `RuleViolation` (Kanban), `StaleSave`, `NotPassing`, `BaseBehindMain`, `ReplyRequired`, `EmailTaken` (I-85), `AlreadyAnswered` (I-85), `UnresolvedConflicts` (I-85), `IllegalEnrollmentTransition` (I-93), `ProviderAlreadyLinked` (I-93) | 409 + the rule that was hit | SEQ-13, SEQ-14, SEQ-16, SEQ-22, SEQ-26, SEQ-28; SDD_02c UC-01, UC-03, UC-18, UC-28; I-88, I-91 |
+| `EnrollmentLimit`, `StageOutOfOrder`, `OnboardingIncomplete`, `RuleViolation` (Kanban), `StaleSave`, `NotPassing`, `BaseBehindMain`, `ReplyRequired`, `EmailTaken` (I-85), `AlreadyAnswered` (I-85), `UnresolvedConflicts` (I-85) | 409 + the rule that was hit | SEQ-13, SEQ-14, SEQ-16, SEQ-22, SEQ-26, SEQ-28; SDD_02c UC-01, UC-18, UC-28 |
 | `RepoLimitExceeded` (SF-08, I-62) | 413 + the limit that was hit | SEQ-22 |
 | `AccountLocked` | 423 + remaining lockout time | SEQ-08 |
-| `RateLimited` | 429 + `Retry-After` (over WSS: the `chat.error` frame carries the rule and `retryAfter`, SEQ-32) | SEQ-08, SEQ-23, SEQ-32, SEQ-46; I-86 (`verify_resend`) |
-| `IdpUnavailable` (I-93) | 503; the callback route redirects with `provider_unavailable` | I-87; SDD_02c UC-03 A6 |
+| `RateLimited` | 429 + `Retry-After` (over WSS: the `chat.error` frame carries the rule and `retryAfter`, SEQ-32) | SEQ-08, SEQ-23, SEQ-32, SEQ-46 |
 | `LockOrderViolation`, `EventCascadeTooDeep`, any unmapped error | 500 with a correlation id only; logged (NFR-26) | — |
-
-**Browser-navigation routes (I-93).** `federatedStart` and `federatedCallback` never return a JSON error body: every refusal redirects to `/sign-in?error=<key>` with key ∈ `federated_expired`, `provider_unavailable`, `email_unverified`, `account_suspended`, `account_locked`, `provider_already_linked`. The keys select catalog copy on the sign-in page; no personal data goes into the URL.
-
-## 6. Amendments (I-57 – I-93)
-
+ 
+## 6. Amendments (I-57 – I-85)
+ 
 | # | Amendment | Why | Affects (locked text left as is) | Status |
 |---|---|---|---|---|
 | I-57 | **Account lockout through `RateLimiter`.** Two more `RateRule` values join the CD-25a table: `login_failures` (5 / 15 min, subject = account email) and `account_lock` (1 / 15 min, subject = account email). IdentitySvc `peek`s `account_lock` before checking a password; a failed check `hit`s `login_failures`, and when its decision reports `remaining = 0` (the 5th failure in 15 minutes) it `hit`s `account_lock` and inserts the lockout `send_email` job. `RateLimiter` gains a third operation, `reset(rule, subject)`, used after a successful login to clear `login_failures` (SEQ-08 rev. 1 behaviour). | SEQ-08 rev. 1 used bare Redis keys; CD-25a already says lockout keys live in Redis, but no port operation named them | CD-25a rule table (+2 rows), `RateLimiter` (2 → 3 operations, within the 1 – 4 guideline), `RedisRateLimiter` | Confirmed 2026-11-20 |
@@ -405,17 +375,9 @@ Method and path are the FastAPI decorator of each operation. "Guard" lists the R
 | I-83 | **`NotificationRouter` «boundary» (SDD_02c DN-6).** `ApiRouter` subclass: `list(cursor) NotificationPage` (GET `/api/notifications?cursor`, A, R, T), `markRead(id) None` (POST `/api/notifications/{id}/read`), `markAllRead() None` (POST `/api/notifications/read-all`), `setDigest(body: DigestRequest) None` «S» (PUT `/api/notifications/digest`), writes with A, C, R, T. «call» NotifySvc `inbox` · `markRead` · `markAllRead` and IdentitySvc `setDigestPreference`. New operations: `NotifySvc.inbox(userId, cursor) NotificationPage` (query: newest first, read and unread, with the unread count); `NotificationInbox.list(userId, page) Page~Notification~` (2 → 3 operations, index `ix_nt_user`); `IdentitySvc.setDigestPreference(userId, enabled) None` (writes `users.email_digest_enabled`). `NotifySvc.markRead` / `markAllRead` already exist (CD-22) and touch only the caller's notifications. | UC-08 (FR-105, FR-106, UI-56) had no entry point in `api/`; R-1 forbids reading `NotificationInbox` from a router | CD-28a (+1 class, re-rendered 2026-11-22; 441 → **442**); CD-22 `NotifySvc` (+1 query), `NotificationInbox` (+1); CD-26b `IdentitySvc` (+1); §4 four route rows; R-3 wording; no schema change | **Confirmed 2026-11-22** (`SDD_02c` §8.1 DN-6, Part 1 lock) |
 | I-84 | **Per-file conflict resolution (SDD_02c DN-6, DN-11).** `WorkspaceRouter.resolveConflict(copyId, body: ResolveRequest) ConflictView` (POST `/api/working-copies/{id}/conflicts/resolve`, A, C, R, T) → `SnapshotSvc.resolveConflict(learnerId, copyId, path, resolution: FileResolution, content [0..1]) ConflictView`: ownership and workspace gate (I-63), lock enrollment 40 → working copy 82, `WorkingCopy.resolve(path, resolution)` with `RepoLimits` for `keep_mine` and `edit_manually`, `stateVersion` + 1, returns the remaining conflicts. `WorkingCopy.canSubmitPr()` is false while any conflicting file is unresolved, so `buildSnapshot` refuses with `UnresolvedConflicts` (409). | UC-28 (FR-42, UI-32) had no entry point; DN-11 needs the submit rule | CD-28b `WorkspaceRouter` (+1, re-rendered 2026-11-22); CD-26c `SnapshotSvc` (+1); CD-14b `canSubmitPr` note; §4 one route row; no schema change (`working_copy_files.resolution` exists) | **Confirmed 2026-11-22** (`SDD_02c` §8.1 DN-6, DN-11, Part 1 lock) |
 | I-85 | **Error-catalog codes from SDD_02c Part 1.** `EmailTaken` → 409 (`IdentitySvc.register`, DN-1), `AlreadyAnswered` → 409 (`KanbanSvc.answerStandup`, one answer per prompt, DN-8), `UnresolvedConflicts` → 409 (I-84, DN-11). | The use case specifications name these refusals; NFR-22 requires a catalog entry for each | §5; error catalog (NFR-22) | **Confirmed 2026-11-22** (`SDD_02c` §8.1, Part 1 lock) |
-| I-86 | **Resend verification link.** `AuthRouter.resendVerification() None` (POST `/api/auth/verify-email/resend`, A, C, R, T) → new `IdentitySvc.resendVerification(userId) None`: locks the user row (rank 20); a verified account → no change; otherwise consumes the user's open `email_verification` tokens (SDD_02c DN-3), issues a new 24-hour token and inserts one `send_email` job. Cooldown through the new `RateRule` **`verify_resend`** (1 per 60 s, subject = user id) → 429 `RateLimited` with `Retry-After` (UI-13 countdown). | UC-01 A3 had no entry point; the 60-second rule needs a server-side limit, not only a disabled button | CD-28a `AuthRouter` (+1); CD-26b `IdentitySvc` (+1, re-drawn); CD-25a rule table (+1 row); §4 one row | **Confirmed 2026-12-21** (Batch A) |
-| I-87 | **Federated sign-in start and callback «S».** `AuthRouter.federatedStart(provider, returnTo [0..1]) RedirectResponse` (GET `/api/auth/oidc/{provider}/start`, `throttleClient`) → new `IdentitySvc.beginFederated(provider, returnTo [0..1]) FederatedStart` (state, nonce and PKCE verifier from `SecureRandom`; `IdentityProvider.authorizationUrl`); the router stores the signed **flow token** in the cookie `ws_oidc` (`HttpOnly; Secure; SameSite=Lax; Path=/api/auth/oidc; Max-Age=600`) and answers 302. `AuthRouter.federatedCallback(provider, code, state, flowCookie) RedirectResponse` (GET `/api/auth/oidc/{provider}/callback`, `throttleClient`) → **changed** `IdentitySvc.loginFederated(provider, code, state, flow: FlowToken, client: ClientInfo) FederatedOutcome` (was `(provider, code, state) SessionTokens`). `TokenIssuer` gains `issueFlow(claims: FlowClaims, ttl) FlowToken` and `verifyFlow(token, purpose: FlowPurpose, now) FlowClaims` (2 → 4 operations); new value objects **`FlowClaims`** (CD-25b) and **`FederatedOutcome`** (CD-26b); new domain-only enumeration **`FlowPurpose`** = `oidc_state`, `federated_link` (CD-03b, namespace `PkgA_Identity`). Flow state lives in a signed 10-minute cookie, so no table and no Redis key are added (Q-A1). A disabled provider (LinkedIn «C» off) answers 404 `NotFound`. | `loginFederated` existed in CD-26b but no route reached it, and nothing held state, nonce and verifier between the two legs of the OIDC flow (RFC 6749 §10.12, OIDC Core §3.1.2.1) | CD-28a `AuthRouter` (+2); CD-26b `IdentitySvc` (+1, 1 changed signature, + `FederatedOutcome`; re-drawn); CD-25b `TokenIssuer` (+2), + `FlowClaims` (re-drawn); CD-03b + `FlowPurpose` (re-drawn); §4 two rows | **Confirmed 2026-12-21** (Batch A, Q-A1) |
-| I-88 | **Account linking (FR-07).** When the provider's verified email belongs to an existing WorkSim account with no link for this provider, `loginFederated` returns `FederatedOutcome.linkToken` (purpose `federated_link`, 10 minutes, carries provider, subject, email, `returnTo`) and never links silently; the router sets it as cookie `ws_link` and redirects to `/sign-in/link-account` (S-15). `AuthRouter.pendingLink(linkCookie) PendingLinkView` (GET `/api/auth/oidc/link`, `throttleClient`) → new `IdentitySvc.pendingLink(flow) PendingLinkView` (provider and email for the S-15 sentence; token check only, no database read). `AuthRouter.linkFederated(linkCookie, body: LinkRequest, client) SessionResponse` (POST `/api/auth/oidc/link`, C, `throttleClient`) → new `IdentitySvc.linkFederated(flow, password, client) SessionTokens`: same constant-time password check and lockout as `login` (`login_failures`, `account_lock`, I-57), adds the `FederatedIdentity`, starts a session, clears `ws_link`. A user who already has a different subject for this provider gets 409 **`ProviderAlreadyLinked`** (`ux_fi_user_provider`). | UC-03 requires the password before linking; S-15 had no read or command | CD-28a `AuthRouter` (+2); CD-26b `IdentitySvc` (+2, re-drawn); §4 two rows; §5 one code | **Confirmed 2026-12-21** (Batch A) |
-| I-89 | **The learner's enrollments.** `EnrollmentRouter.myEnrollments() list~EnrollmentCard~` (GET `/api/enrollments`, A, R, T) → new query `EnrollSvc.enrollments(learnerId) list~EnrollmentCard~` → new unlocked read `EnrollmentRepository.forLearner(learnerId) list~Enrollment~` (5 → 6 operations, index `ix_en_learner_status`). Returns Onboarding, Active, Paused and Completed enrollments; Withdrawn ones are left out (Q-A3; a later `?include=withdrawn` is not a breaking change). Order: Active, Paused, Onboarding, Completed; newest first inside each. | `activeForLearner` returns only Active and Paused, and no route exposed it (R-1) | CD-28a `EnrollmentRouter` (+1); CD-26c `EnrollSvc` (+1, re-drawn); CD-12a `EnrollmentRepository` (+1, re-drawn); §4 one row | **Confirmed 2026-12-21** (Batch A, Q-A3) |
-| I-90 | **Sprint summaries with knowledge-check state.** `KanbanRouter.sprints(enrollmentId) list~SprintSummary~` (GET `/api/enrollments/{id}/sprints`, A, R, T) → new query `KanbanSvc.sprints(learnerId, enrollmentId) list~SprintSummary~` (ownership through `EnrollSvc.access`, I-63) → new unlocked read `SprintRepository.forEnrollment(enrollmentId) list~Sprint~` (5 → 6) and `KnowledgeCheckStatusReader.status(sprintId)` per sprint, whose `KnowledgeCheckStatus` gains **`checkId: KnowledgeCheckId [0..1]`**. A closed sprint is a seal; a sprint whose check exists and whose attempt 1 is not submitted shows "Take Sprint n knowledge check". KanbanSvc reads the check state through the existing read port, so it still never calls QuizSvc (ADR-032 rule 3). | Gaps 5 and 24 need the same sprint list; one route serves both | CD-28b `KanbanRouter` (+1); CD-26c `KanbanSvc` (+1, re-drawn); CD-13c `SprintRepository` (+1, re-drawn); CD-20 `KnowledgeCheckStatus` (+1 attribute, re-drawn); §4 one row | **Confirmed 2026-12-21** (Batch A) |
-| I-91 | **Explicit resume.** `EnrollmentRouter.resume(id) EnrollmentView` (POST `/api/enrollments/{id}/resume`, A, C, R, T) → new command `EnrollSvc.resumeByLearner(learnerId, enrollmentId) EnrollmentView`: `access` (another learner's id → 404), lock 40; Paused → `resume(enrollmentId, …)` exactly as SEQ-38 ③ plus `recordActivity` (pressing Resume is a meaningful learner action, FR-69); Active → idempotent no-op, nothing changes (another tab already resumed); any other status → 409 **`IllegalEnrollmentTransition`**. Lock order 40 → 100 (ADR-033). SEQ-38 behaviour is unchanged. | The "Resume" button of S-20 and the paused banner had no route; until now only login and an L3/L4 action resumed | CD-28a `EnrollmentRouter` (+1); CD-26c `EnrollSvc` (+1, re-drawn); §4 one row; §5 one code | **Confirmed 2026-12-21** (Batch A, Q-A2) |
-| I-92 | **Shift status.** `EnrollmentRouter.shift(id) ShiftStatusView` (GET `/api/enrollments/{id}/shift`, A, R, T) → new query `EnrollSvc.shiftStatus(learnerId, enrollmentId) ShiftStatusView`: `access`, then `ClockSvc.shiftState(enrollmentId)` and `ClockSvc.nextShiftStart(enrollmentId)` (existing L2 → L0 edge). The view holds `onShift`, `enrollmentStatus` (for Paused), `timezone` and `nextChangeAt` (the next shift start or end); the window itself (start, days) comes from `AuthRouter.me()`. The client re-reads at `nextChangeAt` and on `enrollment.paused` / `enrollment.resumed`. | The status bar and the dashboard summary need business-clock facts that only ClockSvc computes | CD-28a `EnrollmentRouter` (+1); CD-26c `EnrollSvc` (+1, re-drawn); §4 one row | **Confirmed 2026-12-21** (Batch A) |
-| I-93 | **Error catalog and rate rule for Batch A.** `IllegalEnrollmentTransition` → 409 (I-91); `ProviderAlreadyLinked` → 409 (I-88); **`FederatedFlowInvalid`** → 401 (state mismatch, expired or replayed flow, wrong purpose); **`IdpUnavailable`** → 503 (provider unreachable, UC-03 A6). On `FederatedFlowInvalid` **`AuthRouter.federatedCallback`** records a security event through `AdminSvc.recordSecurityEvent` (UC-03 A5) with the existing kind **`csrf_failure`** and the callback route (the OIDC `state` check is the OAuth CSRF defence, RFC 6749 §10.12), so no `security_event_kind` value is added; the router records it, as `RequestGuard` does, because IdentitySvc may not call AdminSvc (both L1, ADR-032 rule 2). `RateRule` `verify_resend` (I-86). The two browser-navigation routes never return JSON errors: they redirect to `/sign-in?error=<key>` (§5). *Merge note: the draft left the caller of `recordSecurityEvent` and the event kind open; both were fixed here without changing the behaviour the team confirmed.* | NFR-22 requires a catalog entry for each refusal | §5 four codes and the redirect keys; CD-25a rule table; CD-28a «call» `AuthRouter → AdminSvc` | **Confirmed 2026-12-21** (Batch A) |
-
+ 
 ## 7. Implementation mapping (CD-28)
-
+ 
 | Class | Module | Notes |
 |---|---|---|
 | `ApiRouter` | `app/api/routers/base.py` | Wraps one `fastapi.APIRouter`; registers the guard dependency on every route |
@@ -424,28 +386,29 @@ Method and path are the FastAPI decorator of each operation. "Guard" lists the R
 | `AuthRouter`, `EnrollmentRouter`, `NotificationRouter`, `KanbanRouter`, `WorkspaceRouter`, `ReviewRouter`, `QuizRouter`, `MetricsRouter` | `app/api/routers/{auth,enrollment,notifications,kanban,workspace,review,quiz,metrics}.py` | DTOs in `app/schemas/*` (Pydantic v2) |
 | `WebSocketGateway` | `app/api/ws/gateway.py` | One instance per API process; Redis subscription loop in `app/api/ws/fanout.py` |
 | Composition root | `app/api/deps.py` | Builds services, ports and adapters and injects them (CD-00a «wire») |
-
+ 
 ## 8. Traceability and SOLID gate
-
-**Traceability.** FR-02 – FR-05, FR-07 [S], FR-08 [C], FR-09, FR-12 – FR-19, FR-64, FR-69, FR-22 – FR-24, FR-31, FR-37, FR-38, FR-40, FR-42, FR-43, FR-46, FR-51, FR-55, FR-63, FR-78 – FR-81, FR-83 – FR-87, FR-105, FR-106, NFR-02, NFR-13, NFR-17, NFR-22, UI-09, UI-13, UI-14, UI-23, UI-32, UI-39, UI-49 – UI-52, UI-54 – UI-56, UI-59, SCR-02, CI-02, CI-05, SF-08 · ADR-020, ADR-022, ADR-029, ADR-031, ADR-032 · SEQ-05, SEQ-08, SEQ-13, SEQ-14, SEQ-16, SEQ-17, SEQ-22, SEQ-23, SEQ-26, SEQ-28 (drawn with these classes, locked); SEQ-32, SEQ-35 (drawn in `SDD_03e`, locked 2026-11-20); SEQ-38, SEQ-40 (drawn in `SDD_03f`, locked 2026-11-20); SEQ-42 (drawn in `SDD_03g` with `QuizRouter`, locked 2026-11-21); SEQ-46 (drawn in `SDD_03h` rev. 2 with `MetricsRouter` and `RequestGuard`, locked 2026-11-21) · SDD_02c UC-01, UC-03, UC-08, UC-13, UC-14, UC-18, UC-22, UC-28 (Part 1, locked 2026-11-22) · P-23, I-75, I-79, I-82, I-83 – I-85, I-86 – I-93 (Batch A, G-UI-5 rows 1 – 7 and 24).
-
+ 
+**Traceability.** FR-02 – FR-05, FR-09, FR-12 – FR-19, FR-22 – FR-24, FR-31, FR-37, FR-38, FR-40, FR-42, FR-43, FR-46, FR-51, FR-55, FR-63, FR-78 – FR-81, FR-83 – FR-87, FR-105, FR-106, NFR-02, NFR-13, NFR-17, NFR-22, UI-14, UI-23, UI-32, UI-49 – UI-52, UI-54 – UI-56, CI-02, CI-05, SF-08 · ADR-020, ADR-022, ADR-029, ADR-031, ADR-032 · SEQ-05, SEQ-08, SEQ-13, SEQ-14, SEQ-16, SEQ-17, SEQ-22, SEQ-23, SEQ-26, SEQ-28 (drawn with these classes, locked); SEQ-32, SEQ-35 (drawn in `SDD_03e`, locked 2026-11-20); SEQ-38, SEQ-40 (drawn in `SDD_03f`, locked 2026-11-20); SEQ-42 (drawn in `SDD_03g` with `QuizRouter`, locked 2026-11-21); SEQ-46 (drawn in `SDD_03h` rev. 2 with `MetricsRouter` and `RequestGuard`, locked 2026-11-21) · SDD_02c UC-01, UC-08, UC-13, UC-18, UC-28 (Part 1, locked 2026-11-22) · P-23, I-75, I-79, I-82, I-83 – I-85.
+ 
 | Panel | S | O | L | I | D | Result |
 |---|---|---|---|---|---|---|
-| CD-28a | Guard, error mapping, the gateway and each router are separate; routers only translate HTTP ↔ service calls (R-5) | A new endpoint is a new operation on one router; a new router is a new `ApiRouter` subclass registered in `deps.py` (`NotificationRouter`, I-83) | Every router keeps the `ApiRouter` contract (prefix, guard, mapper); no route skips the guard except the listed public ones | `RequestGuard` 5 operations: the four R-2 steps used together on protected routes, `throttleClient` alone on the public routes (I-82); each router sees only the services it calls (`NotificationRouter`: NotifySvc and IdentitySvc; `AuthRouter`: IdentitySvc, and AdminSvc for the rejected federated callback only, I-93) | Routers depend on services and request-level ports only (R-1); adapters are wired in `deps.py` | **Pass** |
+| CD-28a | Guard, error mapping, the gateway and each router are separate; routers only translate HTTP ↔ service calls (R-5) | A new endpoint is a new operation on one router; a new router is a new `ApiRouter` subclass registered in `deps.py` (`NotificationRouter`, I-83) | Every router keeps the `ApiRouter` contract (prefix, guard, mapper); no route skips the guard except the listed public ones | `RequestGuard` 5 operations: the four R-2 steps used together on protected routes, `throttleClient` alone on the public routes (I-82); each router sees only the services it calls (`NotificationRouter`: NotifySvc and IdentitySvc) | Routers depend on services and request-level ports only (R-1); adapters are wired in `deps.py` | **Pass** |
 | CD-28b | One router per bounded area of the UI (board, workspace, review, knowledge check, metrics) | As CD-28a | As CD-28a | Each router depends on one or two services | No arrow to a repository or read port (`BoardQuery`, `QueuePositionQuery`, `PortfolioReader` are reached through their services, I-58, I-79) | **Pass** |
-
-`AuthRouter` has 16 operations (after I-86 – I-88), `EnrollmentRouter` 10 (after I-89, I-91, I-92), `WorkspaceRouter` 10 (after I-62 and I-84), `KanbanRouter` 6 (after I-90) and `MetricsRouter` 6 (after I-79): each is the single HTTP surface of its area, one path operation per operation; ISP applies to its clients (the browser calls them one at a time).
-
+ 
+`AuthRouter` has 11 operations, `WorkspaceRouter` 10 (after I-62 and I-84) and `MetricsRouter` 6 (after I-79): each is the single HTTP surface of its area, one path operation per operation; ISP applies to its clients (the browser calls them one at a time).
+ 
 ## 9. Validation
-
+ 
 | Check | Result |
 |---|---|
-| mermaid-cli 11 render: CD-28a, CD-28b (CD-28b re-rendered 2026-11-20 after I-62 / I-63, 2026-11-21 after I-75, 2026-11-21 after I-79 and 2026-11-22 after I-84; CD-28a re-rendered 2026-11-21 after I-82 and 2026-11-22 after I-83; both re-rendered 2026-12-21 after I-86 – I-93) | **2 / 2 OK** |
+| mermaid-cli 11 render: CD-28a, CD-28b (CD-28b re-rendered 2026-11-20 after I-62 / I-63, 2026-11-21 after I-75, 2026-11-21 after I-79 and 2026-11-22 after I-84; CD-28a re-rendered 2026-11-21 after I-82 and 2026-11-22 after I-83) | **2 / 2 OK** |
 | Associations with two multiplicities and a role name (C-3) | 3 / 3 (`ApiRouter → RequestGuard`, `ApiRouter → ErrorMapper`, `WebSocketGateway → RequestGuard`) |
-| Generalizations and dependencies with no multiplicity (C-13); every dependency stereotyped | 8 + 18 / 26 (+ `AuthRouter ..> AdminSvc`, I-93) |
-| One home per class (C-1) | 12 classes (7 in CD-28a, 5 in CD-28b; `QuizRouter` added by I-75, `NotificationRouter` by I-83); **444** across CD-03c and Batches 2 – 8 + CD-28, 0 duplicates (I-62 – I-93 add operations only, except I-75 and I-83, which add a router each, and I-87, which adds `FlowClaims` in CD-25b and `FederatedOutcome` in CD-26b) |
+| Generalizations and dependencies with no multiplicity (C-13); every dependency stereotyped | 8 + 17 / 25 |
+| One home per class (C-1) | 12 classes (7 in CD-28a, 5 in CD-28b; `QuizRouter` added by I-75, `NotificationRouter` by I-83); **442** across CD-03c and Batches 2 – 8 + CD-28, 0 duplicates (I-62 – I-85 add operations only, except I-75 and I-83) |
 | Stub labels point to the class's real home | 17 / 17 (CD-17b, CD-21c, CD-22, CD-23b, CD-25a – c, CD-26b – d, CD-28a; `QuizSvc` → CD-26c, `NotifySvc` → CD-22) |
 | Classes per panel (C-1, about 15) | 17 and 12 (including stubs) |
 | No `api/` class depends on a `repositories/` class (R-1) | 0 dependencies |
-| Every operation named in a «call» label exists in SDD_04, in I-58, I-62, I-79, I-83, I-84 or I-89 – I-92 | 47 / 47 distinct names (Batch A adds `enrollments`, `resumeByLearner`, `shiftStatus` and `sprints`, drawn in CD-26c 2026-12-21; `recordSecurityEvent` was already named; `currentAttempt`, `answer`, `startRetake` are CD-26c `QuizSvc` operations; `publicDeliverables`, `publicCollaboration` are the I-79 `MetricsSvc` operations; `markRead`, `markAllRead` are CD-22 `NotifySvc` operations; `inbox`, `setDigestPreference` are I-83; `resolveConflict` is I-84) |
+| Every operation named in a «call» label exists in SDD_04, in I-58, I-62, I-79, I-83 or I-84 | 43 / 43 distinct names (`currentAttempt`, `answer`, `startRetake` are CD-26c `QuizSvc` operations; `publicDeliverables`, `publicCollaboration` are the I-79 `MetricsSvc` operations; `markRead`, `markAllRead` are CD-22 `NotifySvc` operations; `inbox`, `setDigestPreference` are I-83; `resolveConflict` is I-84) |
 | SOLID gate | 2 / 2 panels pass |
+ 
