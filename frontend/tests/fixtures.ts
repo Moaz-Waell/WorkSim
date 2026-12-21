@@ -49,11 +49,41 @@ interface WorkSimFixtures {
   theme: ThemeHelper;
 }
 
+/**
+ * Waits until every finite animation and transition on the page has finished
+ * (at most `timeoutMs`). axe measures colours as they are painted, so text inside
+ * a panel or toast that is still fading in reads as low contrast (FU-032).
+ * Endless animations (spinners) are skipped; reduced motion keeps them static.
+ */
+export async function settleAnimations(
+  page: Page,
+  timeoutMs = 2000,
+): Promise<void> {
+  await page.evaluate(async (timeout) => {
+    const running = document.getAnimations().filter((animation) => {
+      const timing = animation.effect?.getComputedTiming();
+      return (
+        animation.playState === "running" && timing?.iterations !== Infinity
+      );
+    });
+    await Promise.race([
+      Promise.all(
+        running.map((animation) => animation.finished.catch(() => undefined)),
+      ),
+      new Promise((resolve) => setTimeout(resolve, timeout)),
+    ]);
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  }, timeoutMs);
+}
+
 /** Fail on any critical or serious WCAG 2.1 A/AA violation (NFR-21). */
 export async function expectNoA11yViolations(
   page: Page,
   options: A11yOptions = {},
 ): Promise<void> {
+  await settleAnimations(page);
   const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS);
   for (const selector of options.include ?? []) builder.include(selector);
   for (const selector of options.exclude ?? []) builder.exclude(selector);
