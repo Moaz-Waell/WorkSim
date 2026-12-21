@@ -130,3 +130,4 @@ Submit PR (visible tests must pass) → immutable snapshot + diff → determinis
 - Every new architectural decision gets an ADR row in §1 **and** a Change Log row in `PROGRESS.md`.
 - ADRs are never deleted; superseded ones are marked "Superseded by ADR-0xx".
 - If an ADR implies an FR/NFR/SF change, issue a Document Diff and apply it to `WorkSim_SRS_v1.1.md` first.
+ 
