@@ -53,6 +53,25 @@ async function store(page: Page, key: string, value: string): Promise<void> {
 const probe = (page: Page) => page.evaluate(() => window.__themeProbe);
 const toggle = (page: Page) => page.getByRole("button", { name: /^Theme: / });
 
+/*
+ * The server draws the toggle as "Theme: System", and it does nothing until React has
+ * hydrated it. The attributes on <html> come from the inline script, so they prove nothing.
+ */
+
+/** With "light" stored, the name changes only when the toggle works and knows its theme. */
+const lightToggleReady = (page: Page) =>
+  expect(toggle(page)).toHaveAccessibleName("Theme: Light");
+
+/** With "system" the name stays the same, but only a hydrated toggle reacts to focus. */
+const systemToggleReady = (page: Page) =>
+  expect(async () => {
+    await toggle(page).blur();
+    await toggle(page).focus();
+    await expect(page.getByRole("tooltip")).toHaveText("Theme: System", {
+      timeout: 500,
+    });
+  }).toPass();
+
 const OPPOSITE: Record<Theme, Theme> = { light: "dark", dark: "light" };
 
 test.beforeEach(({ page }) => installProbe(page));
@@ -103,6 +122,7 @@ test("the toggle cycles System, Light, Dark and survives a reload", async ({
   theme,
 }) => {
   await page.goto("/");
+  await systemToggleReady(page);
   const os = await theme.current();
   const html = page.locator("html");
 
@@ -128,14 +148,7 @@ test("the tooltip shows the theme on focus and stays open after a change", async
   page,
 }) => {
   await page.goto("/");
-  // Hydration has to finish before the toggle reacts to focus.
-  await expect(async () => {
-    await toggle(page).blur();
-    await toggle(page).focus();
-    await expect(page.getByRole("tooltip")).toHaveText("Theme: System", {
-      timeout: 500,
-    });
-  }).toPass();
+  await systemToggleReady(page);
 
   await page.keyboard.press("Enter");
   await expect(page.getByRole("tooltip")).toHaveText("Theme: Light");
@@ -159,6 +172,7 @@ test.describe("switching with motion", () => {
       };
     });
 
+    await lightToggleReady(page);
     await toggle(page).click();
     await expect.poll(() => theme.current()).toBe("dark");
     expect((await probe(page)).transitions).toBe(1);
@@ -180,6 +194,7 @@ test.describe("switching with motion", () => {
       "always",
     );
 
+    await lightToggleReady(page);
     await toggle(page).click();
     await expect.poll(() => theme.current()).toBe("dark");
     expect((await probe(page)).transitions).toBe(0);
@@ -219,6 +234,7 @@ test.describe("switching with motion", () => {
       false,
     );
 
+    await lightToggleReady(page);
     await toggle(page).click();
     await expect.poll(() => theme.current()).toBe("dark");
     await expect(html).toHaveAttribute("data-fades", /background-color 280/);
@@ -244,6 +260,7 @@ test.describe("switching with reducedMotion 'reduce'", () => {
         "system",
       );
 
+      await lightToggleReady(page);
       await toggle(page).click();
       await expect.poll(() => theme.current()).toBe("dark");
       expect((await probe(page)).transitions).toBe(0);

@@ -23,8 +23,6 @@ export function ThemeToggleButton({ icons }: { icons: ReactNode }) {
     themeStore.get,
     serverChoice,
   );
-  const next =
-    THEME_CHOICES[(THEME_CHOICES.indexOf(choice) + 1) % THEME_CHOICES.length]!;
 
   return (
     <IconButton
@@ -34,6 +32,9 @@ export function ThemeToggleButton({ icons }: { icons: ReactNode }) {
       onPointerDown={(event) => event.preventDefault()}
       onClick={(event) => {
         event.preventDefault();
+        // Not `choice`: right after hydration it is still the one of the server (FU-033).
+        const current = THEME_CHOICES.indexOf(themeStore.get());
+        const next = THEME_CHOICES[(current + 1) % THEME_CHOICES.length]!;
         const box = event.currentTarget.getBoundingClientRect();
         switchTheme(next, {
           x: box.left + box.width / 2,
