@@ -23,19 +23,17 @@
 
 ### Revision History
 
-| Version      | Date        | Description                                                                                                                                                                                                                                                                               |
-| ------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0          | Oct 2026    | Initial draft of Parts 1–3 (46 FRs, 16 NFRs).                                                                                                                                                                                                                                             |
-| 1.1          | 10 Nov 2026 | Full audit applied (D-1 – D-8, F-1 – F-11, NFR review). Name unified as WorkSim. Locked decisions ADR-001 – ADR-018 incorporated. Requirements renumbered (106 FRs, 29 NFRs, 11 design constraints). Realistic MoSCoW tiering. Appendices A–E added.                                      |
-| 1.1 (rev. a) | 11 Nov 2026 | §3.2.1 User Interfaces completed: 69 textual UI requirements (UI-01 – UI-69) and a 16-screen inventory (SCR-01 – SCR-16). No placeholders remain.                                                                                                                                         |
-| 1.1 (rev. b) | 11 Nov 2026 | FR-47 rewritten as "Review Round Cap and Convergence Rules": round definition, later-round scope rule, deterministic "addressed" definition, state-machine-enforced round-3 approval, gate-only resubmissions after round 3, termination guarantee. MT-2 counting note and UI-47 aligned. |
-| 1.1 (rev. c) | 12 Nov 2026 | ADR-020 – ADR-022 incorporated from Preliminary Design (SDD §1): worker-to-API event fan-out via Redis Pub/Sub (§2.4.5, SI-05); sandbox run requests persisted in the unified PostgreSQL job table (§2.1.3, §2.4, FR-68); TLS-terminating reverse proxy in the deployment (§2.4, CI-05, NFR-28). |
-| 1.1 (rev. d) | 15 Nov 2026 | FR-62 amended from Preliminary Design (SDD §3, SEQ-03, proposal P-5): Technical Mentor responses are delivered complete after passing the FR-60 validator instead of being streamed, resolving the conflict between FR-60 and FR-62. Requirement counts unchanged. |
-| 1.1 (rev. e) | 15 Nov 2026 | Appendix A T1 extended (SDD §3, SEQ-17, proposal P-6): Backlog → To Do also covers the Scrum Master's alternative-work assignment under FR-25, which T1 previously did not allow. Requirement counts unchanged. |
-| 1.1 (rev. f) | 15 Nov 2026 | From Preliminary Design (SDD §3, Phase 5): Appendix A T8 also covers Needs Update for a PR in In QA (FR-49, proposal P-8), and the state-diagram label is updated. FR-47(i) added and the MT-2 counting note aligned: a rebase-only resubmission of an approved PR keeps its approval without an LLM review and without counting as a review round (ADR-026). Requirement counts unchanged. |
+| Version      | Date        | Description                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.0          | Oct 2026    | Initial draft of Parts 1–3 (46 FRs, 16 NFRs).                                                                                                                                                                                                                                                                                                                                                    |
+| 1.1          | 10 Nov 2026 | Full audit applied (D-1 – D-8, F-1 – F-11, NFR review). Name unified as WorkSim. Locked decisions ADR-001 – ADR-018 incorporated. Requirements renumbered (106 FRs, 29 NFRs, 11 design constraints). Realistic MoSCoW tiering. Appendices A–E added.                                                                                                                                             |
+| 1.1 (rev. a) | 11 Nov 2026 | §3.2.1 User Interfaces completed: 69 textual UI requirements (UI-01 – UI-69) and a 16-screen inventory (SCR-01 – SCR-16). No placeholders remain.                                                                                                                                                                                                                                                |
+| 1.1 (rev. b) | 11 Nov 2026 | FR-47 rewritten as "Review Round Cap and Convergence Rules": round definition, later-round scope rule, deterministic "addressed" definition, state-machine-enforced round-3 approval, gate-only resubmissions after round 3, termination guarantee. MT-2 counting note and UI-47 aligned.                                                                                                        |
+| 1.1 (rev. c) | 12 Nov 2026 | ADR-020 – ADR-022 incorporated from Preliminary Design (SDD §1): worker-to-API event fan-out via Redis Pub/Sub (§2.4.5, SI-05); sandbox run requests persisted in the unified PostgreSQL job table (§2.1.3, §2.4, FR-68); TLS-terminating reverse proxy in the deployment (§2.4, CI-05, NFR-28).                                                                                                 |
+| 1.1 (rev. d) | 15 Nov 2026 | FR-62 amended from Preliminary Design (SDD §3, SEQ-03, proposal P-5): Technical Mentor responses are delivered complete after passing the FR-60 validator instead of being streamed, resolving the conflict between FR-60 and FR-62. Requirement counts unchanged.                                                                                                                               |
+| 1.1 (rev. e) | 15 Nov 2026 | Appendix A T1 extended (SDD §3, SEQ-17, proposal P-6): Backlog → To Do also covers the Scrum Master's alternative-work assignment under FR-25, which T1 previously did not allow. Requirement counts unchanged.                                                                                                                                                                                  |
+| 1.1 (rev. f) | 15 Nov 2026 | From Preliminary Design (SDD §3, Phase 5): Appendix A T8 also covers Needs Update for a PR in In QA (FR-49, proposal P-8), and the state-diagram label is updated. FR-47(i) added and the MT-2 counting note aligned: a rebase-only resubmission of an approved PR keeps its approval without an LLM review and without counting as a review round (ADR-026). Requirement counts unchanged.      |
 | 1.1 (rev. g) | 17 Nov 2026 | NFR-24 amended from Preliminary Design (SDD §4, ADR-031): the backend directory list now separates `domain/` (pure entities), `repositories/` (interfaces) and `infrastructure/` (SQLAlchemy ORM in `infrastructure/orm/`, repository implementations, adapters), replacing `models/`; the provider-change rule names `api/`, `domain/` and `infrastructure/orm/`. Requirement counts unchanged. |
-| 1.1 (rev. h) | 22 Nov 2026 | §2.1.3 enrollment state diagram gains `Onboarding → Withdrawn` (Detailed Design, SDD_02c Part 1, proposal Q-1): a learner may withdraw an enrollment that is still in onboarding, so an unfinished onboarding no longer occupies one of the two FR-14 enrollment slots. Requirement counts unchanged. |
-| 1.1 (rev. i) | 19 Dec 2026 | From the UI & Interactive Frontend Phase (`UI_FRONTEND_PLAN.md`, ADR-034; decisions D-UI-01 and D-UI-05): §2.4 frontend row lists the editor's diff view, the client-state libraries (TanStack Query, Zustand), the animation libraries (Motion, GSAP) and optional React Three Fiber 3D on marketing and onboarding views; §3.2.1.2 screen inventory adds SCR-17 Landing Page and SCR-18 System Pages. Requirement counts unchanged. |
 
 ---
 
@@ -299,7 +297,6 @@ The squad is orchestrated by a **lightweight, deterministic Python state machine
 stateDiagram-v2
     [*] --> Onboarding
     Onboarding --> Active: All Genesis stages confirmed
-    Onboarding --> Withdrawn: Learner withdraws (Should Have)
     Active --> Paused: 3 consecutive inactive business days
     Paused --> Active: Learner returns (timers resume)
     Active --> Completed: Final sprint closed
@@ -441,9 +438,9 @@ WorkSim defines four human user classes. The AI agents are system-internal compo
 
 | Layer                         | Technology                                                                                                                                                                                            |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend client               | Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui, `@monaco-editor/react` (lazy-loaded; editor and diff view), `dnd-kit` (with keyboard sensor), TanStack Query and Zustand (client state), Motion and GSAP (animation), React Three Fiber (optional 3D on marketing and onboarding views), pre-rendered SVG for BPMN, Mermaid.js for non-BPMN diagrams |
+| Frontend client               | Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui, `@monaco-editor/react` (lazy-loaded), `dnd-kit` (with keyboard sensor), pre-rendered SVG for BPMN, Mermaid.js for non-BPMN diagrams |
 | Unified backend               | FastAPI (Python 3.11+), Uvicorn, native asyncio, WebSockets, Pydantic v2, SQLAlchemy 2.x (async), Alembic                                                                                             |
-| Background worker             | Separate asyncio process: durable job scheduler and sandbox dispatch, both driven by one unified PostgreSQL job table (ADR-021); domain events published to the API via Redis Pub/Sub (ADR-020)        |
+| Background worker             | Separate asyncio process: durable job scheduler and sandbox dispatch, both driven by one unified PostgreSQL job table (ADR-021); domain events published to the API via Redis Pub/Sub (ADR-020)       |
 | AI & agents                   | Deterministic Python state machine; provider adapter; Gemini Flash-tier (primary), Groq Llama 3.3 70B (secondary)                                                                                     |
 | Code sandbox                  | Docker Engine runner; images `fe-node` (Node LTS, TypeScript, React, Vitest, React Testing Library, jsdom, ESLint) and `be-python` (Python 3.11, FastAPI, pytest, httpx, SQLite in-memory, ruff)      |
 | Diffing                       | Python `difflib` (unified diff)                                                                                                                                                                       |
@@ -671,9 +668,8 @@ The review process for every PR shall terminate within a bounded number of LLM r
 - **(g) Termination guarantee.** No LLM output can extend the LLM review beyond 3 rounds or block an approval that satisfies (e) or (f).
 - **(h) Recording.** Round numbers, comment severities, downgrades, and resolution timestamps are recorded immutably (FR-50) for the Review Efficiency metric (MT-2) and the public portfolio.
 - **(i) Rebase-only resubmissions.** If a PR whose latest verdict is Approve is returned to In Progress by Needs Update (FR-49), and the learner's resubmission keeps the same modified files with identical content as the approved revision and only moves its base to the current `main` revision, the approval is preserved once the gate passes. No LLM review takes place, and the resubmission is not counted as a review round for MT-2, also after round 3.
-
-**FR-48: QA Verification and Merge [M]**
-On approval, the ticket shall move to In QA, and the QA agent shall run the hidden test suite on the snapshot, independent of shift hours. On pass, the system shall merge the snapshot into `main` and move the ticket to Done. On failure, the ticket shall return to In Progress and the system shall create a linked Bug ticket listing the failing test names and categories, without hidden test source or expected values.
+  **FR-48: QA Verification and Merge [M]**
+  On approval, the ticket shall move to In QA, and the QA agent shall run the hidden test suite on the snapshot, independent of shift hours. On pass, the system shall merge the snapshot into `main` and move the ticket to Done. On failure, the ticket shall return to In Progress and the system shall create a linked Bug ticket listing the failing test names and categories, without hidden test source or expected values.
 
 **FR-49: Re-validation after `main` Changes [M]**
 When `main` advances, every open PR shall be re-validated through the deterministic gate against the new `main`. PRs that no longer apply cleanly or fail the gate shall be flagged "Needs Update" and returned to In Progress.
@@ -936,8 +932,6 @@ Every AI agent shall display its name, role title, a role-specific avatar, and a
 | SCR-14 | Admin Console (users, content versions, quotas, audit log, dashboard)                  | Administrator       | M (dashboard S) | FR-99 – FR-104                    |
 | SCR-15 | Exam Booking & Certificate Verification                                                | Learner / Recruiter | C               | FR-89 – FR-91, FR-96, FR-97       |
 | SCR-16 | Proctor Portal & Secure Exam Mode                                                      | Proctor             | C               | FR-92 – FR-95, FR-98              |
-| SCR-17 | Landing Page                                                                           | Public              | S               | FR-12, UI-01                      |
-| SCR-18 | System Pages (404, error, forbidden, account suspended, viewport guard)                | All                 | M               | FR-09, FR-100, UI-10, UI-58       |
 
 #### 3.2.1.3 Navigation and Layout
 
@@ -1175,24 +1169,23 @@ UI requirements shall be verified as follows: **inspection** of the SDD UI desig
 - Memory: 4 GB RAM minimum (8 GB recommended).
 - Display: minimum 1280×720 for workspace views.
 - Input: keyboard and pointing device.
-
-**HW-02: Server Host (Reference Deployment)**
+  **HW-02: Server Host (Reference Deployment)**
 
 - Linux x86-64 host with at least 8 vCPU, 16 GB RAM, and SSD storage, running Docker Engine with cgroups v2.
 - The sandbox runner may share the host or run on a dedicated host. The API container has no access to the Docker socket.
 
 ### 3.2.3 Software Interfaces
 
-| ID    | External system                                  | Protocol                                                 | Purpose                                   |
-| ----- | ------------------------------------------------ | -------------------------------------------------------- | ----------------------------------------- |
-| SI-01 | Google Gemini API (primary LLM)                  | HTTPS/REST via official SDK                              | Agent dialogue, structured tool calls     |
-| SI-02 | Groq API (secondary LLM)                         | HTTPS/REST via official SDK                              | Failover inference, low-latency chat      |
-| SI-03 | Docker Engine (sandbox runner)                   | Docker Engine API over a local Unix socket (worker only) | Ephemeral test containers                 |
-| SI-04 | PostgreSQL 15+                                   | TCP/TLS via SQLAlchemy async + Alembic                   | Relational persistence, job table         |
+| ID    | External system                                  | Protocol                                                 | Purpose                                                                          |
+| ----- | ------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| SI-01 | Google Gemini API (primary LLM)                  | HTTPS/REST via official SDK                              | Agent dialogue, structured tool calls                                            |
+| SI-02 | Groq API (secondary LLM)                         | HTTPS/REST via official SDK                              | Failover inference, low-latency chat                                             |
+| SI-03 | Docker Engine (sandbox runner)                   | Docker Engine API over a local Unix socket (worker only) | Ephemeral test containers                                                        |
+| SI-04 | PostgreSQL 15+                                   | TCP/TLS via SQLAlchemy async + Alembic                   | Relational persistence, job table                                                |
 | SI-05 | Redis                                            | TCP via redis-py (asyncio)                               | Chat buffer, presence, rate limits, locks, worker-to-API event fan-out (Pub/Sub) |
-| SI-06 | S3-compatible object storage                     | HTTPS/S3 API                                             | Snapshot blobs, avatars, exports          |
-| SI-07 | SMTP email provider                              | SMTP over TLS (port 587)                                 | Verification, reset, notifications        |
-| SI-08 | Google Identity (OIDC) [S] / LinkedIn (OIDC) [C] | HTTPS, OAuth 2.0 authorization code + PKCE               | Federated sign-in                         |
+| SI-06 | S3-compatible object storage                     | HTTPS/S3 API                                             | Snapshot blobs, avatars, exports                                                 |
+| SI-07 | SMTP email provider                              | SMTP over TLS (port 587)                                 | Verification, reset, notifications                                               |
+| SI-08 | Google Identity (OIDC) [S] / LinkedIn (OIDC) [C] | HTTPS, OAuth 2.0 authorization code + PKCE               | Federated sign-in                                                                |
 
 - **SI-01/02 detail:** all LLM requests go through a provider adapter. Responses are validated against Pydantic schemas. Model identifiers are configuration values.
 - **SI-03 detail:** the worker creates each container from `fe-node` or `be-python` with the SF-01 – SF-04 flags, mounts snapshot files and tests read-only, and collects exit status, per-test JSON results, stdout/stderr (≤ 64 KB), duration, and peak memory.
@@ -1345,19 +1338,19 @@ Version 1 is English-only. All content shall be stored in UTF-8, and UI strings 
 
 # Appendix A: Kanban State Transition Table
 
-| #   | From                | To          | Trigger                                                      | Actor                        | Guard conditions                                  |
-| --- | ------------------- | ----------- | ------------------------------------------------------------ | ---------------------------- | ------------------------------------------------- |
-| T1  | Backlog             | To Do       | Sprint planning, or alternative-work assignment (FR-25)      | SM agent (system)            | Item is planned for the current sprint, or is a Buffer task or unblocked Backlog item selected under FR-25 |
-| T2  | To Do               | In Progress | Learner pulls ticket                                         | Learner                      | Assigned to learner; WIP < limit; not Blocked     |
-| T3  | In Progress         | To Do       | Learner un-pulls                                             | Learner                      | No open PR                                        |
-| T4  | In Progress         | Code Review | PR submitted                                                 | System                       | Latest visible run passed (FR-43)                 |
-| T5  | Code Review         | In Progress | Gate fails / changes requested / PR withdrawn / Needs Update | System / Tech Lead / Learner | FR-44, FR-46, FR-49                               |
-| T6  | Code Review         | In QA       | Approval                                                     | System                       | Gate passed; verdict Approve                      |
-| T7  | In QA               | Done        | Hidden suite passes                                          | System                       | Snapshot merged into `main`                       |
-| T8  | In QA               | In Progress | Hidden suite fails, or Needs Update after `main` advances (FR-49) | System                       | Linked Bug ticket created (hidden suite fails only) |
-| F1  | Blocked flag: set   | –           | Learner or event                                             | Learner / System             | Ticket in To Do or In Progress; reason ≥ 10 chars |
-| F2  | Blocked flag: clear | –           | Learner or blocking ticket Done                              | Learner / System             | –                                                 |
-| P1  | Any peer transition | –           | Scheduler                                                    | System                       | Authored duration elapsed in business time        |
+| #   | From                | To          | Trigger                                                           | Actor                        | Guard conditions                                                                                           |
+| --- | ------------------- | ----------- | ----------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| T1  | Backlog             | To Do       | Sprint planning, or alternative-work assignment (FR-25)           | SM agent (system)            | Item is planned for the current sprint, or is a Buffer task or unblocked Backlog item selected under FR-25 |
+| T2  | To Do               | In Progress | Learner pulls ticket                                              | Learner                      | Assigned to learner; WIP < limit; not Blocked                                                              |
+| T3  | In Progress         | To Do       | Learner un-pulls                                                  | Learner                      | No open PR                                                                                                 |
+| T4  | In Progress         | Code Review | PR submitted                                                      | System                       | Latest visible run passed (FR-43)                                                                          |
+| T5  | Code Review         | In Progress | Gate fails / changes requested / PR withdrawn / Needs Update      | System / Tech Lead / Learner | FR-44, FR-46, FR-49                                                                                        |
+| T6  | Code Review         | In QA       | Approval                                                          | System                       | Gate passed; verdict Approve                                                                               |
+| T7  | In QA               | Done        | Hidden suite passes                                               | System                       | Snapshot merged into `main`                                                                                |
+| T8  | In QA               | In Progress | Hidden suite fails, or Needs Update after `main` advances (FR-49) | System                       | Linked Bug ticket created (hidden suite fails only)                                                        |
+| F1  | Blocked flag: set   | –           | Learner or event                                                  | Learner / System             | Ticket in To Do or In Progress; reason ≥ 10 chars                                                          |
+| F2  | Blocked flag: clear | –           | Learner or blocking ticket Done                                   | Learner / System             | –                                                                                                          |
+| P1  | Any peer transition | –           | Scheduler                                                         | System                       | Authored duration elapsed in business time                                                                 |
 
 All other transitions shall be rejected.
 
@@ -1386,15 +1379,15 @@ stateDiagram-v2
 
 All metrics are computed per enrollment, on a 0–100 scale, from recorded system events only. Business-time measurements exclude paused periods.
 
-| ID   | Metric                 | Formula                                                                                                                                                          | Priority |
-| ---- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| MT-1 | **First-Pass QA Rate** | (PRs passing the hidden suite on their first QA run ÷ PRs reaching QA) × 100                                                                                     | M        |
+| ID   | Metric                 | Formula                                                                                                                                                                                                         | Priority |
+| ---- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| MT-1 | **First-Pass QA Rate** | (PRs passing the hidden suite on their first QA run ÷ PRs reaching QA) × 100                                                                                                                                    | M        |
 | MT-2 | **Review Efficiency**  | max(0, 100 − 25 × (average review rounds per merged PR − 1)), with rounds counted per FR-47(a) and (f): gate failures excluded, gate-only resubmissions included, rebase-only resubmissions (FR-47(i)) excluded | M        |
-| MT-3 | **Gate Pass Rate**     | (PR revisions passing the deterministic gate on submission ÷ total PR revisions submitted) × 100                                                                 | M        |
-| MT-4 | **On-Time Delivery**   | (learner tickets reaching Done by their soft deadline ÷ learner tickets reaching Done) × 100                                                                     | M        |
-| MT-5 | **Agile Adaptability** | Mean over events of: 0.25·Ack + 0.25·Action + 0.35·Resolve + 0.15·Comms (below)                                                                                  | M        |
-| MT-6 | **Knowledge Score**    | Mean of first-attempt knowledge-check percentages across completed sprints                                                                                       | M        |
-| MT-7 | **Participation**      | (standup prompts answered ÷ standup prompts issued) × 100                                                                                                        | S        |
+| MT-3 | **Gate Pass Rate**     | (PR revisions passing the deterministic gate on submission ÷ total PR revisions submitted) × 100                                                                                                                | M        |
+| MT-4 | **On-Time Delivery**   | (learner tickets reaching Done by their soft deadline ÷ learner tickets reaching Done) × 100                                                                                                                    | M        |
+| MT-5 | **Agile Adaptability** | Mean over events of: 0.25·Ack + 0.25·Action + 0.35·Resolve + 0.15·Comms (below)                                                                                                                                 | M        |
+| MT-6 | **Knowledge Score**    | Mean of first-attempt knowledge-check percentages across completed sprints                                                                                                                                      | M        |
+| MT-7 | **Participation**      | (standup prompts answered ÷ standup prompts issued) × 100                                                                                                                                                       | S        |
 
 **MT-5 components (per event):**
 
@@ -1402,8 +1395,7 @@ All metrics are computed per enrollment, on a 0–100 scale, from recorded syste
 - **Action (expected response):** 100 if the learner performed the event's authored expected action (e.g., flagging the dependent ticket Blocked for a Dependency Delay; pulling the incident ticket for an Outage), otherwise 0.
 - **Resolve (resolution time):** business time from the announcement until the incident ticket reaches Done. 100 if ≤ the authored target, decreasing linearly to 0 at 3 × the target.
 - **Comms (communication):** 100 if the learner posted at least one message in the incident's channel or thread before resolution, otherwise 0.
-
-The portfolio displays MT-1 – MT-6 (and MT-7 when enabled) with a published description of each formula. Mentor usage and paste telemetry (FR-88, Could) are not part of any score.
+  The portfolio displays MT-1 – MT-6 (and MT-7 when enabled) with a published description of each formula. Mentor usage and paste telemetry (FR-88, Could) are not part of any score.
 
 ---
 

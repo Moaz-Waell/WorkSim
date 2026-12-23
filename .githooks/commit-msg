@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Local guard: refuses a commit whose message contains AI attribution.
+# Enable once per clone:  git config core.hooksPath .githooks   (or: make hooks)
+set -euo pipefail
+exec bash "$(git rev-parse --show-toplevel)/.github/scripts/check-ai-attribution.sh" --message-file "$1"

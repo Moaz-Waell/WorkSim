@@ -1,0 +1,267 @@
+flowchart LR
+    %% ===================== PRIMARY ACTORS (left) =====================
+    LEARNER["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyMxNTY1QzAnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Learner"]
+    ADMIN["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyMxNTY1QzAnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Administrator"]
+    PROCTOR["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyMxNTY1QzAnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Center Proctor"]
+    RECRUITER["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyMxNTY1QzAnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Recruiter<br/>Public visitor"]
+    SCHED["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyMxNTY1QzAnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>«timer» Scheduler<br/>Simulation clock & job table"]
+
+    %% ===================== SYSTEM BOUNDARY =====================
+    subgraph SYS["WorkSim Platform · system boundary"]
+        direction TB
+
+        subgraph PA["A · Account & Access"]
+            direction TB
+            UC01(["UC-01 Register & Verify Account"])
+            UC02(["UC-02 Log In / Log Out"])
+            UC03(["UC-03 Sign In with Identity Provider"])
+            UC04(["UC-04 Reset Password"])
+            UC05(["UC-05 Manage Profile"])
+            UC06(["UC-06 Configure Shift Window"])
+            UC07(["UC-07 Export or Delete Personal Data"])
+            UC08(["UC-08 View Notifications"])
+        end
+
+        subgraph PB["B · Enrollment & Onboarding"]
+            direction TB
+            UC09(["UC-09 Browse Simulation Catalog"])
+            UC10(["UC-10 Enroll in Simulation Track"])
+            UC11(["UC-11 Complete Project Genesis Onboarding"])
+            UC12(["UC-12 View Project Docs"])
+            UC13(["UC-13 Withdraw from Enrollment"])
+        end
+
+        subgraph PC["C · Sprint & Kanban"]
+            direction TB
+            UC14(["UC-14 View Board & Sprint Progress"])
+            UC15(["UC-15 Pull or Return Ticket"])
+            UC16(["UC-16 Flag Ticket as Blocked"])
+            UC17(["UC-17 Assign Alternative Work"])
+            UC18(["UC-18 Submit Daily Standup"])
+            UC19(["UC-19 Plan Sprint"])
+            UC20(["UC-20 Progress Peer Tickets"])
+            UC21(["UC-21 Enforce Soft Deadlines"])
+            UC22(["UC-22 Take Sprint Knowledge Check"])
+            UC23(["UC-23 Close Sprint"])
+            UC24(["UC-24 Post Sprint Summary"])
+        end
+
+        subgraph PD["D · Code Workspace"]
+            direction TB
+            UC25(["UC-25 Edit Code"])
+            UC26(["UC-26 Run Visible Tests"])
+            UC27(["UC-27 Update Working Copy from main"])
+            UC28(["UC-28 Resolve File Conflicts"])
+        end
+
+        subgraph PE["E · Pull Request, Review & QA"]
+            direction TB
+            UC29(["UC-29 Submit Pull Request"])
+            UC30(["UC-30 Run Deterministic Review Gate"])
+            UC31(["UC-31 Review Pull Request"])
+            UC32(["UC-32 Address Review Comments"])
+            UC33(["UC-33 Verify in QA & Merge to main"])
+            UC34(["UC-34 File Bug Ticket"])
+            UC35(["UC-35 Re-validate Open PRs"])
+        end
+
+        subgraph PF["F · Squad Collaboration"]
+            direction TB
+            UC36(["UC-36 Chat with AI Squad"])
+            UC37(["UC-37 Ask Mentor for a Hint"])
+            UC38(["UC-38 Release Queued Messages"])
+        end
+
+        subgraph PG["G · Simulation Clock & Events"]
+            direction TB
+            UC39(["UC-39 Auto-Pause Inactive Enrollment"])
+            UC40(["UC-40 Resume Paused Enrollment"])
+            UC41(["UC-41 Declare Planned Leave"])
+            UC42(["UC-42 Inject Operational Event"])
+        end
+
+        subgraph PH["H · Portfolio"]
+            direction TB
+            UC43(["UC-43 Manage Portfolio Visibility"])
+            UC44(["UC-44 View Public Portfolio"])
+        end
+
+        subgraph PI["I · Certification (Tier-2)"]
+            direction TB
+            UC45(["UC-45 Book Center Exam"])
+            UC46(["UC-46 Conduct Proctored Exam"])
+            UC47(["UC-47 Validate Exam Code & Identity"])
+            UC48(["UC-48 Issue Signed Certificate"])
+            UC49(["UC-49 Verify Certificate"])
+        end
+
+        subgraph PJ["J · Administration"]
+            direction TB
+            UC50(["UC-50 Manage User Accounts"])
+            UC51(["UC-51 Publish Simulation Content Version"])
+            UC52(["UC-52 Manage LLM Quotas"])
+            UC53(["UC-53 Monitor Platform & Audit Log"])
+            UC54(["UC-54 Manage Centers & Proctors"])
+            UC55(["UC-55 Revoke Certificate"])
+        end
+    end
+
+    %% ===================== SECONDARY ACTORS (right) =====================
+    subgraph SQUAD["AI Squad · «system» secondary actors"]
+        direction TB
+        subgraph SHIFT["Shift-bound agents"]
+            direction TB
+            PM["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM1RTM1QjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Project Manager"]
+            PO["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM1RTM1QjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Product Owner"]
+            SM["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM1RTM1QjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Scrum Master"]
+            TL["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM1RTM1QjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Senior Tech Lead"]
+            PEER["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM1RTM1QjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Peer Developer"]
+        end
+        subgraph ALWAYS["24/7 agents"]
+            direction TB
+            QA["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM1RTM1QjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>QA Automation"]
+            MENTOR["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM1RTM1QjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Technical Mentor"]
+        end
+    end
+
+    subgraph EXT["External Systems · secondary actors"]
+        direction TB
+        EMAIL["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM2MTYxNjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Email Service<br/>SMTP"]
+        IDP["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MCcgaGVpZ2h0PSc3Nicgdmlld0JveD0nMCAwIDQwIDc2Jz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyM2MTYxNjEnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnPjxjaXJjbGUgY3g9JzIwJyBjeT0nMTEnIHI9JzknIGZpbGw9J3doaXRlJy8+PGxpbmUgeDE9JzIwJyB5MT0nMjAnIHgyPScyMCcgeTI9JzQ4Jy8+PGxpbmUgeDE9JzQnIHkxPSczMCcgeDI9JzM2JyB5Mj0nMzAnLz48bGluZSB4MT0nMjAnIHkxPSc0OCcgeDI9JzYnIHkyPSc3MicvPjxsaW5lIHgxPScyMCcgeTE9JzQ4JyB4Mj0nMzQnIHkyPSc3MicvPjwvZz48L3N2Zz4=' width='40' height='220'/><br/>Identity Provider<br/>Google / LinkedIn OIDC"]
+    end
+
+    %% ===================== PRIMARY ASSOCIATIONS =====================
+    LEARNER --- UC02
+    ADMIN --- UC02
+    PROCTOR --- UC02
+    LEARNER --- UC05
+    ADMIN --- UC05
+    PROCTOR --- UC05
+
+    LEARNER --- UC01
+    LEARNER --- UC06
+    LEARNER --- UC07
+    LEARNER --- UC08
+    LEARNER --- UC09
+    LEARNER --- UC10
+    LEARNER --- UC11
+    LEARNER --- UC12
+    LEARNER --- UC13
+    LEARNER --- UC14
+    LEARNER --- UC15
+    LEARNER --- UC16
+    LEARNER --- UC18
+    LEARNER --- UC22
+    LEARNER --- UC25
+    LEARNER --- UC26
+    LEARNER --- UC27
+    LEARNER --- UC29
+    LEARNER --- UC32
+    LEARNER --- UC36
+    LEARNER --- UC37
+    LEARNER --- UC41
+    LEARNER --- UC43
+    LEARNER --- UC45
+    LEARNER --- UC46
+
+    PROCTOR --- UC46
+
+    ADMIN --- UC50
+    ADMIN --- UC51
+    ADMIN --- UC52
+    ADMIN --- UC53
+    ADMIN --- UC54
+    ADMIN --- UC55
+
+    RECRUITER --- UC44
+    RECRUITER --- UC49
+
+    SCHED --- UC19
+    SCHED --- UC20
+    SCHED --- UC21
+    SCHED --- UC31
+    SCHED --- UC33
+    SCHED --- UC38
+    SCHED --- UC39
+    SCHED --- UC42
+
+    %% ===================== «include» (base → included) =====================
+    UC11 -.->|"«include»"| UC06
+    UC29 -.->|"«include»"| UC30
+    UC35 -.->|"«include»"| UC30
+    UC42 -.->|"«include»"| UC35
+    UC46 -.->|"«include»"| UC47
+
+    %% ===================== «extend» (extension → base) =====================
+    UC03 -.->|"«extend»"| UC02
+    UC04 -.->|"«extend»"| UC02
+    UC40 -.->|"«extend»"| UC02
+    UC17 -.->|"«extend»"| UC16
+    UC23 -.->|"«extend»"| UC22
+    UC24 -.->|"«extend»"| UC23
+    UC28 -.->|"«extend»"| UC27
+    UC34 -.->|"«extend»"| UC33
+    UC35 -.->|"«extend»"| UC33
+    UC48 -.->|"«extend»"| UC46
+
+    %% ===================== SECONDARY ASSOCIATIONS =====================
+    UC01 --- EMAIL
+    UC02 --- EMAIL
+    UC04 --- EMAIL
+    UC08 --- EMAIL
+    UC03 --- IDP
+
+    UC36 --- SQUAD
+    UC38 --- SHIFT
+    UC16 --- SM
+    UC17 --- SM
+    UC18 --- SM
+    UC19 --- SM
+    UC24 --- SM
+    UC20 --- PEER
+    UC21 --- PM
+    UC42 --- PM
+    UC42 --- PO
+    UC31 --- TL
+    UC33 --- QA
+    UC34 --- QA
+    UC37 --- MENTOR
+
+    %% Layout hint only (invisible, not a UML relationship): places UC-34 to the right of UC-33
+    %% so its «extend» arrow is short and is not routed behind UC-35
+    UC33 ~~~ UC34
+
+    %% ===================== STYLES =====================
+    classDef actor fill:transparent,stroke:none,color:#1565C0,font-size:15px,font-weight:bold
+    classDef agent fill:transparent,stroke:none,color:#5E35B1,font-size:15px,font-weight:bold
+    classDef extsys fill:transparent,stroke:none,color:#616161,font-size:15px,font-weight:bold
+    classDef must fill:#FFFFFF,stroke:#37474F,stroke-width:1.5px,color:#0D1B2A
+    classDef should fill:#FFF8E1,stroke:#F9A825,stroke-width:1.5px,color:#0D1B2A
+    classDef could fill:#FAFAFA,stroke:#9E9E9E,stroke-width:1.5px,stroke-dasharray:4 3,color:#424242
+
+    class LEARNER,ADMIN,PROCTOR,RECRUITER,SCHED actor
+    class PM,PO,SM,TL,PEER,QA,MENTOR agent
+    class EMAIL,IDP extsys
+    class UC01,UC02,UC04,UC05,UC06,UC07,UC08,UC09,UC10,UC11,UC14,UC15,UC16,UC17,UC19,UC20,UC21,UC22,UC23,UC25,UC26,UC27,UC28,UC29,UC30,UC31,UC32,UC33,UC34,UC35,UC36,UC37,UC38,UC39,UC40,UC42,UC43,UC44,UC50,UC51,UC52,UC53 must
+    class UC03,UC12,UC13,UC18 should
+    class UC24,UC41,UC45,UC46,UC47,UC48,UC49,UC54,UC55 could
+
+    style SYS fill:#FAFAFA,stroke:#263238,stroke-width:2px
+    style PA fill:#FFFFFF,stroke:#B0BEC5
+    style PB fill:#FFFFFF,stroke:#B0BEC5
+    style PC fill:#FFFFFF,stroke:#B0BEC5
+    style PD fill:#FFFFFF,stroke:#B0BEC5
+    style PE fill:#FFFFFF,stroke:#B0BEC5
+    style PF fill:#FFFFFF,stroke:#B0BEC5
+    style PG fill:#FFFFFF,stroke:#B0BEC5
+    style PH fill:#FFFFFF,stroke:#B0BEC5
+    style PI fill:#FFFFFF,stroke:#B0BEC5,stroke-dasharray:4 3
+    style PJ fill:#FFFFFF,stroke:#B0BEC5
+    style SQUAD fill:#F8F5FF,stroke:#7E57C2,stroke-width:1px
+    style SHIFT fill:#FFFFFF,stroke:#B39DDB,stroke-width:1px
+    style ALWAYS fill:#FFFFFF,stroke:#B39DDB,stroke-width:1px
+    style EXT fill:#FAFAFA,stroke:#616161,stroke-width:1.5px,stroke-dasharray:6 4
+
+    %% Dependency arrows: black, thicker, long dashes so they stay visible where Mermaid routes them
+    %% through the same corridor as solid associations (indices = «include»/«extend» edges in declaration order)
+    linkStyle 48,49,50,51,52,53,54,55,56,57,58,59,60,61,62 stroke:#000000,stroke-width:2px,stroke-dasharray:7 4

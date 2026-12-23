@@ -1,24 +1,24 @@
 # WorkSim — SDD §3: Detailed Sequence Diagrams — Phase 3–4: Sprint Board & Code Workspace
- 
+
 > Part of `claude/SDD_03_Sequence_Diagrams.md` (index: scope, catalogue, conventions D-1 – D-12, design decisions, SRS impact). Baseline: SRS v1.1 rev. g · ADR-001 – ADR-033 · SDD_04 (locked 2026-11-19) + CD-28 (`SDD_04b9_Spec_API_Layer.md`, locked 2026-11-20). Every diagram is validated with mermaid-cli 11.16.0 and the D-10 activation check.
 > **Status (2026-11-20):** Phase 3–4 refactored to UML 2.5 notation (D-8 – D-12) and delivered complete for team review: **SEQ-16 rev. 2, SEQ-17 rev. 2, SEQ-19 rev. 2, SEQ-22 rev. 2, SEQ-23 rev. 2**. The rev. 1 diagrams (locked 2026-11-15) stay the record until these are approved. Behaviour is unchanged unless a revision note says otherwise. Gap **G-5 is resolved** by I-63 (§6.6); this part also raises amendments **I-61, I-62 and I-64** (§6.6), which change no locked diagram.
- 
+
 **Notation used in this part (index §2.2).** Lifelines are `instanceName : ClassName` with the SDD_04 or CD-28 class; lifelines outside WorkSim's code are marked *external* in the mapping tables. Permanent objects (routers, services, ports, repositories, job handlers) sit in the header with dashed lifelines and no X. A Unit of Work opened by a service for one API call is ephemeral: it appears at its «create» `open()` and ends with the UML X at its «destroy» `close()` (D-11). In job-driven diagrams (SEQ-19) the handler receives the Unit of Work from the scheduler (SEQ-01), so it is drawn as a permanent lifeline, as in SEQ-02. Every synchronous call has one activation bar and every return is labelled; domain operations on an aggregate the service holds are self-calls (plain arrows, D-10). `-)` is an asynchronous message (post-commit publication, push). Numbered sections ① – ④ are separate interactions.
- 
+
 **Common entry (CD-28 R-2).** Every protected route passes `RequestGuard` (`authenticate`, `requireCsrf`, `authorize`, `throttle`) before its own work; SEQ-08 ② draws it once and this part refers to it.
- 
+
 **Ownership on ticket-, working-copy- and run-scoped routes (I-63, closes G-5).** These routes carry a ticket, working-copy or run id, not an enrollment id, so the router passes `claims.userId` and the **service** checks ownership: it reads the resource without a lock, calls `EnrollSvc.access(learnerId, resource.enrollmentId)` (a downward L3 → L2 call) and answers `NotFound` for another learner's resource; SnapshotSvc also answers `WorkspaceLocked` while onboarding is incomplete (FR-17). Only then does it open its Unit of Work and lock.
- 
+
 ---
- 
+
 ## 6. Phase 3–4 — Sprint Board & Code Workspace
- 
+
 ### SEQ-16: Pull / Return Ticket (Optimistic Move & Working-Copy Initialization)
- 
+
 **Scope:** the learner's two own transitions, T2 (To Do → In Progress) and T3 (In Progress → To Do), by drag-and-drop or the keyboard "Move to…" menu, with working-copy creation on the first pull.
- 
+
 > **rev. 2 (2026-11-20, UML 2.5 refactor; for team review):** the REST API is `kanbanRouter : KanbanRouter` (CD-28b) and the move is `KanbanSvc.moveTicket(actor, ticketId, to)` with the guards evaluated by `KanbanStateMachine` (CD-13b, I-29). Ownership is checked in the service (I-63). Locks follow ADR-033: enrollment (40) → ticket (60) up front (F-4), so "record learner activity" is `EnrollSvc.recordActivity` under a lock already held. **Changed from rev. 1:** rev. 1 drew `KanbanSvc` calling `SnapshotSvc.open_working_copy`; KanbanSvc and SnapshotSvc are both L3, and ADR-032 forbids same-level calls, so the working copy is opened by SnapshotSvc's handler of `TicketMoved` in the same Unit of Work (**I-61**). The transaction, its result and the lock ranks (CD-26 §2.7 row 10: 40 → 60 → 82 → 88) are unchanged. The response is the `TicketView`; the editor finds the working copy by ticket (SEQ-22 ①, I-62), so rev. 1's `working_copy_id` in the response is no longer needed. The open-PR check for T3 reads `BoardQuery.ticketDetail` (KanbanSvc's read port), which carries the ticket's PR status.
- 
+
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'actorLineColor': '#78909C', 'activationBorderColor': '#1565C0', 'activationBkgColor': '#E3F2FD' }, 'themeCSS': '.actor-line { stroke: #78909C !important; stroke-dasharray: 6,4 !important; } rect.actor-bottom, rect.actor-bottom + text { display: none; }'}}%%
 sequenceDiagram
@@ -37,7 +37,7 @@ sequenceDiagram
     participant codebases as codebases : CodebaseRepository
     participant eventSvc as eventSvc : EventSvc
     participant publisher as publisher : EventPublisher
- 
+
     Note over learner,publisher: ① Pull ticket · T2 To Do → In Progress · every route passes RequestGuard first (ref SEQ-08 ②)
     learner->>+web: drag card to In Progress · or keyboard "Move to…" menu
     web->>web: highlight the columns Appendix A allows · render the drop optimistically within 16 ms
@@ -105,7 +105,7 @@ sequenceDiagram
         web-->>learner: card stays in In Progress · editor can open the working copy (ref SEQ-22)
     end
     deactivate web
- 
+
     Note over learner,publisher: ② Return ticket · T3 In Progress → To Do
     learner->>+web: drag card back to To Do
     web->>web: render the drop optimistically
@@ -145,9 +145,9 @@ sequenceDiagram
     kanbanRouter-->>-web: 200 TicketView | 409 + rule | 404
     web-->>-learner: card in To Do | card back in In Progress + toast
 ```
- 
+
 **Participant mapping (D-12)**
- 
+
 | Lifeline | SDD_04 class | Home | Layer / module |
 |---|---|---|---|
 | `Learner` (actor) | Learner (human actor, SDD_02) | — | — |
@@ -165,11 +165,11 @@ sequenceDiagram
 | `eventSvc : EventSvc` | `EventSvc` «service» (L4), as the `TicketMoved` handler (I-40) | CD-26d | `app/services/handlers/events.py` |
 | `publisher : EventPublisher` | `EventPublisher` «interface» (used by `PostCommitPublisher`) | CD-25c | `app/services/ports/events.py` |
 | `uow : UnitOfWork` (two instances: pull, return) | `UnitOfWork` «interface», seen as `KanbanUnitOfWork`; EnrollSvc and the handlers join it (I-55) | CD-25c, CD-26c | `app/repositories/uow.py` |
- 
+
 Operations used: `KanbanRouter.moveTicket`; `KanbanSvc.moveTicket`; `TicketRepository.get` / `getForUpdate` / `learnerInProgressCount` / `save`; `EnrollSvc.access` (I-58) / `recordActivity`; `BoardQuery.ticketDetail`; `ClockSvc.businessNow`; `UnitOfWork.lock` / `rollback` / `commit`; `LockSet.of`; `DomainEventDispatcher.dispatch`; `EventHandler.handle`; `WorkingCopyRepository.forTicket` / `add`; `CodebaseRepository.forEnrollment`; `EventPublisher.publish`. Domain operations drawn as self-calls: `KanbanStateMachine.decide` / `apply` (which calls `Ticket.applyTransition`), `TransitionContext`, `WorkingCopy.open`, `Codebase.head`. Not SDD_04 operations: `open()` / `close()`, `Actor.learner(…)` (constructor of the actor value), the client's own drag handling, HTTP status codes.
- 
+
 **Walkthrough**
- 
+
 - **Steps 1–4 (optimistic move):** while dragging, only the columns Appendix A allows are highlighted; the drop renders immediately (SF-09). The keyboard "Move to…" menu sends the same request (UI-24). The router passes the learner from the access token as the actor.
 - **Steps 5–8 (ownership, I-63):** the ticket is read without a lock and `EnrollSvc.access` confirms that its enrollment belongs to the learner; otherwise `NotFound` (404), so ticket ids of other learners cannot be probed.
 - **Steps 9–17 (lock and context):** the Unit of Work opens and takes enrollment (40) and ticket (60) in rank order, so a second tab moving the same card waits and then re-checks. The ticket is re-read under the lock; the WIP count and the business time complete the `TransitionContext`.
@@ -178,15 +178,15 @@ Operations used: `KanbanRouter.moveTicket`; `KanbanSvc.moveTicket`; `TicketRepos
 - **Steps 26–41 (commit and working copy, I-61):** at commit, `TicketMoved` is dispatched in the same transaction. SnapshotSvc's handler looks up the ticket's working copy; on the first pull it creates one on the current `main` head with no files and `stateVersion` 0 (ADR-024), otherwise the copy is resumed unchanged (FR-36). EventSvc records an Ack / Action signal only while an operational event is open (I-40). After commit, `card.moved` is published so other open tabs update (ADR-020).
 - **Steps 42–47 (result):** the Unit of Work is closed (X). 200 with the `TicketView`, or 409 with the violated rule and 404 for a foreign ticket; on an error the client returns the card to its origin column and shows a toast naming the rule (UI-23).
 - **Steps 48–79 (return, T3, ②):** the same pattern; the guard is `AllOf(OwnershipGuard, NoOpenPrGuard)`, fed by the ticket's PR status from `BoardQuery.ticketDetail`. With an open PR (a revision not merged or withdrawn) the move is refused. SnapshotSvc's handler ignores T3, so the working copy is kept and the next pull resumes the same code.
- 
+
 **Design notes**
- 
+
 - The client's highlighting is a convenience only. The server re-checks every Appendix A guard inside the transaction (FR-22).
 - Creating a working copy writes one small row and copies no files: it records the base revision; files are added as the learner changes them (ADR-024).
 - Lock order (ADR-033, CD-26 §2.7 rows 10–11): enrollment 40 → ticket 60 → working copy 82 (handler insert) → event instance 88 (EventSvc signal, only while an event is open).
- 
+
 **Traceability**
- 
+
 | Element | Requirements | ADRs / design |
 |---|---|---|
 | Transitions T2 / T3 and their guards | FR-22, App. A T2/T3 | ADR-002, CD-13b, I-29 |
@@ -197,15 +197,15 @@ Operations used: `KanbanRouter.moveTicket`; `KanbanSvc.moveTicket`; `TicketRepos
 | Activity for auto-pause | FR-69 | ADR-004 |
 | Ownership by the service | FR-09 | CD-28 R-3, I-63 |
 | Classes, Unit of Work, events, lock order | — | ADR-031 – ADR-033 (CD-13a/b, CD-14a/b, CD-25c, CD-26b – d, CD-28b) |
- 
+
 ---
- 
+
 ### SEQ-17: Flag Blocked & Alternative-Work Guarantee (SM Buffer Task Assignment)
- 
+
 **Scope:** setting and clearing the Blocked flag, the Scrum Master's acknowledgement, and the FR-25 guarantee that the learner always gets unblocked work within one business hour.
- 
+
 > **rev. 2 (2026-11-20, UML 2.5 refactor; for team review):** the REST API is `kanbanRouter : KanbanRouter`; flag and clear are `KanbanSvc.flagBlocked` / `clearFlag` with the F1 / F2 invariants in `Ticket.flag()` / `clearFlag()` and `BlockedFlag` (CD-13a). The two jobs are inserted by KanbanSvc through `JobScheduling`; `assign_alternative_work` uses `ensurePending` (one pending per enrollment, as rev. 1). The acknowledgement and the guarantee are the CD-18b handlers `SmAcknowledgeBlockerHandler` and `AssignAlternativeWorkHandler`. **Changed from rev. 1:** rev. 1 drew KanbanSvc calling the orchestrator; services never call `agents/` (ADR-032), so the handler sequences the steps: it asks `KanbanSvc.alternativeWorkCandidates` (re-check + candidate list), runs the SM turn, whose `assign_buffer_task` tool executes `KanbanSvc.moveTicket` as the agent (T1, App. A rev. e), and then calls `KanbanSvc.assignAlternativeWork` as the deterministic guarantee, which returns the ticket it assigned, if any; a deterministic assignment is announced with `ChatSvc.postSystemCard` (**I-64**). Status codes follow the CD-28 `ErrorMapper`: a reason under 10 characters is 422 (value object `BlockedReason`, R-4), a rule violation 409, a foreign ticket 404 (rev. 1 drew 422 for every refusal).
- 
+
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'actorLineColor': '#78909C', 'activationBorderColor': '#1565C0', 'activationBkgColor': '#E3F2FD' }, 'themeCSS': '.actor-line { stroke: #78909C !important; stroke-dasharray: 6,4 !important; } rect.actor-bottom, rect.actor-bottom + text { display: none; }'}}%%
 sequenceDiagram
@@ -227,7 +227,7 @@ sequenceDiagram
     participant orch as orch : AgentOrchestrator
     participant tool as tool : AgentTool
     participant chatSvc as chatSvc : ChatSvc
- 
+
     Note over learner,chatSvc: ① Flag as Blocked · F1 · every route passes RequestGuard first (ref SEQ-08 ②)
     learner->>+web: Flag as Blocked · reason with live count (min 10 chars) + optional blocking ticket
     web->>+kanbanRouter: flagBlocked(ticketId, body) · POST /api/tickets/{id}/flag + X-CSRF-Token [HTTPS]
@@ -283,12 +283,12 @@ sequenceDiagram
     kanbanSvc-->>-kanbanRouter: None | RuleViolation | NotFound
     kanbanRouter-->>-web: 200 TicketView | 422 | 409 + rule | 404
     web-->>-learner: Blocked badge | inline error naming the rule (UI-25)
- 
+
     Note over learner,chatSvc: ② Scrum Master acknowledges · job sm_acknowledge_blocker claimed (ref SEQ-01)
     ackHandler->>+orch: runTurn(scheduled · Scrum Master · blocker raised)
     Note over orch,chatSvc: ref SEQ-03 · tool acknowledge_blocker → ChatSvc · in-character reply in #35;general (FR-24)
     orch-->>-ackHandler: TurnResult · message.created published after the job commits (ref SEQ-01)
- 
+
     Note over learner,chatSvc: ③ Alternative-work guarantee · FR-25 · job assign_alternative_work claimed (ref SEQ-01), due within 1 business hour
     altHandler->>+kanbanSvc: alternativeWorkCandidates(enrollmentId) (I-64)
     kanbanSvc-->>-altHandler: list of TicketId · Buffer tasks of the current sprint first, then unblocked Backlog items · empty if not all Blocked
@@ -314,7 +314,7 @@ sequenceDiagram
         altHandler->>+job: complete(leaseToken, now)
         job-->>-altHandler: done · commit and post-commit card.moved + message.created (ref SEQ-01)
     end
- 
+
     Note over learner,chatSvc: ④ Clear the flag · F2 by the learner
     learner->>+web: Clear the Blocked flag
     web->>+kanbanRouter: clearFlag(ticketId) · DELETE /api/tickets/{id}/flag + X-CSRF-Token [HTTPS]
@@ -346,9 +346,9 @@ sequenceDiagram
     web-->>-learner: badge removed
     Note over kanbanSvc,tickets: Automatic clearing when the blocking ticket reaches Done · SEQ-19 (peer) and SEQ-30 (learner)
 ```
- 
+
 **Participant mapping (D-12)**
- 
+
 | Lifeline | SDD_04 class | Home | Layer / module |
 |---|---|---|---|
 | `Learner` (actor) | Learner (human actor, SDD_02) | — | — |
@@ -369,11 +369,11 @@ sequenceDiagram
 | `tool : AgentTool` | `AgentTool` «interface», realized by `AssignBufferTaskTool` | CD-17c | `app/agents/tools/` |
 | `chatSvc : ChatSvc` | `ChatSvc` «service» (L3) | CD-26c | `app/services/chat.py` |
 | `uow : UnitOfWork` (two instances: flag, clear) | `UnitOfWork` «interface», seen as `KanbanUnitOfWork` | CD-25c, CD-26c | `app/repositories/uow.py` |
- 
+
 Operations used: `KanbanRouter.flagBlocked` / `clearFlag`; `KanbanSvc.flagBlocked` / `clearFlag` / `moveTicket` / `alternativeWorkCandidates` (I-64) / `assignAlternativeWork` (I-64 return type); `TicketRepository.get` / `getForUpdate` / `save` / `forSprint`; `EnrollSvc.access` / `recordActivity`; `ClockSvc.businessNow` / `shiftState` / `nextShiftStart`; `JobScheduling.add` / `ensurePending`; `UnitOfWork.lock` / `rollback` / `commit`; `DomainEventDispatcher.dispatch`; `EventHandler.handle`; `EventPublisher.publish`; `AgentOrchestrator.runTurn`; `AgentTool.execute`; `ChatSvc.postSystemCard`; `Job.cancel` / `complete`. Domain operations as self-calls or in labels: `BlockedReason` construction (router, R-4), `Ticket.flag` / `clearFlag`, `Job.schedule`, `Actor.agent(…)`. Not SDD_04 operations: `open()` / `close()`, HTTP status codes. The tool `acknowledge_blocker` and the turn internals are SEQ-03.
- 
+
 **Walkthrough**
- 
+
 - **Steps 1–3 (request):** the dialog shows a live character count; the router builds `BlockedReason`, so a reason under 10 characters is a 422 before any service runs (UI-25, R-4).
 - **Steps 4–8 (ownership):** as in SEQ-16, the service reads the ticket and checks it with `EnrollSvc.access` (I-63).
 - **Steps 9–20 (lock and validate):** enrollment (40) → ticket (60). An optional blocking ticket is read and must belong to the same enrollment. `Ticket.flag` enforces F1: the learner's own ticket, in To Do or In Progress, not blocked by itself (FR-24). A violation rolls back (409).
@@ -385,15 +385,15 @@ Operations used: `KanbanRouter.flagBlocked` / `clearFlag`; `KanbanSvc.flagBlocke
 - **Steps 58–61 (deterministic guarantee):** `assignAlternativeWork` re-checks under the ticket locks. If the turn already assigned work it returns none; if the LLM failed, fell back or proposed an invalid id, it moves the first candidate by T1 and returns it, and the handler posts the SM fallback card in #general. FR-25 is a Must, so it never depends on the LLM.
 - **Steps 62–63 (done):** the job completes; the handler's commit publishes `card.moved` and `message.created` (ref SEQ-01). The job is due now (on shift) or at the next shift start, which meets "within the next business hour".
 - **Steps 64–89 (clear, ④):** the learner can clear the flag at any time (F2): same ownership and lock pattern, `Ticket.clearFlag` appends `flag_cleared`, the action counts as activity, and `ticket.unblocked` is published after commit. Automatic clearing when the blocking ticket reaches Done happens in SEQ-19 (peer ticket) and SEQ-30 (learner ticket).
- 
+
 **Design notes**
- 
+
 - Buffer tasks come first because pulling a future-sprint story early would change the sprint's scope. Every authored sprint contains at least one Buffer task (FR-25, `PublicationPolicy`), so the candidate list is never empty while all work is Blocked.
 - One Unit of Work covers the whole `assign_alternative_work` job (SEQ-01): the LLM call runs before any lock is taken; the tool's move and the deterministic assignment then lock tickets (60) and the job row last (100), CD-26 §2.7 row 13.
 - Lock order of the flag transaction (row 12): enrollment 40 → ticket 60 → event instance 88 (signal) → jobs 100.
- 
+
 **Traceability**
- 
+
 | Element | Requirements | ADRs / design |
 |---|---|---|
 | Blocked flag set / clear, reason ≥ 10 chars, SM notified | FR-24, UI-25, App. A F1/F2 | ADR-002, CD-13a |
@@ -403,15 +403,15 @@ Operations used: `KanbanRouter.flagBlocked` / `clearFlag`; `KanbanSvc.flagBlocke
 | Backlog → To Do outside planning | App. A T1 (rev. e) | P-6 |
 | Jobs, idempotent re-check, coalescing | FR-68 | ADR-012, ADR-023 |
 | Classes, handlers, lock order | — | ADR-031 – ADR-033 (CD-13a, CD-17b/c, CD-18a/b, CD-25c, CD-26b – d, CD-28b) |
- 
+
 ---
- 
+
 ### SEQ-19: Peer Ticket Progression (Scheduler-driven, Done Auto-unblock)
- 
+
 **Scope:** one step of a peer developer's ticket along its authored path, including the follow-up job, the peer's status post, and the automatic clearing of learner flags when the peer ticket reaches Done.
- 
+
 > **rev. 2 (2026-11-20, UML 2.5 refactor; for team review):** the worker is drawn as `PeerProgressHandler` (CD-18b) calling `KanbanSvc.progressPeer`; P1 runs through `KanbanStateMachine` with `PeerScheduleGuard`. The tickets the step may change (the peer ticket and the learner tickets Blocked by it) are locked up front through `KanbanSvc.lockScope` in ascending id order (I-56, F-6). The auto-unblock is KanbanSvc's own `TicketDone` handler (index §3.2), which runs at the handler's commit and notifies through `NotifySvc.notify`. **Changed from rev. 1:** rev. 1 drew KanbanSvc setting the job to suspended; the job is the handler's, so `progressPeer` returns a `PeerStepResult` (`moved` · `unchanged` · `held`) and the handler calls `job.suspend()` or `job.complete()` (**I-64**). Behaviour is unchanged.
- 
+
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'actorLineColor': '#78909C', 'activationBorderColor': '#1565C0', 'activationBkgColor': '#E3F2FD' }, 'themeCSS': '.actor-line { stroke: #78909C !important; stroke-dasharray: 6,4 !important; } rect.actor-bottom, rect.actor-bottom + text { display: none; }'}}%%
 sequenceDiagram
@@ -428,7 +428,7 @@ sequenceDiagram
     participant publisher as publisher : EventPublisher
     participant statusHandler as statusHandler : PeerStatusPostHandler
     participant orch as orch : AgentOrchestrator
- 
+
     Note over progressHandler,orch: ref SEQ-01 · job peer_progress(ticket, from) became due · its due time was computed in business time,<br/>so it falls inside the learner's shift · a Paused enrollment suspends it before handle() runs
     progressHandler->>+kanbanSvc: progressPeer(ticketId, from)
     kanbanSvc->>kanbanSvc: lockScope(ticketId) · the peer ticket + learner tickets Blocked by it (I-56)
@@ -466,7 +466,7 @@ sequenceDiagram
         progressHandler->>+job: complete(leaseToken, now)
         job-->>-progressHandler: done
     end
- 
+
     progressHandler->>+uow: commit()
     uow->>+dispatcher: dispatch([TicketMoved, TicketDone], uow)
     opt peer ticket reached Done
@@ -486,7 +486,7 @@ sequenceDiagram
     Note over uow,job: job row saved WHERE lease_token = mine in the same commit (ref SEQ-01)
     uow-)publisher: publish(card.moved, ticket.unblocked, notification.created → enrollment:{id}) · post-commit
     uow-->>-progressHandler: committed | LeaseLost → rollback
- 
+
     opt peer_status_post job claimed later (ref SEQ-01)
         statusHandler->>+orch: runTurn(scheduled · Peer Developer · milestone)
         Note over orch: ref SEQ-03 · tool post_status → ChatSvc · message in #35;dev-team · the tool cannot move cards
@@ -494,9 +494,9 @@ sequenceDiagram
     end
     Note over progressHandler,orch: Peer cards move only through this job, never from LLM output (FR-26).
 ```
- 
+
 **Participant mapping (D-12)**
- 
+
 | Lifeline | SDD_04 class | Home | Layer / module |
 |---|---|---|---|
 | `progressHandler : PeerProgressHandler` | `PeerProgressHandler` (subclass of `JobHandler`, row `peer_progress`) | CD-18b | `app/workers/handlers/` |
@@ -511,11 +511,11 @@ sequenceDiagram
 | `publisher : EventPublisher` | `EventPublisher` «interface» | CD-25c | `app/services/ports/events.py` |
 | `statusHandler : PeerStatusPostHandler` | `PeerStatusPostHandler` (subclass of `JobHandler`, row `peer_status_post`) | CD-18b | `app/workers/handlers/` |
 | `orch : AgentOrchestrator` | `AgentOrchestrator` «service · facade» | CD-17b | `app/agents/orchestrator.py` |
- 
+
 Operations used: `KanbanSvc.progressPeer` (I-64 return type) / `lockScope` (self-call); `UnitOfWork.lock` / `commit`; `TicketRepository.getForUpdate` / `save` / `blockedBy`; `ClockSvc.businessNow` / `dueAfter`; `JobScheduling.add`; `Job.suspend` / `complete`; `DomainEventDispatcher.dispatch`; `EventHandler.handle`; `NotifySvc.notify`; `EventPublisher.publish`; `AgentOrchestrator.runTurn`. Domain operations as self-calls or in labels: `KanbanStateMachine.apply` (P1), `Ticket.clearFlag`, `Job.schedule`. Not drawn as messages: the conditional job save at commit (ref SEQ-01) and the turn internals (ref SEQ-03).
- 
+
 **Walkthrough**
- 
+
 - **Steps 1–6 (lock scope):** each `peer_progress` job names the column the peer ticket should leave. KanbanSvc computes the lock scope (the peer ticket plus the learner tickets Blocked by it) and locks it in ascending id order (rank 60), then re-reads the peer ticket.
 - **Guards (no step):** a ticket already elsewhere means the step was applied: no change (idempotent, ADR-023). A ticket held by an active event (Upstream Dependency Delay) is not moved; SEQ-40 releases it. A Paused enrollment suspends the job before `handle()` runs (SEQ-01).
 - **Steps 7–11 (advance):** the peer card moves one authored column (P1, `PeerScheduleGuard`), which appends the activity and raises `TicketMoved`, and `TicketDone` when the new column is Done.
@@ -525,14 +525,14 @@ Operations used: `KanbanSvc.progressPeer` (I-64 return type) / `lockScope` (self
 - **Steps 23–34 (auto-unblock):** at commit, `TicketDone` reaches KanbanSvc's handler: every learner ticket Blocked by this ticket is cleared by the system (F2, activity "dependency done") and the learner is notified (FR-24, FR-105). The handler also ensures the `sprint_gate_check` job (index §3.2, ref SEQ-43); EventSvc (incident tickets only) and MetricsSvc handlers run in the same round.
 - **Steps 35–36 (commit):** the job row is saved on its lease token in the same commit (ref SEQ-01); `card.moved`, `ticket.unblocked` and `notification.created` are published after commit; a lost lease rolls everything back.
 - **Steps 37–38 (status post «S»):** a separate scheduled Peer Developer turn posts in #dev-team through `post_status` (ref SEQ-03). The tool can only post text: peer cards move only through this job, never from LLM output (FR-26).
- 
+
 **Design notes**
- 
+
 - Clearing a flag here can make a pending `assign_alternative_work` job unnecessary; that job cancels itself when its re-check finds unblocked work (SEQ-17 ③).
 - Lock order (CD-26 §2.7 row 14): tickets 60 (ascending ids, F-6) → notification insert → job 100.
- 
+
 **Traceability**
- 
+
 | Element | Requirements | ADRs / design |
 |---|---|---|
 | Scheduler-only peer movement in business time | FR-26, App. A P1, FR-64 | ADR-012, ADR-028 |
@@ -541,15 +541,15 @@ Operations used: `KanbanSvc.progressPeer` (I-64 return type) / `lockScope` (self
 | Event hold and pause | FR-69, FR-72 | ADR-004, ADR-013 |
 | Idempotent, leased jobs | FR-68, NFR-08 | ADR-023, I-64 |
 | Lock scope | — | ADR-033, I-56 (CD-13a/b, CD-18a/b, CD-22, CD-25c, CD-26b/c) |
- 
+
 ---
- 
+
 ### SEQ-22: Edit Code (Autosave to PostgreSQL, Restore & Stale-Save Detection)
- 
+
 **Scope:** opening and restoring a working copy, autosaving each file to PostgreSQL, and resolving a save from an older tab. *Promoted from the Extended set to Core on 2026-11-15.*
- 
+
 > **rev. 2 (2026-11-20, UML 2.5 refactor; for team review):** the REST API is `workspaceRouter : WorkspaceRouter` (CD-28b). The save is `SnapshotSvc.saveFile(SaveFile)` → `WorkingCopy.saveFile(…)` with `RepoLimits` and `StaleSaveCheck` (CD-14b); in SQL it stays the conditional `UPDATE … WHERE revision = expected` (optimistic offline lock). Ownership and the workspace gate are checked by the service (I-63; the `SaveFile` command carries the learner id). **Added operations (I-62):** opening by ticket (`WorkspaceRouter.openWorkingCopy` → `SnapshotSvc.workingCopyView`), "Reload latest" (`file` → `fileView`) and paste telemetry «C» (`recordPaste`), which rev. 1 drew as plain REST calls with no service operation in SDD_04. The read-only and size refusals map to 403 and 413 through `ErrorMapper` (I-62). Behaviour is unchanged.
- 
+
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'actorLineColor': '#78909C', 'activationBorderColor': '#1565C0', 'activationBkgColor': '#E3F2FD' }, 'themeCSS': '.actor-line { stroke: #78909C !important; stroke-dasharray: 6,4 !important; } rect.actor-bottom, rect.actor-bottom + text { display: none; }'}}%%
 sequenceDiagram
@@ -563,7 +563,7 @@ sequenceDiagram
     participant codebases as codebases : CodebaseRepository
     participant objects as objects : ObjectStore
     participant pastes as pastes : PasteLog
- 
+
     Note over learner,pastes: ① Open or restore · every route passes RequestGuard first (ref SEQ-08 ②)
     learner->>+web: open the ticket in the editor · or reload the page
     web->>+workspaceRouter: openWorkingCopy(ticketId) · GET /api/tickets/{id}/working-copy [HTTPS]
@@ -587,7 +587,7 @@ sequenceDiagram
     snapshotSvc-->>-workspaceRouter: WorkingCopyView | NotFound | WorkspaceLocked
     workspaceRouter-->>-web: 200 file tree, contents, per-file revisions, read-only flags | 404 | 403
     web-->>-learner: editor restored at the last saved state · indicator "Saved" · read-only files locked (UI-30)
- 
+
     Note over learner,pastes: ② Autosave · 2 s after the last change or when the editor loses focus
     learner->>+web: type in a file
     web->>web: indicator "Unsaved" · debounce 2 s or blur · then "Saving"
@@ -641,7 +641,7 @@ sequenceDiagram
         web-->>learner: error-catalog message (NFR-22)
     end
     deactivate web
- 
+
     Note over learner,pastes: ③ Paste telemetry «C» · paste of more than 200 characters (FR-88)
     opt paste over 200 characters
         web->>+workspaceRouter: recordPaste(copyId, body = path, charCount) · POST /api/working-copies/{id}/pastes [HTTPS]
@@ -658,9 +658,9 @@ sequenceDiagram
         workspaceRouter-->>-web: 204
     end
 ```
- 
+
 **Participant mapping (D-12)**
- 
+
 | Lifeline | SDD_04 class | Home | Layer / module |
 |---|---|---|---|
 | `Learner` (actor) | Learner (human actor, SDD_02) | — | — |
@@ -673,11 +673,11 @@ sequenceDiagram
 | `objects : ObjectStore` | `ObjectStore` «interface» (realized by `S3ObjectStore`) | CD-25a | `app/services/ports/object_store.py` |
 | `pastes : PasteLog` «C» | `PasteLog` «interface» (`SnapshotUnitOfWork.pastes`) | CD-14b | `app/repositories/` |
 | `uow : UnitOfWork` (two instances: save, paste) | `UnitOfWork` «interface», seen as `SnapshotUnitOfWork` | CD-25c, CD-26c | `app/repositories/uow.py` |
- 
+
 Operations used: `WorkspaceRouter.openWorkingCopy` / `saveFile` / `file` / `recordPaste` (I-62); `SnapshotSvc.workingCopyView` / `fileView` / `recordPaste` (I-62) / `saveFile`; `WorkingCopyRepository.forTicket` / `get` / `getForUpdate` / `save`; `EnrollSvc.access` / `recordActivity`; `CodebaseRepository.revision`; `ObjectStore.get`; `BlobRef.objectKey`; `PasteLog.append`; `UnitOfWork.lock` / `rollback` / `commit`. Domain operations as self-calls: `WorkingCopy.saveFile` (with `RepoLimits.checkFile` and `StaleSaveCheck.check`), the overlay of changed files on the base manifest. Not SDD_04 operations: `open()` / `close()`, the client's debounce and dialog, HTTP status codes.
- 
+
 **Walkthrough**
- 
+
 - **Steps 1–15 (open or restore, ①):** the editor opens a ticket's working copy by ticket id (one copy per ticket). After the ownership and workspace check (I-63), the base `main` revision's manifest is read and the files the learner has not changed are read from S3; they are immutable and cached per revision. Changed files override base files, so a reload restores the last saved state (FR-37). Read-only files are flagged so the editor locks them (UI-30).
 - **Steps 16–23 (save request, ②):** the client saves 2 s after the last keystroke or when the editor loses focus and shows Unsaved → Saving → Saved (FR-37, UI-09). The command carries the file revision the client edited from. Ownership is checked before any lock.
 - **Steps 24–32 (lock and rules):** enrollment (40) → working copy (82). Paths on the pinned track's read-only list are refused; `RepoLimits` refuses a file over 1 MB, more than 200 files or a repository over 10 MB (SF-08); both roll back (403, 413).
@@ -685,15 +685,15 @@ Operations used: `WorkspaceRouter.openWorkingCopy` / `saveFile` / `file` / `reco
 - **Steps 41–44 (response):** close (X); 200 with the new revision, 409 `StaleSave`, 403, 413 or 404.
 - **Steps 45–51 (stale dialog):** the dialog offers "Reload latest" or "Overwrite" and shows when and from which session the newer version was saved (UI-33). Reload reads the current file through `fileView`; Overwrite resends the content against the current revision through the same transaction.
 - **Steps 52–61 (paste telemetry «C», ③):** pastes over 200 characters are appended to the paste log per working copy (FR-88); insert only, no lock.
- 
+
 **Design notes**
- 
+
 - A file the learner has never changed has no row; its first save creates the row (revision 1) under the same rule (`expected` absent = revision 0).
 - **Storage layout (ADR-024):** one row per modified file in `working_copy_files`; each autosave updates one small row.
 - Lock order (CD-26 §2.7 row 15): enrollment 40 → working copy 82.
- 
+
 **Traceability**
- 
+
 | Element | Requirements | ADRs / design |
 |---|---|---|
 | Editor, read-only files | FR-34, UI-30 | I-62 |
@@ -705,15 +705,15 @@ Operations used: `WorkspaceRouter.openWorkingCopy` / `saveFile` / `file` / `reco
 | Activity for auto-pause | FR-69 | ADR-004 |
 | Paste telemetry | FR-88 [C] | I-62 |
 | Classes and lock order | — | ADR-031 – ADR-033 (CD-14a/b, CD-25a/c, CD-26c, CD-28b) |
- 
+
 ---
- 
+
 ### SEQ-23: Run Visible Tests (Rate Limit, PostgreSQL Job Queue, Sandbox Execution)
- 
+
 **Scope:** from the Run Tests click to the console result, including the rolling rate limit, the queue position and the rule that decides whether Submit PR becomes available.
- 
+
 > **rev. 2 (2026-11-20, UML 2.5 refactor; for team review):** the REST API is `workspaceRouter : WorkspaceRouter`; the rate limit is `RateLimiter.hit(visible_runs, …)` (CD-25a; the Redis Lua script is inside `RedisRateLimiter`); the run is a `VisibleTestRun` with frozen `RunFile`s (CD-15a) and the job a `visible_run` row (ADR-021). Polling uses the I-58 query `SnapshotSvc.runStatus`; the result is `SnapshotSvc.recordRun` called by `SandboxRunHandler` (SEQ-02), with the Submit PR rule as `WorkingCopy.recordPassingRun` (CD-14b). **Changed from rev. 1:** rev. 1 published `run.started` from the worker before anything was committed; ADR-020 and CD-25c publish only after a commit, so the "Running" state is read by the existing 2 s poll from the committed claim of the job (SEQ-01) instead of a push. The learner still sees Queued → Running → result. The final result is still pushed (`test_run.completed`).
- 
+
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'actorLineColor': '#78909C', 'activationBorderColor': '#1565C0', 'activationBkgColor': '#E3F2FD' }, 'themeCSS': '.actor-line { stroke: #78909C !important; stroke-dasharray: 6,4 !important; } rect.actor-bottom, rect.actor-bottom + text { display: none; }'}}%%
 sequenceDiagram
@@ -731,7 +731,7 @@ sequenceDiagram
     participant publisher as publisher : EventPublisher
     participant redis as redis : RedisPubSub
     participant gateway as gateway : WebSocketGateway
- 
+
     Note over learner,gateway: ① Request a run · every route passes RequestGuard first (ref SEQ-08 ②)
     learner->>+web: Run Tests · button or Ctrl / ⌘ + Enter
     web->>web: flush any pending autosave first (ref SEQ-22 ②)
@@ -773,7 +773,7 @@ sequenceDiagram
         web-->>learner: Run Tests disabled with a countdown (UI-34)
     else 202
         web-->>learner: "Queued #35;n" and runs left in the window
- 
+
         Note over learner,gateway: ② Waiting · poll every 2 s while Queued or Running
         loop every 2 s until the run is terminal or test_run.completed arrives
             web->>+workspaceRouter: runStatus(runId) · GET /api/runs/{id} [HTTPS]
@@ -785,7 +785,7 @@ sequenceDiagram
             workspaceRouter-->>-web: 200
             web-->>learner: "Queued #35;n" | "Running" with elapsed time
         end
- 
+
         Note over learner,gateway: ③ Execution and result · ref SEQ-01 claim (≤ 10 containers) and SEQ-02 container run
         sandboxHandler->>+snapshotSvc: recordRun(runId, envelope) · inside the SEQ-02 result transaction
         snapshotSvc->>+runs: get(runId)
@@ -814,9 +814,9 @@ sequenceDiagram
     end
     deactivate web
 ```
- 
+
 **Participant mapping (D-12)**
- 
+
 | Lifeline | SDD_04 class | Home | Layer / module |
 |---|---|---|---|
 | `Learner` (actor) | Learner (human actor, SDD_02) | — | — |
@@ -833,11 +833,11 @@ sequenceDiagram
 | `redis : RedisPubSub` | *external* runtime: Redis 7 Pub/Sub | — | RESP · TCP 6379 |
 | `gateway : WebSocketGateway` | `WebSocketGateway` «boundary» (`onEvent`) | CD-28a | `app/api/ws/gateway.py` |
 | `uow : UnitOfWork` (enqueue) | `UnitOfWork` «interface», seen as `SnapshotUnitOfWork` | CD-25c, CD-26c | `app/repositories/uow.py` |
- 
+
 Operations used: `WorkspaceRouter.runVisibleTests` / `runStatus`; `SnapshotSvc.requestVisibleRun` / `runStatus` (I-58) / `recordRun`; `WorkingCopyRepository.get` / `getForUpdate` / `save`; `EnrollSvc.access` / `recordActivity`; `RateLimiter.hit`; `SandboxRunRepository.add` / `get` / `getForUpdate` / `save`; `JobScheduling.add` / `queuePosition`; `UnitOfWork.lock` / `commit`; `EventPublisher.publish`. Domain operations as self-calls: `VisibleTestRun` construction, `SandboxRun.complete`, `WorkingCopy.recordPassingRun`; the queue position read through `QueuePositionQuery` (CD-18a) is inside `runStatus`. Not SDD_04 operations: `open()` / `close()`, the Redis delivery and WSS frame (`WebSocketGateway.onEvent`, SEQ-05), HTTP status codes.
- 
+
 **Walkthrough**
- 
+
 - **Steps 1–3 (flush first):** any pending autosave is flushed first, so the run tests exactly what the learner sees.
 - **Steps 4–10 (ownership and rate limit):** after the ownership check (I-63), `RateLimiter.hit(visible_runs)` applies 20 runs per learner per rolling 10 minutes in one atomic step (FR-40). At the limit the result is `RateLimited` with the retry time.
 - **Steps 11–27 (enqueue):** enrollment (40) → working copy (82). The `VisibleTestRun` is created as Queued with the copy's current `stateVersion` and a frozen copy of the changed files, so edits made while the run waits cannot change what is tested. The action is learner activity (FR-69); the `visible_run` job is due now in the unified table (ADR-021) and its queue position is an ordered count over the same table (FR-68). Commit, close (X).
@@ -845,14 +845,14 @@ Operations used: `WorkspaceRouter.runVisibleTests` / `runStatus`; `SnapshotSvc.r
 - **Steps 32–39 (waiting, ②):** the client polls the run every 2 s: "Queued #n" while waiting, "Running" with elapsed time once the worker has claimed the job (its committed `running` status). One indexed query per poll is cheaper than broadcasting position changes to every waiting learner.
 - **Steps 40–53 (result, ③):** the worker claims the job when one of the 10 container slots is free (NFR-05) and runs SEQ-02. In the result transaction `recordRun` reads the run, then locks the working copy (82) before the run (84), completes the run and applies the Submit PR rule: Submit PR is enabled only if the run passed **and** its `stateVersion` still equals the copy's current one (FR-43); a pass on code changed since the request does not count.
 - **Steps 54–57 (push):** after the handler's commit, `test_run.completed` goes through Redis and the gateway to the browser (ADR-020): per-test results, stack traces, duration and the terminal status (FR-41, UI-35), with icons plus text labels and the truncation notice when output was cut at 64 KB; the Submit PR state is updated (UI-36).
- 
+
 **Design notes**
- 
+
 - The rate-limit hit happens before the transaction; a request that then fails still counts toward the window, which errs on the safe side for NFR-05.
 - Lock order: enqueue enrollment 40 → working copy 82 → job insert (row 16); result working copy 82 → run 84 → job 100 (row 3, SEQ-02).
- 
+
 **Traceability**
- 
+
 | Element | Requirements | ADRs / design |
 |---|---|---|
 | Run Tests on the current working copy | FR-39, UI-34 | ADR-024 |
@@ -864,22 +864,22 @@ Operations used: `WorkspaceRouter.runVisibleTests` / `runStatus`; `SnapshotSvc.r
 | Post-commit live push only | FR-62, NFR-02 | ADR-020, CD-25c |
 | Activity for auto-pause | FR-69 | ADR-004 |
 | Classes and lock order | — | ADR-031 – ADR-033 (CD-14b, CD-15a, CD-18a/b, CD-25a/c, CD-26c, CD-28a/b) |
- 
+
 ---
- 
+
 ## 6.6 Amendments Raised by Phase 3–4 (I-61 – I-64, for team confirmation)
- 
+
 As with I-53 and I-57 – I-60, the amendments are stated here, in CD-28 §6 and in the SDD_04 index §11; the locked SDD_04b3, SDD_04b4 and SDD_04b8 text is left as is.
- 
+
 | # | Amendment | Why | SDD_04 signature / text sync |
 |---|---|---|---|
 | I-61 | **Working copy opened by an event.** SnapshotSvc registers a `TicketMoved` handler: on T2 of a learner-owned ticket it calls `openWorkingCopy(ticketId)` in the move's Unit of Work (create on the first pull, otherwise resume); it ignores every other move. | SEQ-16 rev. 1 drew KanbanSvc → SnapshotSvc, a same-level call that ADR-032 forbids; CD-26c gave `openWorkingCopy` no caller. One transaction and the lock ranks of CD-26 §2.7 row 10 are kept. | Index §3.2: new row `TicketMoved` (KanbanSvc, L3) → SnapshotSvc (L3); CD-26 §2.5 SnapshotSvc handlers: + `TicketMoved` → open working copy. |
 | I-62 | **Workspace reads and paste telemetry.** Query operations (no lock, I-58 style): `SnapshotSvc.workingCopyView(learnerId, ticketId) WorkingCopyView` and `fileView(learnerId, copyId, path) FileView`; command `recordPaste(learnerId, copyId, path, charCount) None` «C». Routes: `WorkspaceRouter.openWorkingCopy(ticketId)` GET `/api/tickets/{id}/working-copy`, `file(copyId, path)` GET `/api/working-copies/{id}/files?path=`, `recordPaste(copyId, body)` «C» POST `/api/working-copies/{id}/pastes`. `ErrorMapper` gains `ReadOnlyFile` → 403 and `RepoLimitExceeded` → 413. | SEQ-22 rev. 1 restored, reloaded and logged pastes through REST calls with no service operation in CD-26c or route in CD-28. | CD-26c SnapshotSvc operation list (+3); CD-28b `WorkspaceRouter` (+3 operations), CD-28 §4 route catalogue (+3 rows), §5 error table (+2 codes). |
 | I-63 | **Ownership in the service for resource-scoped commands (closes G-5).** Every learner-facing operation of KanbanSvc and SnapshotSvc takes the learner id (in `Actor`, as a parameter or in the command), reads its ticket, working copy or run without a lock and calls `EnrollSvc.access(learnerId, enrollmentId)` before it locks: `NotFound` for another learner's resource, and for SnapshotSvc `WorkspaceLocked` while onboarding is incomplete. | CD-28 R-3 requires the check, but these routes carry no enrollment id and `diffSummary` / `updateFromMain` had no learner parameter. A downward L3 → L2 call already exists in the CD-26c matrix. | CD-26c: `SnapshotSvc.diffSummary(learnerId, copyId)`, `updateFromMain(learnerId, copyId)`; `SaveFile` command adds `learnerId`. CD-28 R-3 gains the sentence "resource-scoped routes pass `claims.userId`; the service checks"; the CD-28b dependency `WorkspaceRouter ..> EnrollSvc access` applies to `workspace(enrollmentId)` only; the CD-28 §4 open-gap paragraph is closed. |
 | I-64 | **Alternative-work and peer-step results.** `KanbanSvc.alternativeWorkCandidates(enrollmentId) list~TicketId~` (query: the FR-25 candidates, empty when not every available learner ticket is Blocked); `assignAlternativeWork(enrollmentId) TicketId [0..1]` (returns the ticket assigned deterministically, none when the guarantee is already met); `progressPeer(ticketId, from) PeerStepResult` (`moved` · `unchanged` · `held`). The `assign_buffer_task` tool executes `KanbanSvc.moveTicket(Actor.agent(scrum_master), ticketId, to_do)` (T1). | Services never call `agents/` (ADR-032), so `AssignAlternativeWorkHandler` sequences re-check → SM turn → guarantee and needs the results; the `peer_progress` job is the handler's to suspend or complete. | CD-26c KanbanSvc (+1 operation, 2 return types); CD-17c tool table row `assign_buffer_task` "KanbanSvc (T1, FR-25)" made precise. |
- 
+
 ## 6.7 Validation (Phase 3–4, rev. 2)
- 
+
 | Check | SEQ-16 | SEQ-17 | SEQ-19 | SEQ-22 | SEQ-23 |
 |---|---|---|---|---|---|
 | mermaid-cli 11.16.0 render | OK | OK | OK | OK | OK |
@@ -889,4 +889,3 @@ As with I-53 and I-57 – I-60, the amendments are stated here, in CD-28 §6 and
 | D-9: lifelines that are SDD_04 / CD-28 classes + external | 14 + 1 | 18 + 1 | 12 + 0 | 9 + 1 | 12 + 2 |
 | Every operation in a message exists in SDD_04, CD-28, I-57 – I-60 or I-61 – I-64 | yes | yes | yes | yes | yes |
 | Lock order monotone (ADR-033, CD-26 §2.7 rows 10 – 16) | 40 → 60 → 82 → 88 | 40 → 60 → 88 → 100 | 60 → 100 | 40 → 82 | 40 → 82 → 100 |
- 

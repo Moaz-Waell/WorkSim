@@ -1,6 +1,6 @@
 # WorkSim — UI & Interactive Frontend Phase: Master Plan
 
-> **Status:** **v1.1 — approved and locked 2026-12-19** (decisions D-UI-01 – D-UI-10 in §7; ADR-034 recorded; SRS v1.1 rev. i applied). Implementation runs one Claude Code prompt at a time; Prompt 1 = task P0.1.
+> **Status:** **v1.1 — approved and locked 2026-12-19** (decisions D-UI-01 – D-UI-10 in §7; ADR-034 recorded; SRS v1.1 rev. i applied). Since gate GH (2026-12-21) the UI lane runs as parallel pairs (lane A Moaz, lane B Shahd) per docs/impl/KICKOFF_PLAN.md (DI-13 – DI-15).
 > **Baseline:** `WorkSim_SRS_v1.1.md` rev. i (FR-01 – FR-106, NFR-01 – NFR-29, SF-01 – SF-11, UI-01 – UI-69, SCR-01 – SCR-18, Appendix A, Appendix B) · `ARCHITECTURE.md` ADR-001 – ADR-034 · `SDD_04b9` CD-28 route catalogue and `ErrorMapper` (I-57 – I-85) · `SDD_04b1a` CD-03 enumerations (59 PostgreSQL enums + 3 domain-only).
 > **Workflow:** Claude (architect) owns this plan and `UI_PROGRESS.md` standards; Claude Code implements in the Next.js repository and verifies every task with Playwright; one prompt at a time, gated by the team's review of each Completion Report (§6.3).
 
@@ -25,8 +25,8 @@
 | K-9 | **React Three Fiber skill** (`CloudAI-X/threejs-skills` → `threejs-react-three-fiber`, targets R3F 9 + drei 10, React 19) — Markdown only, reviewed 2026-12-19 | `npx skills add "https://github.com/CloudAI-X/threejs-skills#0e181866f095b5f06d005133876e926515390d95" --skill threejs-react-three-fiber` (pinned; never `npx skills update`) | Landing hero and onboarding scenes, `frameloop="demand"`, adaptive DPR. Its `useGLTF` (Draco from gstatic.com) and `<Environment preset>` (HDR from raw.githack.com) examples fetch third-party files at runtime and are not used (§2.8.3) | 1, 3 |
 | K-10 | **Playwright MCP** (Microsoft, official Claude plugin) | `claude mcp add -s project playwright -- npx -y @playwright/mcp@0.0.88 --caps=testing` | Exploratory driving and screenshots while building; **permanent checks go into `@playwright/test`** | All |
 | K-11 | **Next.js DevTools MCP** (Next 16) | `claude mcp add -s project next-devtools -- npx -y next-devtools-mcp@0.4.2` | Reads build/runtime errors and route info from the running dev server | All |
-| K-12 | **Context7** (connected in claude.ai; not available to Claude Code without its own sign-in) | Optional in Claude Code; fallback is the official docs site for the pinned version, cited in the Completion Report | Pin-accurate docs for Next 16, Tailwind 4, shadcn, dnd-kit, Monaco | All |
-| K-13 | **superpowers:verification-before-completion** and **superpowers:test-driven-development** (already installed) | already installed | No "done" without passing evidence; mock-engine rules written test-first | All |
+| K-12 | **Context7** (HTTP MCP server, no key; low rate limit) | In `.mcp.json` since H-05; fallback is the official docs site for the pinned version, cited in the Completion Report | Pin-accurate docs for Next 16, Tailwind 4, shadcn, dnd-kit, Monaco | All |
+| K-13 | **superpowers:verification-before-completion** and **superpowers:test-driven-development** (already installed) | project-scoped and pinned in H-05 | No "done" without passing evidence; mock-engine rules written test-first | All |
 
 Supply-chain rule: committed project configuration never runs unpinned third-party code. MCP servers started through `npx` use an exact version, never `@latest`; skill sources installed with `npx skills add` are pinned to a tag or commit. A third-party plugin is enabled in project settings only when it is pinned to a reviewed release tag; a plugin that has no release tags, or that ships executable hooks or scripts, is installed per person at a reviewed commit SHA. Reviewed versions and SHAs are recorded in `UI_PROGRESS.md` §2, and the diff is reviewed before any of them changes. Version bumps happen only at a phase close and are logged in `UI_PROGRESS.md` §8; security patch releases are the exception and are applied as soon as they are reviewed. pnpm's release-age protection (`minimumReleaseAge` with `minimumReleaseAgeStrict: true` in `pnpm-workspace.yaml`) stays on; a package newer than that window waits rather than getting an exemption.
 
@@ -356,7 +356,7 @@ Optional exploration: the Figma connector's vector-illustration generator may be
 
 | ID | Scene | Implementation | Fallback |
 |---|---|---|---|
-| 3D-01 | Landing hero "Sprint Machine": isometric drafting table, six station plinths, one ticket card travelling, cables as dimension lines | **No runtime requests to third-party hosts** (no remote Draco decoder, no drei `Environment` presets; any model, decoder or HDR file is self-hosted under `public/`). R3F + drei: procedural geometry (`RoundedBox`, extruded SVG glyphs via `SVGLoader`/`Extrude`), `Edges` for ink outlines, flat `meshStandardMaterial` coloured from tokens (re-read on theme change), orthographic camera, `frameloop="demand"`, `dpr={[1, 1.75]}`, `PerformanceMonitor` lowers DPR; scroll progress from GSAP ScrollTrigger drives the card along a `CatmullRomCurve3` | Static SVG poster (same composition) for reduced motion, no WebGL, `saveData`, or low-end devices; poster is the LCP element |
+| 3D-01 | Landing hero "Sprint Machine": isometric drafting table, six station plinths, one ticket card travelling, cables as dimension lines | **No runtime requests to third-party hosts** (no remote Draco decoder, no drei `Environment` presets; any model, decoder or HDR file is self-hosted under `public/`). R3F + drei: procedural geometry (`RoundedBox`, extruded SVG glyphs via `SVGLoader`/`Extrude`), `Edges` for ink outlines, flat `meshStandardMaterial` coloured from tokens (re-read on theme change), orthographic camera, `frameloop="demand"`, `dpr={[1, 1.75]}`, `PerformanceMonitor` lowers DPR; scroll progress from GSAP ScrollTrigger drives the card along a `CatmullRomCurve3` | Static SVG poster (same composition) for reduced motion, no WebGL, `saveData`, or low-end devices; the hero headline or the poster is the LCP element (FU-028) |
 | 3D-02 | Onboarding final step "Meet your squad": seven role tokens on a round table that settle into place, then the learner's seat lights up | Same stack, < 40 meshes, mounted only on the last stage | IL-14 static |
 
 "Badges" = **Sprint seals**: one seal per closed sprint (from `sprint_closed` records), rendered as an embossed SVG medallion with CSS 3D tilt that follows the pointer (max 8°), shown on the dashboard and public portfolio Overview. No WebGL.
@@ -516,9 +516,9 @@ Modals and overlays: **M-01** Enrollment confirmation · **M-02** Flag as Blocke
   7. **"Evidence recruiters can check"**: portfolio fragment with metric MT-1 – MT-6 chips and the "System-recorded" seal; link "How metrics are calculated" → `/methodology`.
   8. **Footer**: AASTMT graduation project note, links (Sign in, Register, Methodology), theme toggle.
 - **Assets:** 3D-01, IL-14, drafting motifs, SplitText on two headlines only.
-- **States:** WebGL unsupported / reduced motion → poster + static stacked story; slow network → poster is LCP (NFR-01 ≤ 2.5 s).
+- **States:** WebGL unsupported / reduced motion → poster + static stacked story; slow network → the hero headline or the poster is the LCP element, LCP ≤ 2.5 s (NFR-01; FU-028 option a).
 - **Icons:** role glyphs, `ArrowRight`, `Play` (none autoplaying).
-- **Playwright:** LCP element is the poster image; no console errors; story steps reachable by keyboard (each step heading focusable via skip links "Skip story"); axe both themes; reduced-motion variant shows all 6 steps without scroll pinning; 360 px renders without horizontal scroll.
+- **Playwright:** LCP element is the hero headline or the poster, LCP ≤ 2.5 s (FU-028 option a: an inline SVG poster is not an LCP candidate); no console errors; story steps reachable by keyboard (each step heading focusable via skip links "Skip story"); axe both themes; reduced-motion variant shows all 6 steps without scroll pinning; 360 px renders without horizontal scroll.
 
 #### S-02 Methodology `/methodology` (C)
 - One sheet per metric MT-1 – MT-7: name, formula rendered in mono, worked example with numbers, what is excluded (e.g. MT-2 excludes gate failures and rebase-only resubmissions), priority. Linked from every metric "How this is calculated" (UI-53). SSR, responsive.
@@ -791,7 +791,7 @@ Admin shell = app shell with admin rail; tables follow UI-61 (paginated ≤ 50, 
 ### 4.1 Repository layout
 
 ```text
-worksim-web/
+frontend/
 ├─ docs/spec/                    # copies the team places here: SRS rev. h, SDD_04b9, SDD_04b1a, SDD_03a, SDD_03e, this plan
 ├─ UI_PROGRESS.md
 ├─ PRODUCT.md, DESIGN.md         # Impeccable context, filled from §1.4 and §2
@@ -814,6 +814,7 @@ worksim-web/
 │  ├─ content/strings/en.ts      # all UI strings (§2.10)
 │  └─ styles/tokens.css, globals.css
 └─ tests/{e2e,visual,a11y,unit}/
+└─ ui-progress/
 ```
 
 ### 4.2 Boundary rules (enforced in CI by `dependency-cruiser` + ESLint `no-restricted-imports`)
@@ -923,7 +924,7 @@ Skip link "Skip to main content"; landmark roles per shell; visible 2 px focus r
 | Phase | Must pass before the next prompt |
 |---|---|
 | 0 | Token contrast unit test; design-system gallery snapshots (both themes); theme switch + persistence + no flash; app shells render; 404/error/forbidden pages; viewport guard; boundary lint passes; prod-build check |
-| 1 | Landing: LCP poster, reduced-motion static story, keyboard skip, 360 px; auth flows incl. lockout countdown, neutral reset message, verify cooldown, unverified banner |
+| 1 | Landing: LCP headline or poster ≤ 2.5 s (FU-028), reduced-motion static story, keyboard skip, 360 px; auth flows incl. lockout countdown, neutral reset message, verify cooldown, unverified banner |
 | 2 | Dashboard states; catalog filters/URL; enrollment guards and dialog; mock enrollment created |
 | 3 | Stepper gating (scroll-to-end), order, BPMN controls + text view, shift validation, workspace unlock |
 | 4 | Panel layout/resize persistence, shortcuts, palette; Appendix A highlight/rollback, WIP, keyboard moves, peer read-only, incident pin, blocked dialog, ticket dialog deep link |
@@ -1088,14 +1089,14 @@ Claude Code creates this file in the repository root in P0.1 and updates it at t
 
 ### 6.2 Update rules
 
-1. Updated in the same commit as the task's code; one task log entry per prompt.
+1. During a pair, each task writes frontend/ui-progress/<ID>.md instead of this file; the pair-close PR (chore/ui-pair-<n>-close) folds the fragments in, one task log entry per task, and renumbers FU-<ID>-n to FU-0xx (DI-14).
 2. Status values are exactly: Not started · In progress · Partial · Blocked · Done.
 3. A task may be marked Done only with the Playwright summary quoted from `tests/results/summary.json`.
 4. Any deviation from this plan is recorded in §8 and flagged in the Completion Report for team approval.
 5. Screenshots are referenced by repo path (`tests/visual/__screenshots__/…`), never pasted.
 6. Pushing is part of Done. When a task is finished and `pnpm verify` is green, its branch is pushed to origin (`git push -u origin <branch>`); never a force-push, never a push to `main`, never a merge. The Completion Report states the pushed branch, the commit range and the result of the push security review. At the end of each phase, one pull request goes from that phase's last branch into `main` ("Phase N — <name> (P#.#–P#.#)"); the team merges it on GitHub with a merge commit, not a squash, so that the stacked branches stay valid. If a push fails (no remote, auth, rejected), stop pushing, keep the commits and report the exact error; do not work around it.
 
-### 6.3 Completion Report (what Claude Code returns after each prompt; the team pastes it back to Claude)
+### 6.3 Completion Report (§4 of docs/impl/reports/<ID>_REPORT.md, DI-07; the member pastes the report into the Claude Project)
 
 ```markdown
 ## Completion Report — P#.# <title>
@@ -1131,6 +1132,7 @@ Claude reviews each report against the task's acceptance criteria, the SRS requi
 | D-UI-08 | **Locked**: contract gaps G-UI-1 (panel-layout persistence), G-UI-2 (`allowedMoves` capability), G-UI-3 (WebSocket frame names) handled client-side now, proposed to the backend at integration; no SDD change now |
 | D-UI-09 | **Build**: Tier-2 screens kept as the final feature phase (Phase 11) |
 | D-UI-10 | Done: plan saved in the Project; team copies it to `docs/spec/` in the repo |
+| DI-13 – DI-16, FU-028 | **Approved 2026-12-21**: parallel pairs; progress fragments; one owner per shared file and no package changes inside a pair; gate GH scope (H-02 deferred); P1.2 LCP = headline or poster (option a) |
 
 Original proposals, kept for the record:
 
