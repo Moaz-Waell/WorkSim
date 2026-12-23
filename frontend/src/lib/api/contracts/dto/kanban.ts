@@ -1,4 +1,11 @@
-import type { BusinessDate, EnrollmentId, SprintId, TicketId } from "../common";
+import type {
+  BusinessDate,
+  EnrollmentId,
+  Instant,
+  KnowledgeCheckId,
+  SprintId,
+  TicketId,
+} from "../common";
 import type {
   AgentRole,
   KanbanColumn,
@@ -38,6 +45,27 @@ export interface SprintView {
   sprintNo: number;
   goal: string;
   status: SprintStatus;
+}
+
+/** A closed sprint is a seal on the dashboard (I-90). */
+export interface SprintSummary {
+  sprintNo: number;
+  goal: string;
+  status: SprintStatus;
+  startedAt?: Instant;
+  closedAt?: Instant;
+  /** Set when the sprint closes. */
+  completedPoints?: number;
+  requiredPoints: number;
+  /** Progress of the current sprint. */
+  donePoints: number;
+  knowledgeCheck: {
+    /** Absent until the check is unlocked. */
+    checkId?: KnowledgeCheckId;
+    /** Worked out from the check and its first attempt; not an enumeration of CD-03. */
+    state: "not_unlocked" | "available" | "submitted";
+    scorePct?: number;
+  };
 }
 
 export interface BoardView {

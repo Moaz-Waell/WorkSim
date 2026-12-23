@@ -22,6 +22,11 @@ Status: provisional (G-UI-4), approved 2026-12-19. CD-28 names the types and not
 | `shiftWindow`, `nextShiftWindow`                                          | The rows of `shift_window_versions` in force now and next                  |
 | `enrollmentId`, `checkId`, `copyId`, `runId`, `attemptId`, `simulationId` | The id of another row, named after its table                               |
 | `simulationTitle`, `ticketKey`, `byTicketKey`, `parentKey`                | Joined: `simulations.title`, `tickets.display_key`                         |
+| `sprintCount`                                                             | `simulation_versions.estimated_sprints` of the pinned version (I-89)       |
+| `genesisConfirmed`, `workspaceUnlocked`                                   | The rows of `genesis_confirmations` counted; the workspace gate (FR-17)    |
+| `onShift`, `nextChangeAt`                                                 | The business clock (`ClockSvc`, I-92)                                      |
+| `requiredPoints`, `donePoints`                                            | Sums of `tickets.story_points` in the sprint (I-90)                        |
+| `knowledgeCheck`                                                          | `knowledge_checks` and attempt 1 in `quiz_attempts` (I-90)                 |
 | `overdue`, `dueOn`                                                        | `overdue_since_b`, `soft_deadline_b`                                       |
 | `blocked`                                                                 | `blocked_reason` and `blocked_by_ticket_id`                                |
 | `assignee`                                                                | The `squad_members` row behind `assignee_member_id`                        |

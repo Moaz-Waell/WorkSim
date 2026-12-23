@@ -139,7 +139,7 @@ const invalid = (field: string, message: string) =>
 /** The standup comes with the chat (P6.2). */
 export function mockKanban(
   engine: SimEngine,
-): Omit<KanbanApi, "answerStandup"> {
+): Omit<KanbanApi, "answerStandup" | "sprints"> {
   return {
     board: (enrollmentId) =>
       engine.read("kanban.board", (context): BoardView => {
