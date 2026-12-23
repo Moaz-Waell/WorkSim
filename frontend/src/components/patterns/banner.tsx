@@ -30,6 +30,8 @@ interface BannerAction {
   label: string;
   onClick: () => void;
   loading?: boolean;
+  /** Blocks the action for now and says why. The button keeps the focus. */
+  disabledReason?: string;
 }
 
 interface BannerProps {
@@ -56,14 +58,20 @@ export function Banner({ tone, icon, message, action }: BannerProps) {
         {message}
       </p>
       {action && (
-        <Button
-          variant="secondary"
-          size="sm"
-          loading={action.loading}
-          onClick={action.onClick}
-        >
-          {action.label}
-        </Button>
+        // The label may count down: nobody wants to hear every second of it.
+        <div aria-live="off" className="contents">
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={action.loading}
+            onClick={action.onClick}
+            {...("disabledReason" in action && {
+              disabledReason: action.disabledReason,
+            })}
+          >
+            {action.label}
+          </Button>
+        </div>
       )}
     </div>
   );

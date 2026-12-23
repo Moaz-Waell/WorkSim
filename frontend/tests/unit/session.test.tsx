@@ -1,13 +1,16 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMockApi } from "@/lib/api/adapters/mock/create-api";
 import { SimEngine } from "@/lib/api/adapters/mock/engine/sim-engine";
+import { DEMO_PASSWORD } from "@/lib/api/adapters/mock/fixtures/seed";
 import { withSilentRefresh } from "@/lib/api/adapters/silent-refresh";
 import { ApiError, type ApiErrorCode } from "@/lib/api/contracts";
 import type { Api } from "@/lib/api/ports";
 import { QueryProvider } from "@/lib/api/query/query-provider";
 import { useCatalog } from "@/lib/api/query/use-catalog";
+import { useLogin, useResendVerification } from "@/lib/api/query/use-auth";
 import { useLogout, useMe, useUpdateProfile } from "@/lib/api/query/use-me";
 import { signInPath } from "@/lib/session/roles";
 import { useSessionEnded } from "@/lib/session/session-ended";
@@ -176,6 +179,51 @@ describe("the end of a session", () => {
     act(() => result.current.mutate({ bio: "New" }));
     await waitFor(() => expect(ended()).toBe(true));
     expect(update).toHaveBeenCalledOnce();
+  });
+
+  it("a new sign-in closes M-14 and leaves nothing of the last user", async () => {
+    const { result } = renderHook(
+      () => ({ me: useMe(), login: useLogin(), client: useQueryClient() }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.me.data).toBeDefined());
+    const { client } = result.current;
+    client.setQueryData(["kanban", "board", "x"], "of Nour");
+    useSessionEnded.getState().set(true);
+    act(() =>
+      result.current.login.mutate(() => ({
+        email: "admin@example.com",
+        password: DEMO_PASSWORD,
+      })),
+    );
+    await waitFor(() => expect(result.current.login.isSuccess).toBe(true));
+    expect(ended()).toBe(false);
+    expect(client.getQueryData(["kanban", "board", "x"])).toBeUndefined();
+    expect(JSON.stringify(client.getQueryCache().getAll())).not.toContain(
+      "Nour",
+    );
+  });
+
+  it.each<[ApiErrorCode, boolean]>([
+    ["InvalidCredentials", false],
+    ["AccountLocked", false],
+    ["AccountSuspended", false],
+  ])("%s at sign-in: %s", async (code, expected) => {
+    vi.spyOn(api.auth, "login").mockRejectedValue(new ApiError(code));
+    const { result } = renderHook(useLogin, { wrapper });
+    act(() => result.current.mutate(() => ({ email: "", password: "" })));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(ended()).toBe(expected);
+  });
+
+  it("asking for a new link without a session is an end", async () => {
+    await engine.signInAs(null);
+    const { result } = renderHook(() => useResendVerification("user-1"), {
+      wrapper,
+    });
+    act(() => result.current.mutate());
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(ended()).toBe(true);
   });
 
   it("signing out twice is not an error", async () => {

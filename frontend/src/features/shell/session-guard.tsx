@@ -33,15 +33,19 @@ export function SessionGuard({ allow, pending, children }: SessionGuardProps) {
   const allowed = role !== undefined && allow.includes(role);
   const wrongRole = role !== undefined && !allowed;
   const signedOut = error !== null && isSignedOut(error);
+  // Also when a profile is still shown from before (S-73).
+  const suspended = me.error?.code === "AccountSuspended";
 
   useEffect(() => {
     if (signedOut) router.replace(signInPath(currentPath()));
+    else if (suspended) router.replace("/suspended");
     else if (wrongRole) router.replace("/forbidden");
-  }, [signedOut, wrongRole, pathname, router]);
+  }, [signedOut, suspended, wrongRole, pathname, router]);
 
-  if (allowed) return children;
+  if (allowed && !suspended) return children;
   // After a token that cannot be renewed, M-14 opens over the frame.
-  const failed = error && !signedOut && error.code !== "TokenExpired";
+  const failed =
+    error && !signedOut && !suspended && error.code !== "TokenExpired";
   if (!failed) return pending;
   return (
     <SessionError

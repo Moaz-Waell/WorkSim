@@ -17,6 +17,7 @@ export const queryKeys = {
   auth: {
     all: ["auth"] as const,
     me: () => ["auth", "me"] as const,
+    pendingLink: () => ["auth", "pendingLink"] as const,
   },
   enrollment: {
     all: ["enrollment"] as const,
