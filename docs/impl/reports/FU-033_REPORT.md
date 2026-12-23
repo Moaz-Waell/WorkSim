@@ -7,7 +7,7 @@
 | Member | Moaz Wael |
 | Agent / model | Claude Code — Opus 5.6 |
 | Branch | `fix/FU-033-theme-click` |
-| PR | pending |
+| PR | https://github.com/Moaz-Waell/WorkSim/pull/9 |
 | Rebased on `origin/dev` at | `69aeaf9` (branch point; `dev` has not moved) |
 | Overall status | ✅ Done |
 
@@ -51,7 +51,7 @@ The scope fence was extended on 2026-12-23 by `playwright.config.ts`, `theme-tog
 | AC4 one full `pnpm verify` is green | ✅ in run 2, ❌ in run 1 | §4.1; run 2 was approved after run 1 failed |
 | AC5 no visual baseline and no file outside the fence changes | ✅ | `git diff --name-only origin/dev...HEAD` lists the files of §2 only |
 | AC6 measurements of R4 and a recommendation | ✅ | §9 |
-| AC7 all PR checks green, none re-run silently | pending | §4.3 |
+| AC7 all PR checks green, none re-run silently | ✅ at `440c300`, first attempt, no job run again | §4.3 |
 
 ## 4. Verification — real results
 
@@ -162,7 +162,15 @@ verify exit 0
 
 ### 4.3 CI results (after the PR checks finished)
 
-Pending.
+At `440c300`, first attempt, no job run again. Only this report and `UI_PROGRESS.md` changed after it; the result of the run for that last commit is a comment on the PR.
+
+| Check | Result |
+|---|---|
+| agent-docs | pass |
+| protected-docs | pass |
+| no-ai-attribution | pass |
+| ci-gate | pass |
+| frontend | pass, 17m31s: 678 unit tests; browser specs 709 passed, 3 skipped, with 2 workers; browser install 80 s; budgets (http) landing 162.7, dashboard 171.9, workspace 172.2, public portfolio 137.5 ([run](https://github.com/Moaz-Waell/WorkSim/actions/runs/51437405900)) |
 
 ## 4b. Live checks (low-RAM machines)
 
@@ -187,7 +195,6 @@ Not needed.
 ## 7. Manual human steps needed
 
 - Shahd reviews and squash-merges the PR.
-- Assign FU-035 and FU-036.
 
 ## 8. Contract and architecture checks
 
@@ -204,8 +211,8 @@ Not needed.
 |---|---|---|---|
 | 1 | **B: fixed here.** `onClick` of `ThemeToggleButton` works out the next theme from `themeStore.get()` | Decided 2026-12-23. The handler could hold "system" while "light" was stored | none |
 | 2 | **A: accepted as a known limitation**, no app change | Decided 2026-12-23. The button works only after React has loaded, like every control that the server draws. A cure means more inline script or a button that looks disabled at first, for a setting that people change rarely | none |
-| 3 | FU-035 (list below), priority Low | No line was found that can lose a click today | `frontend/UI_PROGRESS.md` §7 |
-| 4 | FU-036 (findings below), priority Medium, owner to be assigned | The two failures of run 1; perhaps related to FU-031 | `frontend/UI_PROGRESS.md` §7 |
+| 3 | FU-035 (list below), priority Low, owner P12.2. Any earlier task that makes the server draw one of these shells must fix the affected specs itself | No line was found that can lose a click today | `frontend/UI_PROGRESS.md` §7 |
+| 4 | FU-036 (findings below), priority Low, owner P12.2. Reopen as Medium if it fails with 4 workers or fewer, or in CI | The two failures of run 1; perhaps related to FU-031 | `frontend/UI_PROGRESS.md` §7 |
 
 **R4 — measurements, before the fix of B.** Production http build, stored theme "light", 10 page loads per row, milliseconds as median (min–max). A = button visible until hydrated. B = hydrated until the label is "Theme: Light". A local proxy made the slow networks, the same for both browsers.
 
