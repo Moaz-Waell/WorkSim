@@ -7,11 +7,11 @@
 |---|---|---|---|
 | H-01 | Moaz → Shahd | ✅ 2026-12-21 | Claude Project `claude/H-01_RUNBOOK.md` (scrub, `main`/`dev`, archive tags, H-01a move, H-01b guards, rulesets, labels) |
 | H-02 | Moaz | deferred | §2 below, before Platform Phase 0 |
-| H-03 | Shahd → Moaz | in progress | §3 below and the Claude Project `claude/H-03_RUNBOOK.md` |
+| H-03 | Shahd → Moaz | ✅ 2026-12-21 | §3 below and the Claude Project `claude/H-03_RUNBOOK.md` |
 | H-04 | each member | Moaz ✅ Shahd ✅ | §4 below |
-| H-05 | Moaz → Shahd | open | §5 below |
+| H-05 | Moaz → Shahd | ✅ 2026-12-23 | §5 below |
 
-Merge order on `dev`: H-01a → H-01b → (FU-032 fix) → H-03 ∥ H-05. Then release `dev` → `main` with a **merge commit** and tag `ws-gh`.
+Merge order on `dev`: H-01a → H-01b → (FU-032 fix) → H-03 → S0b → H-05. Then release `dev` → `main` with a **merge commit** and tag `ws-gh`.
 
 ## 1. H-01 — repository, history, branches, rulesets (done)
 
@@ -77,23 +77,23 @@ cd frontend && corepack enable && pnpm install --frozen-lockfile && pnpm test:un
 
 Branch `docs/H-05-agent-skills` (it changes protected paths, so it must be a `docs/` branch, DI-11). `.claude/settings.json` deny/ask rules are already in H-01b.
 
-1. Keep the 11 pinned UI skills (`skills-lock.json`) and the Impeccable agents. Never run `npx skills update`.
-2. Add the process skills at project scope, pinned to a reviewed commit: test-driven-development, systematic-debugging, verification-before-completion.
+1. Keep the 11 UI skills (10 pinned in `skills-lock.json`, plus Impeccable 4.13.16, which has its own installer) and the Impeccable agents. Never run `npx skills update`.
+2. Add the process skills at project scope, pinned to a reviewed commit: test-driven-development, systematic-debugging, verification-before-completion (`obra/superpowers` v7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`).
 3. Backend skills (FastAPI, SQLAlchemy, pytest) wait for Platform Phase 0; Markdown-only skills, pinned, named in the PR body.
-4. Install for the agents in use: `npx skills add "<owner/repo>#<commit>" --skill <name> -a claude-code -y` (no `-g`).
+4. Install for the agents in use: `npx skills@1.11.0 add "https://github.com/<owner/repo>#<commit>" --skill <name> -a claude-code -y` (no `-g`), by hand in a terminal: `.claude/settings.json` denies it to agents.
 5. MCP (`.mcp.json`, and `.cursor/mcp.json` if Cursor is used): keep `playwright` (`@playwright/mcp@0.0.88`), `next-devtools` (`next-devtools-mcp@0.4.2`), `motion`; add `context7` as an HTTP server without a key. Exact versions, never `@latest`.
 6. `.cursor/rules/00-project.mdc` ("follow `CLAUDE.md`").
 
-✅ Verify (Moaz and Shahd after pulling `dev`): `npx skills ls`; `claude mcp list` shows playwright, next-devtools, motion, context7; then ask your agent at the repo root "use context7 — in Next.js 16.5, what is the default value of `experimental.agentUpgrade`?" (expected `'security'`).
+✅ Verify (Moaz and Shahd after pulling `dev`): `npx skills@1.11.0 ls` (14 skills); `claude mcp list` shows playwright, next-devtools, motion, context7; then ask your agent at the repo root "use context7 — in Next.js 16.5, what is the default value of `experimental.agentUpgrade`?" (expected `'security'`).
 
 ## 6. Release `ws-gh`
 
 ```bash
-# Moaz
+# Shahd opens it: she merged last into dev, so her approval might not count ("approval of the most recent push")
 git switch dev && git pull --ff-only origin dev
-gh pr create --base main --head dev --title "release: gate GH [ws-gh]" --body "H-01a, H-01b, FU-032, H-03, H-05."
+gh pr create --base main --head dev --title "release: gate GH [ws-gh]" --body "H-01a, H-01b, FU-032, H-03, S0b, H-05."
 gh pr checks <N> --watch
-# Shahd
+# Moaz
 gh pr review <N> --approve && gh pr merge <N> --merge         # merge commit, never squash into main
 # Moaz
 git fetch origin && git switch main && git pull --ff-only origin main

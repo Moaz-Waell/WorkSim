@@ -112,6 +112,8 @@ gh pr create --base dev --head docs/P<N>-wrapup \
 
 ## F. Release `dev` → `main` + tag
 
+> Whoever merged last into `dev` opens the release PR, and the other lead approves and merges it: `protect-main` asks for approval by someone other than the last pusher. Swap "Lead" and "Co-lead" below when needed; the tag stays with the lead.
+
 Lead:
 ```bash
 git switch dev && git pull --ff-only origin dev

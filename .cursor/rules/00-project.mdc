@@ -1,0 +1,9 @@
+---
+description: WorkSim project rules
+alwaysApply: true
+---
+Read and follow `CLAUDE.md` in the repository root before doing anything. It is the single source of truth for architecture boundaries, versions, API and error contracts, the design system, testing and git rules.
+
+Your task instructions come from the file named in your launcher prompt (`local/<ID>.md` during a UI pair, otherwise `docs/impl/tasks/<ID>.md`). Reply with a plan and file list before coding. Finish by writing `docs/impl/reports/<ID>_REPORT.md`.
+
+Never add AI attribution to commits or PRs. Never push to `main` or `dev`. Never merge a PR.

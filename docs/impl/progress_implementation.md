@@ -2,7 +2,7 @@
 
 > **Repo path:** `docs/impl/progress_implementation.md` · Separate from `docs/project/PROGRESS.md` (whole project: milestones, documents, change log) and `frontend/UI_PROGRESS.md` (UI lane detail: screens, requirements, mock rules, follow-ups).
 > **Single writer:** updated only by the orchestrator (Moaz, after the Architect verifies reports), only in a `docs/*` PR. Never by coding agents.
-> **Last update:** 2026-12-21 — created in H-03; H-01 verified; DI-13 – DI-16 and FU-028 (a) approved.
+> **Last update:** 2026-12-23 — S0b and H-05 done; next: release `ws-gh`, then S0.
 
 ## Status legend
 `⬜ Not started` · `🟦 Task file issued` · `🟨 In progress` · `🟪 Report submitted` · `🟥 Changes requested` · `✅ Verified & merged to dev` · `⛔ Blocked` · `⏭ Deferred (decision DI-xx)`
@@ -23,7 +23,7 @@ PR review and merge: Moaz and Shahd (CODEOWNERS `@Moaz-Waell @shahd-soud`). The 
 
 | Gate | Condition | Status |
 |---|---|---|
-| **GH** | H-01, H-03, H-05 verified (H-02 deferred, H-04 for the two active leads; DI-16); `dev` CI green; release `dev` → `main` + tag `ws-gh` | 🟨 H-01 ✅ · H-03 ✅ · H-05 ⬜ · release and tag ⬜ |
+| **GH** | H-01, H-03, H-05 verified (H-02 deferred, H-04 for the two active leads; DI-16); `dev` CI green; release `dev` → `main` + tag `ws-gh` | 🟨 H-01 ✅ · H-03 ✅ · H-05 ✅ · release and tag ⬜ |
 | **UI-1** | UI Phase 1 (P1.2, P1.3) merged; pair-close merged; tag `ws-ui-phase-1` | ⬜ |
 | **G0** | Platform lane kickoff confirmed; H-02 done; H-04 for Youstina, Yassin, Ziad | ⬜ |
 
@@ -35,14 +35,14 @@ PR review and merge: Moaz and Shahd (CODEOWNERS `@Moaz-Waell @shahd-soud`). The 
 | H-02 | Accounts, offline secrets, provider reality tests | Moaz | ⏭ DI-16 | Deferred to before Platform Phase 0; the UI lane uses fakes only |
 | H-03 | Project docs, full spec set, implementation kit, full `CLAUDE.md` / `AGENTS.md` | Shahd → Moaz | ✅ 2026-12-21 | PR #4 merged into `dev`, checks green. It carried `SDD_04b9` and `SDD_04b1a` without Batch A; S0b brings them level with the other spec files |
 | H-04 | Toolchain, Git identity, Docker, `check_env` | Moaz ✅ · Shahd ✅ · others when they join | 🟨 | Youstina, Yassin, Ziad at G0 |
-| H-05 | Project-scope pinned skills + MCP (`.claude/settings.json` already in H-01b) | Moaz → Shahd | ⬜ | Runs in parallel with H-03 |
+| H-05 | Project-scope pinned skills + MCP (`.claude/settings.json` already in H-01b) | Moaz → Shahd | ✅ 2026-12-23 | Three process skills from `obra/superpowers` v7.1.0 (`522986da`), Context7 MCP without a key, Cursor rule. Backend skills wait for Platform Phase 0 |
 
 ## UI lane (parallel pairs, `docs/impl/KICKOFF_PLAN.md`)
 
 | Step | Lane A — Moaz | Status | Lane B — Shahd | Status | Pair close |
 |---|---|---|---|---|---|
 | S0 | FU-030 strings split + registries | ⬜ | (review) | — | — |
-| S0b | CD-28 Batch A: spec rows and frontend contracts (DI-17; run from Moaz's account, Shahd reviews) | 🟦 | (review) | — | — |
+| S0b | CD-28 Batch A: spec rows and frontend contracts (DI-17; run from Moaz's account, Shahd reviews) | ✅ 2026-12-23 (PR #5) | (review) | — | — |
 | 1 | P1.2 Landing motion & 3D | ⬜ | P1.3 Auth flows (needs CD-28 Batch A) | ⬜ | ⬜ |
 | 2 | P2.2 Catalog & enrollment | ⬜ | P2.1 Dashboard | ⬜ | ⬜ |
 | 3 | P4.1 Workspace shell | ⬜ | P3.1 Genesis stepper | ⬜ | ⬜ |
@@ -92,14 +92,14 @@ Not started. Kickoff at G0 (Platform Phase 0: compose stack, backend skeleton, s
 
 | Date | Change | Reason | Reference | Status |
 |---|---|---|---|---|
-| 2026-12-21 | CD-28 amendment Batch A (I-86 – I-93): 9 routes for G-UI-5 gaps 1 – 7, 24 | Missing routes for auth, dashboard and enrollment screens | `docs/spec/SDD_04b9_Spec_API_Layer.md` §6; record in `SDD_04b9a_CD28_BatchA_Draft.md` | Confirmed 2026-12-21; lands with S0b |
+| 2026-12-21 | CD-28 amendment Batch A (I-86 – I-93): 9 routes for G-UI-5 gaps 1 – 7, 24 | Missing routes for auth, dashboard and enrollment screens | `docs/spec/SDD_04b9_Spec_API_Layer.md` §6; record in `SDD_04b9a_CD28_BatchA_Draft.md` | Confirmed 2026-12-21; landed with S0b (PR #5) |
 
 ## Blockers and risks
 
 | # | Item | Owner | Mitigation | Status |
 |---|---|---|---|---|
 | 1 | `dev` CI red after H-01b (FU-032) | Moaz | `fix/FU-032-axe-settle` (axe waits for finite animations), PR #3 | Closed 2026-12-21; `dev` CI green |
-| 2 | P1.3 waits for CD-28 Batch A | Team | Confirmed 2026-12-21; lands with S0b | Closes when S0b merges |
+| 2 | P1.3 waits for CD-28 Batch A | Team | Confirmed 2026-12-21; landed with S0b (PR #5) | Closed 2026-12-23 |
 
 ## Doc sync protocol
 
