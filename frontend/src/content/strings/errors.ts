@@ -15,6 +15,8 @@ export const errors: Record<ApiErrorCode, string> = {
   SessionExpired: "Your session has expired. Sign in again to continue.",
   SessionRevoked:
     "You were signed out on this device. Sign in again to continue.",
+  FederatedFlowInvalid:
+    "This sign-in attempt is no longer valid. Start again from the sign-in page.",
   AccountSuspended:
     "Your account is suspended. Contact the platform administrator if you think this is a mistake.",
   Forbidden: "You don't have access to this page. Go back to your dashboard.",
@@ -47,11 +49,17 @@ export const errors: Record<ApiErrorCode, string> = {
     "You already answered today's standup. The next one comes tomorrow.",
   UnresolvedConflicts:
     "Some files still have conflicts. Resolve them, then submit again.",
+  IllegalEnrollmentTransition:
+    "This simulation can't be resumed in its current state. Reload the page to see the latest status.",
+  ProviderAlreadyLinked:
+    "Your WorkSim account is already linked to a different account at this provider. Sign in with that one, or use your password.",
   RepoLimitExceeded:
     "Files can be at most 1 MB and the repository at most 200 files or 10 MB. Make it smaller.",
   AccountLocked:
     "Too many failed attempts. Wait until the lock ends, then try again.",
   RateLimited: "Too many requests. Wait a moment, then try again.",
+  IdpUnavailable:
+    "The sign-in provider is not responding. Try again later, or sign in with your email and password.",
   LockOrderViolation: "Something went wrong on our side. Try again.",
   EventCascadeTooDeep: "Something went wrong on our side. Try again.",
   InternalError: "Something went wrong on our side. Try again.",

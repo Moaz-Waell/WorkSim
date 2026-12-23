@@ -16,6 +16,7 @@ import { readText } from "../support/files";
 /** Enumerations that only the backend uses. A new one has to be put here or in enums.ts. */
 const BACKEND_ONLY = [
   "EffectKind",
+  "FlowPurpose",
   "GatePurpose",
   "GuardrailOutcome",
   "GuardrailRule",
@@ -53,8 +54,8 @@ const declared = Object.fromEntries(
 
 describe("enums.ts against CD-03 (SDD_04b1a)", () => {
   it("reads the whole specification", () => {
-    expect(Object.keys(specified)).toHaveLength(59 + 3);
-    expect(Object.values(specified).flat()).toHaveLength(276);
+    expect(Object.keys(specified)).toHaveLength(59 + 4);
+    expect(Object.values(specified).flat()).toHaveLength(278);
   });
 
   it("accounts for every enumeration", () => {

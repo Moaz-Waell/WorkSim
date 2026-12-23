@@ -41,6 +41,15 @@ describe("error catalogue against SDD_04b9 §5", () => {
     });
   });
 
+  it("includes the I-93 codes", () => {
+    expect(ERROR_STATUS).toMatchObject({
+      FederatedFlowInvalid: 401,
+      IllegalEnrollmentTransition: 409,
+      ProviderAlreadyLinked: 409,
+      IdpUnavailable: 503,
+    });
+  });
+
   it("has a message for every code: what happened, then what to do", () => {
     expect(Object.keys(errors).toSorted()).toEqual(
       [

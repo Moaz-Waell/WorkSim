@@ -22,11 +22,22 @@ export const ROUTES: RouteTable = {
   auth: {
     register: { method: "POST", path: "/api/auth/register" },
     verifyEmail: { method: "POST", path: "/api/auth/verify-email" },
+    resendVerification: {
+      method: "POST",
+      path: "/api/auth/verify-email/resend",
+    },
     login: { method: "POST", path: "/api/auth/login" },
     refresh: { method: "POST", path: "/api/auth/refresh" },
     logout: { method: "POST", path: "/api/auth/logout" },
     requestPasswordReset: { method: "POST", path: "/api/auth/password-reset" },
     resetPassword: { method: "POST", path: "/api/auth/password-reset/confirm" },
+    federatedStartUrl: {
+      method: "GET",
+      path: "/api/auth/oidc/{provider}/start",
+      query: ["returnTo"],
+    },
+    pendingLink: { method: "GET", path: "/api/auth/oidc/link" },
+    linkFederated: { method: "POST", path: "/api/auth/oidc/link" },
     me: { method: "GET", path: "/api/auth/me" },
     updateProfile: { method: "PATCH", path: "/api/auth/me" },
     requestDataExport: { method: "POST", path: "/api/auth/me/export" },
@@ -34,6 +45,7 @@ export const ROUTES: RouteTable = {
   },
   enrollment: {
     catalog: { method: "GET", path: "/api/simulations" },
+    myEnrollments: { method: "GET", path: "/api/enrollments" },
     enroll: { method: "POST", path: "/api/enrollments" },
     onboarding: { method: "GET", path: "/api/enrollments/{id}/onboarding" },
     genesisStage: {
@@ -48,6 +60,8 @@ export const ROUTES: RouteTable = {
       method: "POST",
       path: "/api/enrollments/{id}/onboarding/complete",
     },
+    resume: { method: "POST", path: "/api/enrollments/{id}/resume" },
+    shift: { method: "GET", path: "/api/enrollments/{id}/shift" },
     withdraw: { method: "POST", path: "/api/enrollments/{id}/withdraw" },
   },
   notification: {
@@ -58,6 +72,7 @@ export const ROUTES: RouteTable = {
   },
   kanban: {
     board: { method: "GET", path: "/api/enrollments/{id}/board" },
+    sprints: { method: "GET", path: "/api/enrollments/{id}/sprints" },
     moveTicket: { method: "POST", path: "/api/tickets/{id}/move" },
     flagBlocked: { method: "POST", path: "/api/tickets/{id}/flag" },
     clearFlag: { method: "DELETE", path: "/api/tickets/{id}/flag" },
@@ -120,3 +135,15 @@ export const ROUTES: RouteTable = {
     },
   },
 };
+
+/**
+ * Routes of CD-28 without a port method. The provider sends the browser to the callback, and
+ * the server answers with a redirect to a page of the app (I-87, I-93).
+ */
+export const NAVIGATION_ROUTES = {
+  "auth.federatedCallback": {
+    method: "GET",
+    path: "/api/auth/oidc/{provider}/callback",
+    query: ["code", "state"],
+  },
+} as const satisfies Record<string, Route>;

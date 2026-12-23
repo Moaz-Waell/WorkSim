@@ -23,7 +23,7 @@ PR review and merge: Moaz and Shahd (CODEOWNERS `@Moaz-Waell @shahd-soud`). The 
 
 | Gate | Condition | Status |
 |---|---|---|
-| **GH** | H-01, H-03, H-05 verified (H-02 deferred, H-04 for the two active leads; DI-16); `dev` CI green; release `dev` → `main` + tag `ws-gh` | 🟨 H-01 ✅ · H-03 🟦 · H-05 ⬜ |
+| **GH** | H-01, H-03, H-05 verified (H-02 deferred, H-04 for the two active leads; DI-16); `dev` CI green; release `dev` → `main` + tag `ws-gh` | 🟨 H-01 ✅ · H-03 ✅ · H-05 ⬜ · release and tag ⬜ |
 | **UI-1** | UI Phase 1 (P1.2, P1.3) merged; pair-close merged; tag `ws-ui-phase-1` | ⬜ |
 | **G0** | Platform lane kickoff confirmed; H-02 done; H-04 for Youstina, Yassin, Ziad | ⬜ |
 
@@ -33,7 +33,7 @@ PR review and merge: Moaz and Shahd (CODEOWNERS `@Moaz-Waell @shahd-soud`). The 
 |---|---|---|---|---|
 | H-01 | History scrub, `main` / `dev`, archive tags, `frontend/` move (H-01a), guards + CI (H-01b), rulesets, labels | Moaz → Shahd | ✅ 2026-12-21 | Only `main` + `dev`; 7 `archive/*` tags + `ws-ui-phase-0`; 0 AI trailers; rulesets `protect-dev`, `protect-main`, `protect-tags` active; PR #2 6/6 checks green; Shahd's direct push to `dev` rejected (GH013). Carry-over: the post-merge `dev` run failed in `test:browser` (FU-032, axe colour-contrast measured mid fade-in in WebKit on Linux); fix PR `fix/FU-032-axe-settle` must be merged and `dev` green before the `ws-gh` release |
 | H-02 | Accounts, offline secrets, provider reality tests | Moaz | ⏭ DI-16 | Deferred to before Platform Phase 0; the UI lane uses fakes only |
-| H-03 | Project docs, full spec set, implementation kit, full `CLAUDE.md` / `AGENTS.md` | Shahd → Moaz | 🟦 | Doc pack issued 2026-12-21 |
+| H-03 | Project docs, full spec set, implementation kit, full `CLAUDE.md` / `AGENTS.md` | Shahd → Moaz | ✅ 2026-12-21 | PR #4 merged into `dev`, checks green. It carried `SDD_04b9` and `SDD_04b1a` without Batch A; S0b brings them level with the other spec files |
 | H-04 | Toolchain, Git identity, Docker, `check_env` | Moaz ✅ · Shahd ✅ · others when they join | 🟨 | Youstina, Yassin, Ziad at G0 |
 | H-05 | Project-scope pinned skills + MCP (`.claude/settings.json` already in H-01b) | Moaz → Shahd | ⬜ | Runs in parallel with H-03 |
 
@@ -42,6 +42,7 @@ PR review and merge: Moaz and Shahd (CODEOWNERS `@Moaz-Waell @shahd-soud`). The 
 | Step | Lane A — Moaz | Status | Lane B — Shahd | Status | Pair close |
 |---|---|---|---|---|---|
 | S0 | FU-030 strings split + registries | ⬜ | (review) | — | — |
+| S0b | CD-28 Batch A: spec rows and frontend contracts (DI-17; run from Moaz's account, Shahd reviews) | 🟦 | (review) | — | — |
 | 1 | P1.2 Landing motion & 3D | ⬜ | P1.3 Auth flows (needs CD-28 Batch A) | ⬜ | ⬜ |
 | 2 | P2.2 Catalog & enrollment | ⬜ | P2.1 Dashboard | ⬜ | ⬜ |
 | 3 | P4.1 Workspace shell | ⬜ | P3.1 Genesis stepper | ⬜ | ⬜ |
@@ -85,19 +86,20 @@ Not started. Kickoff at G0 (Platform Phase 0: compose stack, backend skeleton, s
 | DI-15 | Exactly one owner per shared file per pair; registries pre-built in S0 and P4.1; no package added or upgraded inside a pair | 2026-12-21 | Approved |
 | DI-16 | Gate GH for this phase: H-03 Shahd (Moaz merges), H-05 Moaz (Shahd merges), H-04 for the other three when they join, **H-02 deferred** to before Platform Phase 0 | 2026-12-21 | Approved |
 | FU-028 | P1.2 landing check: LCP element is the hero headline or the poster, LCP ≤ 2.5 s (option a) | 2026-12-21 | Approved |
+| DI-17 | CD-28 Batch A lands as task **S0b** on `docs/S0b-cd28-batch-a`: spec rows and matching frontend contracts in one PR. In force because `api.routes.test.ts` compares the catalogue and `routes.ts` in both directions | 2026-12-23 | Approved 2026-12-21 on condition; condition met |
 
 ## Design-change log
 
 | Date | Change | Reason | Reference | Status |
 |---|---|---|---|---|
-| 2026-12-21 | CD-28 amendment Batch A (I-86 – I-93): 9 routes for G-UI-5 gaps 1 – 7, 24 | Missing routes for auth, dashboard and enrollment screens | `claude/SDD_04b9a_CD28_BatchA_Draft.md` (Claude Project) | Draft, awaiting team confirmation |
+| 2026-12-21 | CD-28 amendment Batch A (I-86 – I-93): 9 routes for G-UI-5 gaps 1 – 7, 24 | Missing routes for auth, dashboard and enrollment screens | `docs/spec/SDD_04b9_Spec_API_Layer.md` §6; record in `SDD_04b9a_CD28_BatchA_Draft.md` | Confirmed 2026-12-21; lands with S0b |
 
 ## Blockers and risks
 
 | # | Item | Owner | Mitigation | Status |
 |---|---|---|---|---|
-| 1 | `dev` CI red after H-01b (FU-032) | Moaz | `fix/FU-032-axe-settle` (axe waits for finite animations) | Open |
-| 2 | P1.3 waits for CD-28 Batch A | Team | Draft issued with the H-03 pack | Open |
+| 1 | `dev` CI red after H-01b (FU-032) | Moaz | `fix/FU-032-axe-settle` (axe waits for finite animations), PR #3 | Closed 2026-12-21; `dev` CI green |
+| 2 | P1.3 waits for CD-28 Batch A | Team | Confirmed 2026-12-21; lands with S0b | Closes when S0b merges |
 
 ## Doc sync protocol
 

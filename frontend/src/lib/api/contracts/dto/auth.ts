@@ -2,6 +2,7 @@ import type { Instant, TimeZone, UserId } from "../common";
 import type {
   AccountStatus,
   DataRequestKind,
+  IdpProvider,
   RequestStatus,
   UiTheme,
   UserRole,
@@ -36,6 +37,16 @@ export interface LoginRequest {
 export interface SessionResponse {
   user: UserView;
   expiresAt: Instant;
+}
+
+/** A sign-in that waits for the password of the existing account (S-15, I-88). */
+export interface PendingLinkView {
+  provider: IdpProvider;
+  email: string;
+}
+
+export interface LinkRequest {
+  password: string;
 }
 
 export interface EmailRequest {

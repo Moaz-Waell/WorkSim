@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { NotImplementedError } from "@/lib/api/contracts";
 import { createHttpAdapter } from "@/lib/api/adapters/http";
-import { ROUTES } from "@/lib/api/adapters/http/routes";
+import { NAVIGATION_ROUTES, ROUTES } from "@/lib/api/adapters/http/routes";
 
 import { fromRoot, readText } from "../support/files";
 
@@ -73,7 +73,13 @@ function readOperations(): Record<string, string[]> {
 }
 
 /** What the server takes from the cookie or the connection. */
-const SERVER_SIDE = ["refreshCookie", "client"];
+const SERVER_SIDE = ["refreshCookie", "flowCookie", "linkCookie", "client"];
+
+/** The port gives the address of a navigation, so its name differs from the router's (I-87). */
+const ROUTER_NAME: Record<string, string> = {
+  "auth.federatedStartUrl": "auth.federatedStart",
+};
+const routerName = (name: string) => ROUTER_NAME[name] ?? name;
 
 /** Operation → parameter names, from the port interfaces. */
 function readPorts(): Record<string, string[]> {
@@ -84,7 +90,7 @@ function readPorts(): Record<string, string[]> {
     for (const [, name = "", params = ""] of body.matchAll(
       /^ {2}(\w+)\(([^)]*)\): Promise</gm,
     )) {
-      ports[`${port}.${name}`] = params
+      ports[routerName(`${port}.${name}`)] = params
         .split(/,\s*/)
         .map((param) => param.trim().split(/\??:/)[0]!)
         .filter(Boolean);
@@ -93,13 +99,17 @@ function readPorts(): Record<string, string[]> {
   return ports;
 }
 
-const table = Object.fromEntries(
-  Object.entries(ROUTES).flatMap(([port, operations]) =>
-    Object.entries(operations).map(([name, route]) => [
-      `${port}.${name}`,
-      { query: [], ...route },
-    ]),
+const portRoutes = Object.entries(ROUTES).flatMap(([port, operations]) =>
+  Object.entries(operations).map(
+    ([name, route]) => [`${port}.${name}`, route] as const,
   ),
+);
+
+const table = Object.fromEntries(
+  [
+    ...portRoutes.map(([name, route]) => [routerName(name), route] as const),
+    ...Object.entries(NAVIGATION_ROUTES),
+  ].map(([name, route]) => [name, { query: [], ...route }]),
 );
 
 describe("routes and ports against CD-28", () => {
@@ -107,7 +117,7 @@ describe("routes and ports against CD-28", () => {
   const operations = readOperations();
 
   it("reads the whole specification", () => {
-    expect(Object.keys(routes)).toHaveLength(51);
+    expect(Object.keys(routes)).toHaveLength(60);
     expect(Object.keys(operations).toSorted()).toEqual(
       Object.keys(routes).toSorted(),
     );
@@ -119,10 +129,12 @@ describe("routes and ports against CD-28", () => {
 
   it("has ports with the same operations and parameters (FE-R4)", () => {
     const expected = Object.fromEntries(
-      Object.entries(operations).map(([name, params]) => [
-        name,
-        params.filter((param) => !SERVER_SIDE.includes(param)),
-      ]),
+      Object.entries(operations)
+        .filter(([name]) => !(name in NAVIGATION_ROUTES))
+        .map(([name, params]) => [
+          name,
+          params.filter((param) => !SERVER_SIDE.includes(param)),
+        ]),
     );
     expect(readPorts()).toEqual(expected);
   });
@@ -139,7 +151,7 @@ describe("routes and ports against CD-28", () => {
 describe("HTTP adapter skeleton", () => {
   it("rejects every operation with a typed error that names it", async () => {
     const api = createHttpAdapter();
-    for (const name of Object.keys(table)) {
+    for (const [name] of portRoutes) {
       const [port = "", operation = ""] = name.split(".");
       const call = (
         api as unknown as Record<string, Record<string, () => Promise<never>>>

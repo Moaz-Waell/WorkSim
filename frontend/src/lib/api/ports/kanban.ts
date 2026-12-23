@@ -3,6 +3,7 @@ import type {
   BoardView,
   EnrollmentId,
   MoveRequest,
+  SprintSummary,
   StandupPromptId,
   StandupRequest,
   TicketId,
@@ -12,6 +13,7 @@ import type {
 /** CD-28b `KanbanRouter`. */
 export interface KanbanApi {
   board(enrollmentId: EnrollmentId): Promise<BoardView>;
+  sprints(enrollmentId: EnrollmentId): Promise<SprintSummary[]>;
   moveTicket(ticketId: TicketId, body: MoveRequest): Promise<TicketView>;
   flagBlocked(ticketId: TicketId, body: BlockRequest): Promise<TicketView>;
   clearFlag(ticketId: TicketId): Promise<TicketView>;
