@@ -1,6 +1,7 @@
 import { ApiError, type ApiErrorCode, type UserRole } from "../../../contracts";
 import type { OperationName } from "../../../ports";
-import { createSeed, DEFAULT_SEED } from "../fixtures/seed";
+import { createState } from "../fixtures/scenarios";
+import { DEFAULT_SEED } from "../fixtures/seed";
 
 import { ClockService } from "./clock";
 import { memoryPersistence, type Persistence } from "./persistence";
@@ -72,13 +73,13 @@ export class SimEngine {
     await this.load();
     const { clockOffset } = this.settings.read();
     this.settings.write({ clockOffset, faults: {} });
-    this.current = createSeed(seedId);
+    this.current = createState(seedId);
     await this.persistence.save(this.current);
   }
 
   private load(): Promise<void> {
     return (this.loading ??= this.persistence.load().then((saved) => {
-      this.current = saved ?? createSeed(this.options.seedId ?? DEFAULT_SEED);
+      this.current = saved ?? createState(this.options.seedId ?? DEFAULT_SEED);
     }));
   }
 
