@@ -69,6 +69,7 @@ jobs:
       # Browsers for the host projects (chromium/firefox/webkit). The visual projects use the
       # pinned Playwright Docker image that scripts/visual.mjs starts (FU-012).
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
+        timeout-minutes: 10
       - run: pnpm test:browser # e2e + axe (0 serious/critical) + visual baselines
       - run: pnpm check:budgets # plan §4.6 route JS budgets
       - run: pnpm audit --prod --audit-level high
