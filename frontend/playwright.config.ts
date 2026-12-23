@@ -38,6 +38,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
+  // With the default (half of the cores), tests on a 16-thread laptop became so slow that some
+  // reached their time limit, and the run was not faster (FU-033). CI keeps the default.
+  workers: process.env.CI ? undefined : "25%",
   reporter: [
     ["list"],
     ["html", { open: "never" }],
