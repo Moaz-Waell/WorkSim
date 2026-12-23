@@ -9,6 +9,12 @@ import type {
 
 export const DEFAULT_SEED = "default";
 
+/** The password of every seeded user. Demo data: it opens nothing but this mock. */
+export const DEMO_PASSWORD = "Demo-Pass1";
+/** Written out, because a seed is made without waiting and always the same. */
+const DEMO_PASSWORD_HASH =
+  "pbkdf2-sha256$100000$d29ya3NpbS1kZW1vLTIwMjY=$0/j1LLg2yqnL0zw2aKUZ/ft4tIs2vWzfSLWqNCw+Jmk=";
+
 /** Sunday 13 December 2026, 09:00 in Cairo: the first morning of the sprint. */
 const START = "2026-12-13T07:00:00.000Z";
 
@@ -302,6 +308,7 @@ export function createSeed(seedId: string): EngineState {
     fullName,
     email: `${at}@example.com`,
     emailVerifiedAt: START,
+    passwordHash: DEMO_PASSWORD_HASH,
     skillTags: [],
     theme: "system" as const,
     emailDigestEnabled: false,
@@ -313,6 +320,12 @@ export function createSeed(seedId: string): EngineState {
   return structuredClone<EngineState>({
     seedId,
     sessionUserId: userId,
+    identity: {
+      failedLogins: {},
+      lockedUntil: {},
+      verificationSentAt: {},
+      pendingLink: null,
+    },
     tables: {
       users: {
         [userId]: {
@@ -320,6 +333,7 @@ export function createSeed(seedId: string): EngineState {
           fullName: "Nour Adel",
           email: "nour.adel@example.com",
           emailVerifiedAt: START,
+          passwordHash: DEMO_PASSWORD_HASH,
           role: "learner",
           status: "active",
           bio: "Backend developer in training, with a soft spot for clear APIs.",
@@ -337,6 +351,8 @@ export function createSeed(seedId: string): EngineState {
         },
         ...Object.fromEntries(staff.map((user) => [user.id, user])),
       },
+      oneTimeTokens: {},
+      federatedIdentities: {},
       simulations: {
         [simulationId]: {
           id: simulationId,

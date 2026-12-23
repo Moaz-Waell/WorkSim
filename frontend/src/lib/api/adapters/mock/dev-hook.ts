@@ -6,7 +6,7 @@ import {
 import type { OperationName } from "../../ports";
 
 import type { MockSettings, SettingsStore } from "./engine/settings";
-import type { SimEngine } from "./engine/sim-engine";
+import type { SentMail, SimEngine } from "./engine/sim-engine";
 
 /** `window.__WORKSIM_MOCK__`, in dev-tools builds only (FE-R7). */
 export interface MockHook {
@@ -22,6 +22,11 @@ export interface MockHook {
     times?: number,
   ): void;
   clearFaults(): void;
+  /**
+   * The emails "sent" since the page loaded, oldest first. They live in the memory of the
+   * tab and nowhere else: read a link before you leave the page.
+   */
+  outbox(): SentMail[];
   /** A fixed answer time in ms; `null` goes back to 80 to 400. */
   setLatency(ms: number | null): void;
   clock: {
@@ -45,6 +50,9 @@ export function installDevHook(
   const change = (next: Partial<MockSettings>) =>
     settings.write({ ...settings.read(), ...next });
 
+  const mails: SentMail[] = [];
+  engine.onMail = (mail) => mails.push(mail);
+
   window.__WORKSIM_MOCK__ = {
     reset: (seedId) => engine.reset(seedId),
     signInAs: (role) =>
@@ -58,6 +66,7 @@ export function installDevHook(
       change({ faults: { ...faults, [operation]: { code, times } } });
     },
     clearFaults: () => change({ faults: {} }),
+    outbox: () => structuredClone(mails),
     setLatency: (ms) => change({ latency: ms ?? undefined }),
     clock: {
       now: () => new Date(engine.now()).toISOString(),

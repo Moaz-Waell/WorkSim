@@ -1,4 +1,9 @@
-import { ApiError, type ApiErrorCode, type UserRole } from "../../../contracts";
+import {
+  ApiError,
+  type ApiErrorCode,
+  type UserId,
+  type UserRole,
+} from "../../../contracts";
 import type { OperationName } from "../../../ports";
 import { createState } from "../fixtures/scenarios";
 import { DEFAULT_SEED } from "../fixtures/seed";
@@ -7,7 +12,13 @@ import { ClockService } from "./clock";
 import { memoryPersistence, type Persistence } from "./persistence";
 import { createRandom } from "./random";
 import { memorySettings, takeFault, type SettingsStore } from "./settings";
-import type { EngineState, EnrollmentRow, Tables, UserRow } from "./tables";
+import type {
+  EngineState,
+  EnrollmentRow,
+  IdentityState,
+  Tables,
+  UserRow,
+} from "./tables";
 
 /** The answer time of the mock in ms (plan §4.3.1). */
 export const LATENCY = { min: 80, max: 400 };
@@ -23,17 +34,61 @@ interface EngineOptions {
   now?: () => number;
 }
 
-/** What an operation works on: the data, who asks, and the time. */
-export interface Context {
-  tables: Tables;
-  user: UserRow;
-  now: number;
-  clockOf(enrollment: EnrollmentRow): ClockService;
-  /** Ends the session of the caller. */
-  signOut(): void;
+/** An email that WorkSim would send. The mock sends none. */
+export interface SentMail {
+  kind: "email_verification" | "password_reset" | "account_locked";
+  to: string;
+  /** A path of this app, with the token. */
+  link?: string;
+  sentAt: string;
 }
 
-type Work<T> = (context: Context) => T;
+/** What a public operation works on: there may be nobody signed in. */
+export interface PublicContext {
+  tables: Tables;
+  identity: IdentityState;
+  user?: UserRow;
+  now: number;
+  signIn(id: UserId): void;
+  /** Ends the session of the caller. */
+  signOut(): void;
+  /** Goes out once the change is saved, like a job of the outbox (ADR-023). */
+  send(mail: Omit<SentMail, "sentAt">): void;
+}
+
+/** What an operation works on: the data, who asks, and the time. */
+export interface Context extends PublicContext {
+  user: UserRow;
+  clockOf(enrollment: EnrollmentRow): ClockService;
+}
+
+/**
+ * Returned by the work of a write: keep the changes, then reject. An error that is thrown
+ * takes the changes with it, and a failed login has to count (FR-05).
+ */
+export class SaveThenReject {
+  constructor(readonly error: ApiError) {}
+}
+
+/**
+ * The asynchronous part of a write, such as hashing a password. It runs before the work and
+ * only reads; another write may come in between, so the work checks what it relies on.
+ */
+type Prepare<P> = (state: Readonly<EngineState>) => Promise<P>;
+type Work<C, P, T> = (context: C, prepared: P) => T | SaveThenReject;
+
+const nothing = () => Promise.resolve(undefined);
+
+type EngineContext = PublicContext & Pick<Context, "clockOf">;
+
+/** The guard of every operation that is not public (FR-09, FR-100). */
+const signedIn =
+  <P, T>(work: Work<Context, P, T>): Work<EngineContext, P, T> =>
+  ({ user, ...context }, prepared) => {
+    if (!user) throw new ApiError("SessionExpired");
+    if (user.status === "suspended") throw new ApiError("AccountSuspended");
+    return work({ ...context, user }, prepared);
+  };
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -48,6 +103,8 @@ export class SimEngine {
   private loading?: Promise<void>;
   private readonly persistence: Persistence;
   private readonly settings: SettingsStore;
+  /** The dev hook listens here. Without it, nobody ever sees an email or its token. */
+  onMail?: (mail: SentMail) => void;
   private readonly jitter: () => number;
 
   constructor(private readonly options: EngineOptions = {}) {
@@ -60,12 +117,32 @@ export class SimEngine {
     return (this.options.now ?? Date.now)() + this.settings.read().clockOffset;
   }
 
-  read<T>(operation: OperationName, work: Work<T>): Promise<T> {
-    return this.run(operation, work, false);
+  read<T>(operation: OperationName, work: (context: Context) => T): Promise<T> {
+    return this.run(operation, signedIn(work), nothing, false);
   }
 
-  write<T>(operation: OperationName, work: Work<T>): Promise<T> {
-    return this.run(operation, work, true);
+  write<T, P = undefined>(
+    operation: OperationName,
+    work: Work<Context, P, T>,
+    prepare?: Prepare<P>,
+  ): Promise<T> {
+    return this.run(operation, signedIn(work), prepare, true);
+  }
+
+  /** For the public routes of CD-28 R-2. Everything else needs a session. */
+  readPublic<T>(
+    operation: OperationName,
+    work: (context: PublicContext) => T,
+  ): Promise<T> {
+    return this.run(operation, work, nothing, false);
+  }
+
+  writePublic<T, P = undefined>(
+    operation: OperationName,
+    work: Work<PublicContext, P, T>,
+    prepare?: Prepare<P>,
+  ): Promise<T> {
+    return this.run(operation, work, prepare, true);
   }
 
   /** Starts again from a seed: forgets every change, and the injected faults and latency. */
@@ -83,9 +160,10 @@ export class SimEngine {
     }));
   }
 
-  private async run<T>(
+  private async run<T, P>(
     operation: OperationName,
-    work: Work<T>,
+    work: Work<EngineContext, P, T>,
+    prepare: Prepare<P> | undefined,
     isWrite: boolean,
   ): Promise<T> {
     await this.load();
@@ -94,14 +172,22 @@ export class SimEngine {
     if (fault) throw this.failure(fault);
     if (isWrite && this.options.readOnly) throw new ApiError("Forbidden");
 
+    // Only a write with something to prepare has a type for it.
+    const prepared = (await prepare?.(this.current!)) as P;
+
     // From here to the assignment nothing is asynchronous, so writes cannot overlap.
     const state = this.current!;
     const draft = isWrite ? structuredClone(state) : state;
-    const result = structuredClone(work(this.context(draft)));
+    const mails: SentMail[] = [];
+    const outcome = work(this.context(draft, mails), prepared);
+    const result =
+      outcome instanceof SaveThenReject ? outcome : structuredClone(outcome);
     if (isWrite) {
       this.current = draft;
       await this.persistence.save(draft);
+      for (const mail of mails) this.onMail?.(mail);
     }
+    if (result instanceof SaveThenReject) throw result.error;
     return result;
   }
 
@@ -118,22 +204,27 @@ export class SimEngine {
     await this.persistence.save(state);
   }
 
-  private context(state: EngineState): Context {
-    const { tables, sessionUserId } = state;
-    const user = sessionUserId ? tables.users[sessionUserId] : undefined;
-    if (!user) throw new ApiError("SessionExpired");
+  private context(state: EngineState, mails: SentMail[]): EngineContext {
+    const { tables, identity, sessionUserId } = state;
+    const now = this.now();
     return {
       tables,
-      user,
-      now: this.now(),
+      identity,
+      user: sessionUserId ? tables.users[sessionUserId] : undefined,
+      now,
       clockOf: ({ learnerId, pauses }) =>
         new ClockService({
           versions: tables.users[learnerId]!.shiftVersions,
           pauses,
         }),
+      signIn: (id) => {
+        state.sessionUserId = id;
+      },
       signOut: () => {
         state.sessionUserId = null;
       },
+      send: (mail) =>
+        void mails.push({ ...mail, sentAt: new Date(now).toISOString() }),
     };
   }
 
