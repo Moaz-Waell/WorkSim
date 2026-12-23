@@ -51,9 +51,9 @@ Paths are under `frontend/` unless stated.
 | AC2 new tests pass, and catch a key in two areas | ✅ | §4.1, "Duplicate key on purpose" |
 | AC3 only paths of §3.1 | ✅ | `git diff --name-only origin/dev...HEAD`: 44 files, all of §2 |
 | AC4 the 667 existing unit tests pass, unedited | ✅ | 677 passed = 667 + 10; no existing test file in the diff |
-| AC5 no baseline change, browser specs pass | ✅ | 709 passed, 0 unexpected, 0 flaky; `git diff --stat origin/dev -- tests/visual` prints nothing |
+| AC5 no baseline change, browser specs pass | ⏳ | No baseline change: `git diff --stat origin/dev -- tests/visual` prints nothing. Full runs in order: (1) 709 passed; (2) 708 passed, 1 failed (`theme.spec.ts:235`, webkit-paper, FU-033); (3) pending. Isolated repeats: 60 on this branch and 60 on `origin/dev`, all passed (§4.1) |
 | AC6 first load at most 0.1 KB above the baseline | ✅ | +4 to +7 bytes, §4.1 |
-| AC7 `pnpm verify` and the PR checks are green | ⏳ | `pnpm verify` exit 0; PR checks in §4.3 |
+| AC7 `pnpm verify` and the PR checks are green | ⏳ | `pnpm verify`: run 1 exit 0, run 2 exit 1, run 3 pending; PR checks in §4.3 |
 | AC8 report and `UI_PROGRESS.md` | ✅ | This file; `UI_PROGRESS.md` §3 and §7 |
 
 ## 4. Verification — real results
@@ -101,7 +101,7 @@ Duplicate key on purpose (`nav.label` also in `admin.ts`, undone afterwards):
  AssertionError: expected [ 'nav.label', 'app.name', …(229) ] to have a length of 232 but got 231
 ```
 
-Full run:
+Static checks and full run 1, at the code of `6d78e37`:
 
 ```text
 pnpm exec prettier --check .   All matched files use Prettier code style!
@@ -119,6 +119,32 @@ First load, KB gzip       http   mock  budget
 ✔ public portfolio      137.5  137.5     160  /dev/shells/public for /portfolio/[slug]/[tab]
 ```
 
+Full run 2, at `903a699`. Only documentation files differ from run 1. `verify` stops at the first failing step, so the budgets did not run:
+
+```text
+pnpm verify                    exit 1
+  1) [webkit-paper] › tests\e2e\theme.spec.ts:235:5 › switching with reducedMotion 'reduce' › is instant with the stored setting "off"
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "dark"
+    Received: "light"
+    > 248 |       await expect.poll(() => theme.current()).toBe("dark");
+  1 failed
+  3 skipped
+  708 passed (8.7m)
+```
+
+The failing test alone, in webkit-paper. The filter also matches its twin for the setting "system", so each run has 60 repeats of both:
+
+```text
+playwright test tests/e2e/theme.spec.ts --project=webkit-paper -g "is instant with the stored setting" --repeat-each=60
+this branch, 903a699   120 passed (1.8m)
+origin/dev, 60d0927    120 passed (2.0m)
+```
+
+The failure did not come back, so its cause is likely, not proven: the click came before the theme button could answer. The trace shows the click 128 ms after the first check of the page passed, and no reaction in the 5 s after it. The repeats ran without the load of a full run, so they do not show whether S0 plays a part.
+
+Full run 3: pending.
+
 The dashboard reads 171.8 before and 171.9 after because of rounding. The same chunks in bytes (gzip, http build of `origin/dev` and of this branch):
 
 | Route | Before | After | Difference |
@@ -129,13 +155,13 @@ The dashboard reads 171.8 before and 171.9 after because of rounding. The same c
 
 ### 4.2 UI Completion Report
 
-**Result:** Done
-**Playwright:** chromium-paper 162/162 · chromium-night 161/161 · firefox-paper 161/161 · webkit-paper 161/161 · visual-paper 32/32 · visual-night 32/32 · axe serious/critical: 0. The 3 skips are the crossfade test, which runs in chromium-paper only
+**Result:** Partial until run 3 and the PR checks
+**Playwright (run 1; run 2 had one failure in webkit-paper, §4.1):** chromium-paper 162/162 · chromium-night 161/161 · firefox-paper 161/161 · webkit-paper 161/161 · visual-paper 32/32 · visual-night 32/32 · axe serious/critical: 0. The 3 skips are the crossfade test, which runs in chromium-paper only
 **Unit tests:** 677/677 · **Typecheck / Lint / Boundaries:** pass · **Budgets:** landing 162.6 / 220 · dashboard 171.9 / 200 · workspace 172.1 / 300 · public portfolio 137.5 / 160
 **Screens / components delivered:** none (refactor)
 **Design review:** N/A, no visual change
 **Deviations / decisions needed:** none
-**Follow-ups:** FU-030b
+**Follow-ups:** FU-030b, FU-033
 **Progress fragment:** not used; S0 is not part of a pair and edits `UI_PROGRESS.md` directly (task §3.1)
 
 ### 4.3 CI results (after the PR checks finished)
@@ -156,14 +182,16 @@ Not needed: the browser specs ran on this machine.
 | # | Problem | Root cause | Fix |
 |---|---|---|---|
 | 1 | The budget table suggested +0.1 KB on the dashboard, exactly the limit of AC6 | It rounds to one decimal | Built `origin/dev` again and compared bytes: +6 |
-| 2 | In Git Bash, `cd frontend` returns an error on this machine | The fnm hook in the shell profile runs without `fnm env` | Used `builtin cd`; Node 22.24.0 was active all along. Nothing in the repository changed |
+| 2 | `theme.spec.ts:235` failed once in WebKit in full run 2 | Likely, not proven: the click came before the button could answer | None here: the spec is outside the fence. FU-033 |
+| 3 | In Git Bash, `cd frontend` returns an error on this machine | The fnm hook in the shell profile runs without `fnm env` | Used `builtin cd`; Node 22.24.0 was active all along. Nothing in the repository changed |
 
 ## 6. Unresolved issues / known limitations
 
 | # | Issue | Impact | Suggested next step / owning task |
 |---|---|---|---|
 | 1 | Every page still loads the strings of all areas | First load grows with every screen | FU-030b, P12.2 |
-| 2 | Untracked leftovers at the repository root, from before the app moved into `frontend/`: `.next/`, `.next-devtools/`, `.next-http/`, `next-env.d.ts`, `playwright-report/`, `test-results/`, `tests/` (only `tests/results/summary.json`), `tsconfig.tsbuildinfo` | None for the code; `git add -A` would commit them. Not staged and not deleted here | Moaz decides whether to delete them |
+| 2 | `theme.spec.ts:235` can fail in WebKit; cause not proven | A full run or CI can go red. If a real user can lose an early click too, the app has the problem | FU-033 |
+| 3 | Untracked leftovers at the repository root, from before the app moved into `frontend/`: `.next/`, `.next-devtools/`, `.next-http/`, `next-env.d.ts`, `playwright-report/`, `test-results/`, `tests/` (only `tests/results/summary.json`), `tsconfig.tsbuildinfo` | None for the code; `git add -A` would commit them. Not staged and not deleted here | Moaz decides whether to delete them |
 
 ## 7. Manual human steps needed
 
@@ -184,6 +212,7 @@ Not needed: the browser specs ran on this machine.
 |---|---|---|
 | §2.10 (line 398) and the folder tree (line 814): name `src/content/strings/<area>.ts` and the final `index.ts` instead of `en.ts` | They still call `en.ts` the only strings file | `docs/spec/UI_FRONTEND_PLAN.md` |
 | §4, point 2: "stubs (same areas)" → "stubs (the same areas without `common`, so 16)" | `common` is no screen, so it has no scenarios; S0 built 16 | `docs/impl/KICKOFF_PLAN.md` |
+| FU-033, to be assigned: find out why the click at `theme.spec.ts:235` is lost in WebKit, and state whether a real user can also lose an early click on the theme button. If so, it is an app issue, not only a test issue. No fixed sleeps, no added retries, no skipped test | It failed once in full run 2. The trace and the logs are in `local/S0-fail/` on Moaz's machine | `frontend/UI_PROGRESS.md` §7 |
 | Say "the strings files" instead of "en.ts" in the header comments of `src/content/strings/format.ts` and `src/content/landing.ts` | Still true through the re-export, but out of date; both files are outside the S0 fence. P1.2 may take `landing.ts` if its fence allows | none (code comments) |
 
 ## 10. Notes for the next task / reviewer
