@@ -7,9 +7,9 @@
 | Member | Moaz Wael |
 | Agent / model | Claude Code — Opus 5.6 |
 | Branch | `feat/FU-030-strings-split` |
-| PR | not opened yet |
+| PR | https://github.com/Moaz-Waell/WorkSim/pull/8 |
 | Rebased on `origin/dev` at | `60d0927` |
-| Overall status | ⚠️ Partial until the PR checks have run (§4.3) |
+| Overall status | ✅ Done; one flaky spec is open as FU-033 (§6) |
 
 ## 1. Summary
 
@@ -53,7 +53,7 @@ Paths are under `frontend/` unless stated.
 | AC4 the 667 existing unit tests pass, unedited | ✅ | 677 passed = 667 + 10; no existing test file in the diff |
 | AC5 no baseline change, browser specs pass | ✅ in runs 1 and 3, ❌ in run 2 | No baseline change: `git diff --stat origin/dev -- tests/visual` prints nothing. Full runs in order: (1) 709 passed; (2) 708 passed, 1 failed (`theme.spec.ts:235`, webkit-paper, FU-033); (3) 709 passed. Isolated repeats: 60 on this branch and 60 on `origin/dev`, all passed (§4.1) |
 | AC6 first load at most 0.1 KB above the baseline | ✅ | +4 to +7 bytes, §4.1 |
-| AC7 `pnpm verify` and the PR checks are green | ⏳ | `pnpm verify`: run 1 exit 0, run 2 exit 1, run 3 exit 0; PR checks in §4.3 |
+| AC7 `pnpm verify` and the PR checks are green | ✅ | `pnpm verify`: run 1 exit 0, run 2 exit 1, run 3 exit 0; PR checks in §4.3 |
 | AC8 report and `UI_PROGRESS.md` | ✅ | This file; `UI_PROGRESS.md` §3 and §7 |
 
 ## 4. Verification — real results
@@ -168,7 +168,7 @@ The dashboard reads 171.8 before and 171.9 after because of rounding. The same c
 
 ### 4.2 UI Completion Report
 
-**Result:** Partial until the PR checks
+**Result:** Done
 **Playwright (runs 1 and 3; run 2 had one failure in webkit-paper, §4.1):** chromium-paper 162/162 · chromium-night 161/161 · firefox-paper 161/161 · webkit-paper 161/161 · visual-paper 32/32 · visual-night 32/32 · axe serious/critical: 0. The 3 skips are the crossfade test, which runs in chromium-paper only
 **Unit tests:** 677/677 · **Typecheck / Lint / Boundaries:** pass · **Budgets:** landing 162.6 / 220 · dashboard 171.9 / 200 · workspace 172.1 / 300 · public portfolio 137.5 / 160
 **Screens / components delivered:** none (refactor)
@@ -179,12 +179,15 @@ The dashboard reads 171.8 before and 171.9 after because of rounding. The same c
 
 ### 4.3 CI results (after the PR checks finished)
 
+At `fc8a727`, first attempt, no job run again. Only this report changed after it.
+
 | Check | Result |
 |---|---|
-| agent-docs | pending |
-| protected-docs | pending |
-| no-ai-attribution | pending |
-| ci-gate (frontend job) | pending |
+| agent-docs | pass |
+| protected-docs | pass |
+| no-ai-attribution | pass |
+| ci-gate | pass |
+| frontend | pass, 15m14s: 677 unit tests; browser specs 709 passed, 3 skipped; budgets (http) landing 162.7, dashboard 171.9, workspace 172.2, public portfolio 137.5 ([run](https://github.com/Moaz-Waell/WorkSim/actions/runs/51237689209)) |
 
 ## 4b. Live checks (low-RAM machines)
 
