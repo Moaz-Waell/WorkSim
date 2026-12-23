@@ -153,7 +153,7 @@ Review of that commit: one skill with reference files and images, plus three Nod
 - Screens / components: none; no text, behaviour or pixel changed
 - Requirements covered: UI-05, NFR-29 (unchanged behaviour)
 - Files changed: `src/content/strings` (18 new, 1 changed), `src/lib/api/adapters/mock` (18 new, 1 changed), `tests/unit` (2 new), `ui-progress` (2 new), `UI_PROGRESS.md`
-- Playwright, full runs in order: 709 passed; 708 passed and 1 failed (`theme.spec.ts:235` in webkit-paper, FU-033); the third run is in `docs/impl/reports/S0_REPORT.md` §4.1. First run: chromium-paper 162/162 · chromium-night 161/161 · firefox-paper 161/161 · webkit-paper 161/161 · visual-paper 32/32 · visual-night 32/32. The 3 skips are the crossfade test, which runs in chromium-paper only; axe: serious/critical = 0; visual baselines added/updated: 0
+- Playwright, full runs in order: 709 passed; 708 passed and 1 failed (`theme.spec.ts:235` in webkit-paper, FU-033); 709 passed. First and third run: chromium-paper 162/162 · chromium-night 161/161 · firefox-paper 161/161 · webkit-paper 161/161 · visual-paper 32/32 · visual-night 32/32. The 3 skips are the crossfade test, which runs in chromium-paper only; axe: serious/critical = 0; visual baselines added/updated: 0
 - Unit tests: 677/677 (667 before)
 - First load (gzip, http build), before → after: landing 166,483 → 166,490 bytes, dashboard 175,971 → 175,977, workspace 176,257 → 176,261
 - Design review: N/A (no visual change)

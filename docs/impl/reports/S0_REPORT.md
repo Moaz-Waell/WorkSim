@@ -51,9 +51,9 @@ Paths are under `frontend/` unless stated.
 | AC2 new tests pass, and catch a key in two areas | ✅ | §4.1, "Duplicate key on purpose" |
 | AC3 only paths of §3.1 | ✅ | `git diff --name-only origin/dev...HEAD`: 44 files, all of §2 |
 | AC4 the 667 existing unit tests pass, unedited | ✅ | 677 passed = 667 + 10; no existing test file in the diff |
-| AC5 no baseline change, browser specs pass | ⏳ | No baseline change: `git diff --stat origin/dev -- tests/visual` prints nothing. Full runs in order: (1) 709 passed; (2) 708 passed, 1 failed (`theme.spec.ts:235`, webkit-paper, FU-033); (3) pending. Isolated repeats: 60 on this branch and 60 on `origin/dev`, all passed (§4.1) |
+| AC5 no baseline change, browser specs pass | ✅ in runs 1 and 3, ❌ in run 2 | No baseline change: `git diff --stat origin/dev -- tests/visual` prints nothing. Full runs in order: (1) 709 passed; (2) 708 passed, 1 failed (`theme.spec.ts:235`, webkit-paper, FU-033); (3) 709 passed. Isolated repeats: 60 on this branch and 60 on `origin/dev`, all passed (§4.1) |
 | AC6 first load at most 0.1 KB above the baseline | ✅ | +4 to +7 bytes, §4.1 |
-| AC7 `pnpm verify` and the PR checks are green | ⏳ | `pnpm verify`: run 1 exit 0, run 2 exit 1, run 3 pending; PR checks in §4.3 |
+| AC7 `pnpm verify` and the PR checks are green | ⏳ | `pnpm verify`: run 1 exit 0, run 2 exit 1, run 3 exit 0; PR checks in §4.3 |
 | AC8 report and `UI_PROGRESS.md` | ✅ | This file; `UI_PROGRESS.md` §3 and §7 |
 
 ## 4. Verification — real results
@@ -143,7 +143,20 @@ origin/dev, 60d0927    120 passed (2.0m)
 
 The failure did not come back, so its cause is likely, not proven: the click came before the theme button could answer. The trace shows the click 128 ms after the first check of the page passed, and no reaction in the 5 s after it. The repeats ran without the load of a full run, so they do not show whether S0 plays a part.
 
-Full run 3: pending.
+Full run 3, at `0914c36`, the tip that was pushed apart from this result (documentation only):
+
+```text
+pnpm verify                    exit 0
+ Test Files  25 passed (25)
+      Tests  677 passed (677)
+  3 skipped
+  709 passed (10.1m)
+First load, KB gzip       http   mock  budget
+✔ landing               162.6  162.6     220  /
+✔ dashboard             171.9  171.9     200  /dashboard
+✔ workspace             172.1  172.2     300  /w/[enrollmentId]
+✔ public portfolio      137.5  137.5     160  /dev/shells/public for /portfolio/[slug]/[tab]
+```
 
 The dashboard reads 171.8 before and 171.9 after because of rounding. The same chunks in bytes (gzip, http build of `origin/dev` and of this branch):
 
@@ -155,8 +168,8 @@ The dashboard reads 171.8 before and 171.9 after because of rounding. The same c
 
 ### 4.2 UI Completion Report
 
-**Result:** Partial until run 3 and the PR checks
-**Playwright (run 1; run 2 had one failure in webkit-paper, §4.1):** chromium-paper 162/162 · chromium-night 161/161 · firefox-paper 161/161 · webkit-paper 161/161 · visual-paper 32/32 · visual-night 32/32 · axe serious/critical: 0. The 3 skips are the crossfade test, which runs in chromium-paper only
+**Result:** Partial until the PR checks
+**Playwright (runs 1 and 3; run 2 had one failure in webkit-paper, §4.1):** chromium-paper 162/162 · chromium-night 161/161 · firefox-paper 161/161 · webkit-paper 161/161 · visual-paper 32/32 · visual-night 32/32 · axe serious/critical: 0. The 3 skips are the crossfade test, which runs in chromium-paper only
 **Unit tests:** 677/677 · **Typecheck / Lint / Boundaries:** pass · **Budgets:** landing 162.6 / 220 · dashboard 171.9 / 200 · workspace 172.1 / 300 · public portfolio 137.5 / 160
 **Screens / components delivered:** none (refactor)
 **Design review:** N/A, no visual change
