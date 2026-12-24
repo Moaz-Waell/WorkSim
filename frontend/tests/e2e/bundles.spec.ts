@@ -79,7 +79,19 @@ test("with reduced motion the landing page never asks for GSAP or three.js", asy
 test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
+  /** Before the app opens: a computer without WebGL must not look like an error of the app. */
+  async function expectWebGl(page: Page) {
+    const works = await page.evaluate(
+      () => document.createElement("canvas").getContext("webgl2") !== null,
+    );
+    expect(
+      works,
+      "This browser has no WebGL2. Check the display and the GPU of this computer, not the app.",
+    ).toBe(true);
+  }
+
   test("GSAP and three.js come after the page has loaded", async ({ page }) => {
+    await expectWebGl(page);
     const loaded = watch(page);
     await page.goto("/");
     await expect(page.locator("canvas")).toBeAttached();
@@ -108,6 +120,7 @@ test.describe("with motion", () => {
   test("three.js waits until the scene is near the screen", async ({
     page,
   }) => {
+    await expectWebGl(page);
     const loaded = watch(page);
     await page.goto("/#metrics");
     await expect(page.locator(".pin-spacer")).toBeAttached();

@@ -26,6 +26,20 @@ const heading = (page: Page, name: string) =>
   page.getByRole("heading", { name, exact: true });
 const top = async (target: Locator) => (await target.boundingBox())!.y;
 
+/**
+ * For a test that needs the canvas, before it opens the app: without this, a computer that
+ * cannot draw WebGL looks like an error of the app. Firefox needs a GPU or a window for it.
+ */
+async function expectWebGl(page: Page) {
+  const works = await page.evaluate(
+    () => document.createElement("canvas").getContext("webgl2") !== null,
+  );
+  expect(
+    works,
+    "This browser has no WebGL2. Check the display and the GPU of this computer, not the app.",
+  ).toBe(true);
+}
+
 async function openPinned(page: Page, path = "/") {
   await page.goto(path);
   await expect(story(page)).toHaveAttribute("data-pinned");
@@ -381,6 +395,7 @@ test.describe("the pinned story", () => {
     context,
     page,
   }) => {
+    await expectWebGl(page);
     await openPinned(page);
     await expect(slot(page, "hero")).toHaveAttribute("data-scene");
     await scrollToStep(page, 1.5);
@@ -403,6 +418,7 @@ test.describe("the pinned story", () => {
   test("leaves nothing behind when the reader leaves and comes back", async ({
     page,
   }) => {
+    await expectWebGl(page);
     await page.addInitScript(() => {
       const counts = { scroll: 0, resize: 0 };
       Object.assign(window, { counts });
@@ -623,6 +639,7 @@ test.describe("the 3D scene", () => {
   test("the poster stays until the first frame, then the two change places", async ({
     page,
   }) => {
+    await expectWebGl(page);
     await page.addInitScript(() => {
       const log: { scene: boolean; canvas: boolean; poster: number }[] = [];
       Object.assign(window, { log });
@@ -677,6 +694,7 @@ test.describe("the 3D scene", () => {
   test("the canvas changes slots only while the hero is off the screen", async ({
     page,
   }) => {
+    await expectWebGl(page);
     const webgl = await watchWebGl(page);
     await openPinned(page);
     await expect(slot(page, "hero").locator("> svg")).toHaveCSS("opacity", "0");
@@ -743,6 +761,7 @@ test.describe("the 3D scene", () => {
   test("a jump from the story to the top finds the hero as it was", async ({
     page,
   }) => {
+    await expectWebGl(page);
     await openPinned(page);
     await expect(slot(page, "hero").locator("> svg")).toHaveCSS("opacity", "0");
     await scrollToStep(page, 0.5);
@@ -770,6 +789,7 @@ test.describe("the 3D scene", () => {
   });
 
   test("the card stands at the station of each step", async ({ page }) => {
+    await expectWebGl(page);
     await openPinned(page);
     await scrollToStep(page, 0.5);
     await expect(slot(page, "story").locator("> svg")).toHaveCSS(
@@ -794,6 +814,7 @@ test.describe("the 3D scene", () => {
   test("surfaces have the colours of their tokens, also after a theme change", async ({
     page,
   }) => {
+    await expectWebGl(page);
     await page.goto("/");
     await expect(slot(page, "hero").locator("> svg")).toHaveCSS("opacity", "0");
     const difference = async (
@@ -859,6 +880,7 @@ test.describe("the 3D scene", () => {
   test("draws nothing while the page is still, and has one context", async ({
     page,
   }) => {
+    await expectWebGl(page);
     const webgl = await watchWebGl(page);
     await openPinned(page);
     await expect(slot(page, "hero")).toHaveAttribute("data-scene");
@@ -882,6 +904,7 @@ test.describe("the 3D scene", () => {
     context,
     page,
   }) => {
+    await expectWebGl(page);
     const urls: string[] = [];
     context.on("request", (request) => urls.push(request.url()));
     await openPinned(page);
@@ -968,6 +991,7 @@ test.describe("the 3D scene", () => {
     test("after the context is lost, with the same slot and pin", async ({
       page,
     }) => {
+      await expectWebGl(page);
       const webgl = await watchWebGl(page);
       await openPinned(page);
       await expect(slot(page, "hero")).toHaveAttribute("data-scene");
@@ -998,6 +1022,7 @@ test.describe("quality", () => {
   test("axe finds nothing at the hero and at each pinned step", async ({
     page,
   }) => {
+    await expectWebGl(page);
     test.slow();
     await openPinned(page);
     await expect(slot(page, "hero")).toHaveAttribute("data-scene");
@@ -1014,6 +1039,7 @@ test.describe("quality", () => {
     page,
   }) => {
     test.skip(browserName !== "chromium", "Only Chromium reports both.");
+    await expectWebGl(page);
     await page.addInitScript(() => {
       const vitals = { lcp: 0, element: "", cls: 0 };
       Object.assign(window, { vitals });

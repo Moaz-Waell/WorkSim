@@ -66,7 +66,14 @@ export default defineConfig({
     },
     {
       name: "firefox-paper",
-      use: { ...devices["Desktop Firefox"], viewport, colorScheme: "light" },
+      use: {
+        ...devices["Desktop Firefox"],
+        viewport,
+        colorScheme: "light",
+        // On Linux without a GPU, Firefox has WebGL2 only with a window. CI gives it a virtual
+        // display (.github/workflows/ci.yml).
+        headless: !process.env.CI,
+      },
     },
     {
       name: "webkit-paper",
