@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createMockApi } from "@/lib/api/adapters/mock/create-api";
 import {
   createPersistence,
+  memoryPersistence,
   STORAGE_KEY,
   type KeyValueStore,
 } from "@/lib/api/adapters/mock/engine/persistence";
@@ -447,6 +448,266 @@ describe("engine", () => {
         clockOf(Object.values(tables.enrollments)[0]!).state(now),
     );
     expect(state).toBe("on_shift");
+  });
+});
+
+/** A store as slow as a real one: without a lock, two writes at once would overlap. */
+function slowStore() {
+  const { data, store } = memoryStore();
+  const slow =
+    <A extends unknown[], T>(call: (...args: A) => Promise<T>) =>
+    async (...args: A) => {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      const answer = await call(...args);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      return answer;
+    };
+  const slowed: KeyValueStore = {
+    get: slow(store.get),
+    set: slow(store.set),
+    keys: slow(store.keys),
+    delMany: slow(store.delMany),
+  };
+  return { data, store: slowed };
+}
+
+const NOUR = "nour.adel@example.com";
+const savedIn = (data: Map<string, unknown>) =>
+  data.get(STORAGE_KEY) as EngineState;
+
+describe("two tabs on one store (FU-046)", () => {
+  /** What `navigator.locks` does, as far as the engine uses it. */
+  const fakeLocks = () => {
+    let last: Promise<unknown> = Promise.resolve();
+    return vi.fn((_name: string, step: () => Promise<unknown>) => {
+      const run = last.then(step);
+      last = run.catch(() => undefined);
+      return run;
+    });
+  };
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "locks");
+  });
+  const install = (request: unknown) =>
+    Object.defineProperty(navigator, "locks", {
+      configurable: true,
+      value: { request },
+    });
+
+  function twoTabs() {
+    const { data, store } = slowStore();
+    const tab = () => start({ persistence: createPersistence(store) });
+    return { data, first: tab(), second: tab() };
+  }
+
+  it("a write in one is seen by the other", async () => {
+    const { first, second } = twoTabs();
+    await Promise.all([first.api.auth.me(), second.api.auth.me()]);
+    await first.api.auth.updateProfile({ bio: "From the first" });
+    expect((await second.api.auth.me()).bio).toBe("From the first");
+    await second.api.auth.updateProfile({ uiTheme: "dark" });
+    expect(await first.api.auth.me()).toMatchObject({
+      bio: "From the first",
+      uiTheme: "dark",
+    });
+  });
+
+  it.each(["the queue of the tab", "navigator.locks"])(
+    "writes in both at the same time are all kept, with %s",
+    async (means) => {
+      const request = fakeLocks();
+      if (means === "navigator.locks") install(request);
+      const { data, first, second } = twoTabs();
+      await Promise.all([first.api.auth.me(), second.api.auth.me()]);
+      await Promise.all([
+        first.api.auth.updateProfile({ bio: "New" }),
+        second.api.auth.updateProfile({ uiTheme: "dark" }),
+        first.api.auth.updateProfile({ skillTags: ["sql"] }),
+        second.api.auth.updateProfile({ fullName: "Nour A." }),
+      ]);
+      const all = {
+        bio: "New",
+        uiTheme: "dark",
+        skillTags: ["sql"],
+        fullName: "Nour A.",
+      };
+      expect(await first.api.auth.me()).toMatchObject(all);
+      expect(await second.api.auth.me()).toMatchObject(all);
+      expect(savedIn(data).tables.users).toEqual(
+        expect.objectContaining({
+          [savedIn(data).sessionUserId!]: expect.objectContaining({
+            bio: "New",
+            fullName: "Nour A.",
+          }),
+        }),
+      );
+      expect(request.mock.calls.length > 0).toBe(means === "navigator.locks");
+    },
+  );
+
+  it("works when the browser refuses the lock, and does the work once", async () => {
+    const request = vi.fn(() =>
+      Promise.reject(new DOMException("denied", "SecurityError")),
+    );
+    install(request);
+    const { data, first, second } = twoTabs();
+    await Promise.all([
+      failure(first.api.auth.login({ email: NOUR, password: "wrong" })),
+      failure(second.api.auth.login({ email: NOUR, password: "wrong" })),
+    ]);
+    expect(request).toHaveBeenCalled();
+    expect(savedIn(data).identity.failedLogins[NOUR]).toHaveLength(2);
+  });
+
+  it("a failed login in both counts twice", async () => {
+    const { data, first, second } = twoTabs();
+    await Promise.all([first.api.auth.me(), second.api.auth.me()]);
+    const errors = await Promise.all(
+      [first, second].map(({ api }) =>
+        failure(api.auth.login({ email: NOUR, password: "wrong" })),
+      ),
+    );
+    expect(errors.map(({ code }) => code)).toEqual([
+      "InvalidCredentials",
+      "InvalidCredentials",
+    ]);
+    expect(savedIn(data).identity.failedLogins[NOUR]).toHaveLength(2);
+  });
+
+  it("a reset in one is seen by the other", async () => {
+    const { first, second } = twoTabs();
+    await second.api.auth.updateProfile({ bio: "Old" });
+    await first.engine.reset("auth.unverified");
+    const me = await second.api.auth.me();
+    expect(me.emailVerified).toBe(false);
+    expect(me.bio).not.toBe("Old");
+  });
+
+  it("the session is shared like a cookie", async () => {
+    const { first, second } = twoTabs();
+    await Promise.all([first.api.auth.me(), second.api.auth.me()]);
+    await first.engine.signInAs("administrator");
+    expect((await second.api.auth.me()).role).toBe("administrator");
+    await second.api.auth.logout();
+    expect((await failure(first.api.auth.me())).code).toBe("SessionExpired");
+  });
+
+  it("signing in through the hook keeps what the other tab writes", async () => {
+    const { data, first, second } = twoTabs();
+    await Promise.all([first.api.auth.me(), second.api.auth.me()]);
+    await Promise.all([
+      first.api.auth.updateProfile({ bio: "New" }),
+      second.engine.signInAs("administrator"),
+    ]);
+    const { tables, sessionUserId } = savedIn(data);
+    expect(tables.users[sessionUserId!]!.role).toBe("administrator");
+    expect(Object.values(tables.users).map(({ bio }) => bio)).toContain("New");
+  });
+
+  it("an email goes out after the save, and with the change of a rejected write", async () => {
+    const { data, first } = twoTabs();
+    const lockedAtMail: boolean[] = [];
+    first.engine.onMail = () =>
+      lockedAtMail.push(NOUR in savedIn(data).identity.lockedUntil);
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await failure(first.api.auth.login({ email: NOUR, password: "wrong" }));
+    }
+    expect(lockedAtMail).toEqual([true]);
+  });
+});
+
+describe("a tab on its own (FU-046)", () => {
+  it("in memory, loading again loses nothing", async () => {
+    const initial = createSeed("default");
+    const { api, engine } = start({ persistence: memoryPersistence(initial) });
+    await api.auth.updateProfile({ bio: "New" });
+    await api.auth.updateProfile({ uiTheme: "dark" });
+    expect(await api.auth.me()).toMatchObject({ bio: "New", uiTheme: "dark" });
+    await engine.signInAs("administrator");
+    expect((await api.auth.me()).role).toBe("administrator");
+  });
+
+  it("starts from the seed as long as nothing is saved, and saves only writes", async () => {
+    const { data, store } = memoryStore();
+    const { api } = start({
+      persistence: createPersistence(store),
+      seedId: "auth.unverified",
+    });
+    expect((await api.auth.me()).emailVerified).toBe(false);
+    expect((await api.auth.me()).emailVerified).toBe(false);
+    expect(data.size).toBe(0);
+    await api.auth.updateProfile({ bio: "New" });
+    expect(savedIn(data).seedId).toBe("auth.unverified");
+  });
+
+  /** A tab with a saved change, next to another tab on the same store. */
+  async function withSavedBio() {
+    const { data, store } = memoryStore();
+    const flaky = { ...store };
+    const own = start({ persistence: createPersistence(flaky) });
+    const other = start({ persistence: createPersistence(store) });
+    await own.api.auth.updateProfile({ bio: "Saved" });
+    const fail = () => Promise.reject(new DOMException("QuotaExceededError"));
+    return { data, store, flaky, own, other, fail };
+  }
+
+  it("keeps its own copy once a save has failed, and never goes back", async () => {
+    const { data, store, flaky, own, other, fail } = await withSavedBio();
+    flaky.set = fail;
+    await own.api.auth.updateProfile({ bio: "Only here" });
+    expect((await own.api.auth.me()).bio).toBe("Only here");
+
+    // Storage works again, and the other tab goes on. This tab stays with its copy, and
+    // does not save it over the work of the other.
+    flaky.set = store.set;
+    await other.api.auth.updateProfile({ bio: "Of the other" });
+    await own.api.auth.updateProfile({ uiTheme: "dark" });
+    expect(await own.api.auth.me()).toMatchObject({
+      bio: "Only here",
+      uiTheme: "dark",
+    });
+    expect(await other.api.auth.me()).toMatchObject({
+      bio: "Of the other",
+      uiTheme: "system",
+    });
+    await own.engine.reset("default");
+    expect((await own.api.auth.me()).bio).not.toBe("Only here");
+    const { tables, sessionUserId } = savedIn(data);
+    expect(tables.users[sessionUserId!]!.bio).toBe("Of the other");
+  });
+
+  it("a read that runs into the failed save does not bring the old state back", async () => {
+    const { flaky, own, fail } = await withSavedBio();
+    flaky.set = fail;
+    const [, during] = await Promise.all([
+      own.api.auth.updateProfile({ bio: "Only here" }),
+      own.api.auth.me(),
+    ]);
+    expect(during.bio).toBe("Only here");
+    expect((await own.api.auth.me()).bio).toBe("Only here");
+  });
+
+  it("goes on with what it knew when it can no longer read, and overwrites nothing", async () => {
+    const { data, store, flaky, own, fail } = await withSavedBio();
+    flaky.get = fail;
+    expect((await own.api.auth.me()).bio).toBe("Saved");
+    flaky.get = store.get;
+    await own.api.auth.updateProfile({ bio: "Only here" });
+    expect((await own.api.auth.me()).bio).toBe("Only here");
+    const { tables, sessionUserId } = savedIn(data);
+    expect(tables.users[sessionUserId!]!.bio).toBe("Saved");
+  });
+
+  it("does not save the seed over data that it could not read", async () => {
+    const { data, store, fail } = await withSavedBio();
+    const late = start({
+      persistence: createPersistence({ ...store, get: fail }),
+    });
+    await late.api.auth.updateProfile({ bio: "Only here" });
+    expect((await late.api.auth.me()).bio).toBe("Only here");
+    const { tables, sessionUserId } = savedIn(data);
+    expect(tables.users[sessionUserId!]!.bio).toBe("Saved");
   });
 });
 

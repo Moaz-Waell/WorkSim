@@ -13,10 +13,18 @@ import { queryKeys } from "./keys";
 import { useApi } from "./query-provider";
 import { isSignedOut } from "./session-errors";
 
-/** The signed-in user. */
+/**
+ * The signed-in user. People verify their email in another tab, so until then the answer
+ * counts as old each time this tab becomes visible.
+ */
 export function useMe() {
   const { auth } = useApi();
-  return useQuery({ queryKey: queryKeys.auth.me(), queryFn: () => auth.me() });
+  return useQuery({
+    queryKey: queryKeys.auth.me(),
+    queryFn: () => auth.me(),
+    refetchOnWindowFocus: ({ state }) =>
+      state.data?.emailVerified === false ? "always" : true,
+  });
 }
 
 /** Changes run one after the other, so the last choice is also the last one saved. */
