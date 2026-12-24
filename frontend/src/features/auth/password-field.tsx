@@ -3,7 +3,7 @@
 import { EyeIcon } from "@phosphor-icons/react/dist/ssr/Eye";
 import { EyeSlashIcon } from "@phosphor-icons/react/dist/ssr/EyeSlash";
 import { useId, useState, type ComponentProps } from "react";
-import { useWatch, type Control } from "react-hook-form";
+import { useWatch, type Control, type UseFormGetValues } from "react-hook-form";
 
 import { IconButton } from "@/components/ui/button";
 import { Field, useFieldControl } from "@/components/ui/field";
@@ -12,6 +12,7 @@ import { en } from "@/content/strings/en";
 
 import type { useAuthForm } from "./auth-form";
 import { PasswordChecklist } from "./password-checklist";
+import { useHydrated } from "./use-hydrated";
 
 interface PasswordFieldProps extends Omit<
   ComponentProps<typeof Input>,
@@ -78,11 +79,17 @@ export function NewPasswordFields({
 }: {
   form: Pick<
     ReturnType<typeof useAuthForm<NewPassword>>,
-    "control" | "formState" | "getFieldState" | "register" | "trigger"
+    | "control"
+    | "formState"
+    | "getFieldState"
+    | "getValues"
+    | "register"
+    | "trigger"
   >;
   label: string;
 }) {
-  const { control, formState, getFieldState, register, trigger } = form;
+  const { control, formState, getFieldState, getValues, register, trigger } =
+    form;
   const listId = useId();
   const { password: weak, confirm: different } = formState.errors;
   return (
@@ -100,7 +107,7 @@ export function NewPasswordFields({
             },
           })}
         />
-        <LiveChecklist id={listId} control={control} />
+        <LiveChecklist id={listId} control={control} getValues={getValues} />
       </div>
       <PasswordField
         label={en["auth.field.confirm"]}
@@ -115,11 +122,16 @@ export function NewPasswordFields({
 function LiveChecklist({
   id,
   control,
+  getValues,
 }: {
   id: string;
   control: Control<NewPassword>;
+  getValues: UseFormGetValues<NewPassword>;
 }) {
-  const password = useWatch({ control, name: "password" }) as
-    string | undefined;
+  // Text from before React ran is taken over without telling anybody. This renders once
+  // more after that, and then `getValues` has it.
+  useHydrated();
+  const typed = useWatch({ control, name: "password" }) as string | undefined;
+  const password = typed ?? getValues("password");
   return <PasswordChecklist id={id} password={password ?? ""} />;
 }

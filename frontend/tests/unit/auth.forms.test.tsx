@@ -7,9 +7,12 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { StrictMode, type ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmEmail } from "@/features/auth/confirm-email";
+
+import { ResetPasswordForm } from "@/features/auth/reset-password-form";
 import { resolve } from "@/features/auth/resolver";
 import {
   registerSchema,
@@ -202,5 +205,29 @@ describe("the verification link", () => {
     expect(
       screen.getByRole("link", { name: "Sign in" }).getAttribute("href"),
     ).toBe("/sign-in?returnTo=%2Fverify-email");
+  });
+});
+
+describe("text from before React ran (R10)", () => {
+  it("counts for the checklist as well", async () => {
+    history.replaceState(null, "", "/reset-password?token=x");
+    // As in production: Strict Mode runs effects twice, which hides a missed update.
+    const page = () => (
+      <QueryProvider api={api}>
+        <ResetPasswordForm />
+      </QueryProvider>
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(page());
+    const password =
+      container.querySelector<HTMLInputElement>("[name=password]")!;
+    password.value = SECRET;
+    render(page(), { container, hydrate: true });
+    await waitFor(() =>
+      expect(container.querySelectorAll("[data-met=true]")).toHaveLength(4),
+    );
+    expect(password.value).toBe(SECRET);
+    container.remove();
   });
 });
