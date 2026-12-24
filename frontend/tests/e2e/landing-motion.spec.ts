@@ -172,9 +172,15 @@ test.describe("headlines", () => {
     });
     await openPinned(page);
     await page.waitForTimeout(1000);
-    const seen = await page.evaluate(
-      () => (window as unknown as { seen: string[] }).seen,
-    );
+    const records = () =>
+      page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+    // A browser that has just started can need longer for its first frames.
+    await expect
+      .poll(async () => (await records()).length, {
+        message: "the page paints frames, and each one records the headline",
+      })
+      .toBeGreaterThan(10);
+    const seen = await records();
     expect(seen.length).toBeGreaterThan(10);
     expect([...new Set(seen)]).toEqual([`1|true|true|${HEADLINE}`]);
   });
