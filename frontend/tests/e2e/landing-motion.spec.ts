@@ -747,6 +747,20 @@ test.describe("the reader's place", () => {
       }
     });
     await openPinned(page);
+    // Right after the start GSAP still has an update to do, and that one would see the jump
+    // without waiting for the scroll event. So a small scroll and back comes first. It stays
+    // above the story: the drift comes only with the first pin.
+    for (const top of [100, 0]) {
+      await page.evaluate(
+        (goal) =>
+          new Promise((done) => {
+            document.addEventListener("scroll", done, { once: true });
+            scrollTo({ top: goal, behavior: "instant" });
+          }),
+        top,
+      );
+      await twoFrames(page);
+    }
     const seen = await page.evaluate(async () => {
       const root = document.querySelector("[data-story]")!;
       const header = document.querySelector("header")!.offsetHeight;
