@@ -16,11 +16,11 @@ export function AuthPanel() {
       aria-label={en["auth.panelLabel"]}
       className="border-l border-line-strong bg-surface p-6 max-lg:hidden"
     >
-      <div className="relative flex size-full items-center justify-center border border-line-strong p-10">
+      <div className="relative flex size-full items-center justify-center border border-line-strong p-8">
         <GridPaper />
         <CornerTicks />
-        <div className="relative grid max-w-120 gap-8">
-          <SquadTable />
+        <div className="relative grid max-w-120 gap-6">
+          <SquadTable className="mx-auto max-w-96" />
           <ul className="grid divide-y divide-line border-y border-line-strong bg-surface">
             {POINTS.map((key) => (
               <li key={key} className="type-body-lg py-3">

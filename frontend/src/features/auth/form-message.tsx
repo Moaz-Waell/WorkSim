@@ -71,7 +71,7 @@ export function LimitNotice({
       tabIndex={-1}
       role="group"
       aria-labelledby="sign-in-limit"
-      className="overflow-hidden rounded-sm border border-b-0 border-danger"
+      className="overflow-hidden rounded-sm border border-b-0 border-danger outline-none"
     >
       <div id="sign-in-limit" className="tabular-nums">
         <Banner tone="danger" message={textOf(code, left)} />

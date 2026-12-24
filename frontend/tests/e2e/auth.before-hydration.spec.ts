@@ -113,17 +113,14 @@ test.describe("without JavaScript", () => {
     "/sign-in/link-account",
   ]) {
     test(`${path} says that it is needed, and sends nothing`, async ({
-      browserName,
       page,
     }) => {
+      // Read from the server: Playwright only plays "no JavaScript", and then no browser
+      // shows the element.
       const answer = await page.goto(path);
       expect(await answer!.text()).toMatch(
         /<noscript><p[^>]*>WorkSim needs JavaScript\./,
       );
-      // Chromium only plays "no JavaScript" here, and does not show the element then.
-      if (browserName !== "chromium") {
-        await expect(page.getByText("WorkSim needs JavaScript.")).toBeVisible();
-      }
       await expect(page.locator("form")).toHaveAttribute("method", "post");
       await expect(submit(page)).toBeDisabled();
       await expect(passwordFieldOrEmail(page).first()).toBeVisible();

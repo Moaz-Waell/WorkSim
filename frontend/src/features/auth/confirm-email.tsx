@@ -169,7 +169,12 @@ export function Result({
     <div className="grid justify-items-start gap-6">
       {before}
       <div className="grid gap-2">
-        <h1 ref={heading} tabIndex={-1} className="type-heading-xl">
+        {/* Nobody can tab to it, so it needs no ring. */}
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="type-heading-xl outline-none"
+        >
           {title}
         </h1>
         {text && <p className="type-body-lg text-ink-muted">{text}</p>}

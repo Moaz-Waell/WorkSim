@@ -1,6 +1,7 @@
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   renderHook,
   screen,
@@ -12,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmEmail } from "@/features/auth/confirm-email";
 
+import { LinkAccountForm } from "@/features/auth/link-account-form";
 import { ResetPasswordForm } from "@/features/auth/reset-password-form";
 import { resolve } from "@/features/auth/resolver";
 import {
@@ -23,7 +25,7 @@ import { SignInForm } from "@/features/auth/sign-in-form";
 import { createMockApi } from "@/lib/api/adapters/mock/create-api";
 import { SimEngine } from "@/lib/api/adapters/mock/engine/sim-engine";
 import { DEMO_PASSWORD } from "@/lib/api/adapters/mock/fixtures/seed";
-import { ApiError } from "@/lib/api/contracts";
+import { ApiError, type SessionResponse } from "@/lib/api/contracts";
 import type { Api } from "@/lib/api/ports";
 import { useLogin, useRegister } from "@/lib/api/query/use-auth";
 import { QueryProvider } from "@/lib/api/query/query-provider";
@@ -229,5 +231,31 @@ describe("text from before React ran (R10)", () => {
     );
     expect(password.value).toBe(SECRET);
     container.remove();
+  });
+});
+
+describe("linking Google", () => {
+  it("does not say that the link expired while it is being used", async () => {
+    const question = Promise.withResolvers<never>();
+    const linking = Promise.withResolvers<SessionResponse>();
+    const session = await api.auth.login({
+      email: "nour.adel@example.com",
+      password: DEMO_PASSWORD,
+    });
+    vi.spyOn(api.auth, "pendingLink").mockReturnValue(question.promise);
+    vi.spyOn(api.auth, "linkFederated").mockReturnValue(linking.promise);
+    render(<LinkAccountForm />, { wrapper });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: DEMO_PASSWORD },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Link accounts/ }));
+    await waitFor(() => expect(api.auth.linkFederated).toHaveBeenCalled());
+    // The server has used the link up, and answers the older question first.
+    await act(async () =>
+      question.reject(new ApiError("FederatedFlowInvalid")),
+    );
+    await act(async () => linking.resolve(session));
+    await waitFor(() => expect(router.replace).toHaveBeenCalled());
+    expect(router.replace.mock.calls).toEqual([["/dashboard"]]);
   });
 });

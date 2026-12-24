@@ -40,8 +40,9 @@ export function LinkAccountForm() {
     refusal ?? (pending.error && !noLink ? errors[pending.error.code] : null);
 
   useEffect(() => {
-    if (noLink) router.replace(EXPIRED);
-  }, [noLink, router]);
+    // Not after a submit: a link that was just used is gone as well.
+    if (noLink && !busy) router.replace(EXPIRED);
+  }, [noLink, busy, router]);
 
   const refuse = (error: ApiError) => {
     const next = limitOf(error);

@@ -23,7 +23,11 @@ export default function DataSheet({ close }: { close: () => void }) {
         description={en["auth.data.intro"]}
         initialFocus={list}
       >
-        <ul ref={list} tabIndex={-1} className="grid list-disc gap-3 pl-5">
+        <ul
+          ref={list}
+          tabIndex={-1}
+          className="grid list-disc outline-none gap-3 pl-5"
+        >
           {FACTS.map((key) => (
             <li key={key}>{en[key]}</li>
           ))}
