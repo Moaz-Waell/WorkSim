@@ -475,26 +475,26 @@ const NOUR = "nour.adel@example.com";
 const savedIn = (data: Map<string, unknown>) =>
   data.get(STORAGE_KEY) as EngineState;
 
-describe("two tabs on one store (FU-046)", () => {
-  /** What `navigator.locks` does, as far as the engine uses it. */
-  const fakeLocks = () => {
-    let last: Promise<unknown> = Promise.resolve();
-    return vi.fn((_name: string, step: () => Promise<unknown>) => {
-      const run = last.then(step);
-      last = run.catch(() => undefined);
-      return run;
-    });
-  };
-
-  afterEach(() => {
-    Reflect.deleteProperty(navigator, "locks");
+/** What `navigator.locks` does, as far as the engine uses it. */
+const fakeLocks = () => {
+  let last: Promise<unknown> = Promise.resolve();
+  return vi.fn((_name: string, step: () => Promise<unknown>) => {
+    const run = last.then(step);
+    last = run.catch(() => undefined);
+    return run;
   });
-  const install = (request: unknown) =>
-    Object.defineProperty(navigator, "locks", {
-      configurable: true,
-      value: { request },
-    });
+};
 
+afterEach(() => {
+  Reflect.deleteProperty(navigator, "locks");
+});
+const installLocks = (request: unknown) =>
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: { request },
+  });
+
+describe("two tabs on one store (FU-046)", () => {
   function twoTabs() {
     const { data, store } = slowStore();
     const tab = () => start({ persistence: createPersistence(store) });
@@ -517,7 +517,7 @@ describe("two tabs on one store (FU-046)", () => {
     "writes in both at the same time are all kept, with %s",
     async (means) => {
       const request = fakeLocks();
-      if (means === "navigator.locks") install(request);
+      if (means === "navigator.locks") installLocks(request);
       const { data, first, second } = twoTabs();
       await Promise.all([first.api.auth.me(), second.api.auth.me()]);
       await Promise.all([
@@ -550,7 +550,7 @@ describe("two tabs on one store (FU-046)", () => {
     const request = vi.fn(() =>
       Promise.reject(new DOMException("denied", "SecurityError")),
     );
-    install(request);
+    installLocks(request);
     const { data, first, second } = twoTabs();
     await Promise.all([
       failure(first.api.auth.login({ email: NOUR, password: "wrong" })),
@@ -757,5 +757,33 @@ describe("createApi", () => {
     const api = createApi("mock", { mock, http: mock });
     expect((await failure(api.auth.me())).code).toBe("NetworkError");
     expect((await api.auth.me()).fullName).toBe("Nour Adel");
+  });
+});
+
+/** Last in the file: what is imported after `resetModules` is a second copy of everything. */
+describe("two tabs with their own modules (FU-046)", () => {
+  it("only the lock of the browser stands between two real tabs", async () => {
+    installLocks(fakeLocks());
+    const { data, store } = slowStore();
+    /** Each tab loads the module itself, so they have no queue in common. */
+    const tab = async () => {
+      vi.resetModules();
+      const own = await import("@/lib/api/adapters/mock/engine/persistence");
+      return start({ persistence: own.createPersistence(store) });
+    };
+    const tabs = [await tab(), await tab()];
+    await Promise.all(
+      tabs.flatMap(({ api }, index) => [
+        api.auth.updateProfile(index ? { uiTheme: "dark" } : { bio: "New" }),
+        failure(api.auth.login({ email: NOUR, password: "wrong" })),
+      ]),
+    );
+    for (const { api } of tabs) {
+      expect(await api.auth.me()).toMatchObject({
+        bio: "New",
+        uiTheme: "dark",
+      });
+    }
+    expect(savedIn(data).identity.failedLogins[NOUR]).toHaveLength(2);
   });
 });
