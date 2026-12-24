@@ -102,27 +102,27 @@ test("the production build has no way to read the emails", async ({ page }) => {
   await expect(page.locator("main")).not.toContainText("token");
 });
 
-test("nothing scrolls sideways at 360 px", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  for (const [seedId, path] of [
-    ["auth.signed-out", "/sign-in?error=provider_already_linked"],
-    ["auth.signed-out", "/register"],
-    ["auth.signed-out", "/forgot-password"],
-    ["auth.signed-out", "/reset-password?token=x"],
-    ["auth.pending-link", "/sign-in/link-account"],
-    ["auth.unverified", "/verify-email"],
-    ["auth.unverified", "/verify-email/confirm"],
-    ["auth.suspended", "/suspended"],
-    ["auth.unverified", "/dashboard"],
-  ] as const) {
+// One test for each page: together they take Firefox longer than a test may last.
+for (const [seedId, path] of [
+  ["auth.signed-out", "/sign-in?error=provider_already_linked"],
+  ["auth.signed-out", "/register"],
+  ["auth.signed-out", "/forgot-password"],
+  ["auth.signed-out", "/reset-password?token=x"],
+  ["auth.pending-link", "/sign-in/link-account"],
+  ["auth.unverified", "/verify-email"],
+  ["auth.unverified", "/verify-email/confirm"],
+  ["auth.suspended", "/suspended"],
+  ["auth.unverified", "/dashboard"],
+] as const) {
+  test(`${path} does not scroll sideways at 360 px`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
     await openIn(page, seedId, path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
-      path,
     ).toBe(true);
     await expectNoA11yViolations(page);
-  }
-});
+  });
+}
