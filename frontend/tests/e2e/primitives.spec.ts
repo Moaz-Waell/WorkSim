@@ -272,6 +272,7 @@ test("Toggle group: one tab stop, arrows move, Space toggles", async ({
   const day = (name: string) => days.getByRole("button", { name });
   await day("Monday").focus();
   await page.keyboard.press("ArrowRight");
+  await expect(day("Tuesday")).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(day("Wednesday")).toBeFocused();
   await page.keyboard.press("Space");
