@@ -21,6 +21,7 @@ export function Evidence({
       id={ANCHORS.evidence}
       title={en["landing.evidence.title"]}
       intro={en["landing.evidence.intro"]}
+      reveal
       className="border-t border-line-strong py-24 max-md:py-16"
     >
       <div className="relative mt-10 border border-line-strong bg-surface p-8 max-md:p-4">
