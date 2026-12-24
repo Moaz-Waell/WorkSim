@@ -28,6 +28,8 @@ export const auth = {
   "auth.error.passwordEmpty": "Your password is missing. Enter your password.",
   "auth.error.passwordWeak":
     "This password is too weak. Meet every point of the list.",
+  "auth.error.confirmEmpty":
+    "The second password is missing. Enter the same password again.",
   "auth.error.confirm":
     "The two passwords are different. Enter the same password again.",
   "auth.error.consent":

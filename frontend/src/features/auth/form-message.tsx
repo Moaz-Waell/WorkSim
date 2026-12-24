@@ -1,7 +1,7 @@
 "use client";
 
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Banner } from "@/components/patterns/banner";
 import { en } from "@/content/strings/en";
@@ -59,6 +59,8 @@ export function LimitNotice({
   const element = useRef<HTMLDivElement>(null);
   const minutes = Math.ceil(left / 60);
   const firstMinutes = useRef(minutes);
+  // As it was at the start: a name that ticks would be read out again each second.
+  const [name] = useState(() => textOf(code, left));
 
   useEffect(() => element.current?.focus(), []);
   useEffect(() => {
@@ -70,10 +72,10 @@ export function LimitNotice({
       ref={element}
       tabIndex={-1}
       role="group"
-      aria-labelledby="sign-in-limit"
+      aria-label={name}
       className="overflow-hidden rounded-sm border border-b-0 border-danger outline-none"
     >
-      <div id="sign-in-limit" className="tabular-nums">
+      <div aria-hidden className="tabular-nums">
         <Banner tone="danger" message={textOf(code, left)} />
       </div>
       <MinuteReader minutes={minutes} code={code} first={firstMinutes} />

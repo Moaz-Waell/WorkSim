@@ -22,8 +22,8 @@ const newPassword = {
     .string(en["auth.error.passwordWeak"])
     .check(z.refine(meetsPasswordPolicy, en["auth.error.passwordWeak"])),
   confirm: z
-    .string(en["auth.error.confirm"])
-    .check(z.minLength(1, en["auth.error.confirm"])),
+    .string(en["auth.error.confirmEmpty"])
+    .check(z.minLength(1, en["auth.error.confirmEmpty"])),
 };
 
 const samePassword = z.refine<{ password: string; confirm: string }>(

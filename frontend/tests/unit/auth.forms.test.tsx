@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmEmail } from "@/features/auth/confirm-email";
 
+import { LimitNotice } from "@/features/auth/form-message";
 import { LinkAccountForm } from "@/features/auth/link-account-form";
 import { ResetPasswordForm } from "@/features/auth/reset-password-form";
 import { resolve } from "@/features/auth/resolver";
@@ -71,6 +72,20 @@ describe("the resolver", () => {
     confirm: "First-Pass1",
     consent: true,
   };
+
+  it("tells an empty confirmation from a different one", async () => {
+    for (const [confirm, message] of [
+      ["", /missing/],
+      ["x", /different/],
+    ] as const) {
+      const { errors } = await resolve(resetSchema)(
+        { password: SECRET, confirm },
+        undefined,
+        { fields: {}, shouldUseNativeValidation: false },
+      );
+      expect(errors.confirm!.message).toMatch(message);
+    }
+  });
 
   it("names every field that is wrong, the confirmation too", async () => {
     expect(await errorsOf(registerSchema, {})).toEqual([
@@ -257,5 +272,28 @@ describe("linking Google", () => {
     await act(async () => linking.resolve(session));
     await waitFor(() => expect(router.replace).toHaveBeenCalled());
     expect(router.replace.mock.calls).toEqual([["/dashboard"]]);
+  });
+});
+
+describe("the lockout notice (R2)", () => {
+  it("has the focus, and a name that does not change every second", () => {
+    vi.useFakeTimers();
+    render(
+      <LimitNotice
+        limit={{ code: "AccountLocked", until: Date.now() + 600_000 }}
+        onEnd={() => {}}
+      />,
+    );
+    const name = "Too many failed attempts. Try again in 10:00.";
+    const notice = screen.getByRole("group", { name });
+    expect(document.activeElement).toBe(notice);
+    act(() => void vi.advanceTimersByTime(5000));
+    expect(notice.textContent).toContain("9:55");
+    expect(screen.getByRole("group", { name })).toBe(notice);
+    const spoken = notice.querySelector("[aria-live]")!;
+    expect(spoken.textContent).toBe("");
+    act(() => void vi.advanceTimersByTime(56_000));
+    expect(spoken.textContent).toMatch(/: 9\.$/);
+    vi.useRealTimers();
   });
 });

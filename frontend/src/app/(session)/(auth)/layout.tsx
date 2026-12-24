@@ -7,8 +7,9 @@ import { BarFrame } from "@/features/shell/bar-frame";
 import { PublicLogo } from "@/features/shell/system-shell";
 
 /**
- * Form on the left, a quiet drafting sheet on the right (§3.4). The pages of a visitor add
- * `ForgetSession` themselves, because the ones about verifying an email have a session.
+ * Form on the left, a quiet drafting sheet on the right (§3.4). Pages that start over for a
+ * visitor add `ForgetSession` themselves: the ones about verifying an email have a session,
+ * and linking an account forgets the last user when it succeeds.
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (

@@ -92,6 +92,7 @@ test("lockout: the 6th attempt counts down, then signing in works again", async 
   const limit = page.getByRole("group", { name: /^Too many failed attempts/ });
   await expect(limit).toBeFocused();
   await expect(limit).toContainText(/Try again in 1[45]:\d\d\./);
+  const name = (await limit.getAttribute("aria-label"))!;
   await expect(emailField(page)).toBeDisabled();
   await expect(passwordField(page)).toBeDisabled();
   await expect(submit(page)).toBeDisabled();
@@ -105,6 +106,7 @@ test("lockout: the 6th attempt counts down, then signing in works again", async 
   const words = await spoken.textContent();
   await clock.runFor("00:03");
   await expect(spoken).toHaveText(words!);
+  await expect(limit).toHaveAccessibleName(name);
 
   // Straight there: playing every frame of 14 minutes takes WebKit too long.
   await page.clock.fastForward("14:00");
