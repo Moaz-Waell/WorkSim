@@ -30,6 +30,23 @@ export function useUpdateProfile() {
   });
 }
 
+/** Asks again who is signed in, whatever the cache says. Nobody is the answer `null`. */
+export function useRefreshMe() {
+  const { auth } = useApi();
+  const client = useQueryClient();
+  return useCallback(
+    () =>
+      client
+        .fetchQuery({
+          queryKey: queryKeys.auth.me(),
+          queryFn: () => auth.me(),
+          staleTime: 0,
+        })
+        .catch(() => null),
+    [auth, client],
+  );
+}
+
 /**
  * Forgets everything about the user of this tab, for the sign-in pages. A theme choice that
  * was not saved goes too: at the next sign-in the account wins.

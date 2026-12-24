@@ -4,6 +4,7 @@ import { AccountThemeSync } from "@/components/patterns/account-theme-sync";
 import { en, type StringKey } from "@/content/strings/en";
 import { ViewportSheet } from "@/design/illustrations/viewport-sheet";
 
+import { AccountBanners } from "./account-banners";
 import { NavRail } from "./nav-rail";
 import { PendingShell } from "./pending-shell";
 import { SessionGuard } from "./session-guard";
@@ -31,22 +32,26 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <SessionGuard allow={["learner"]} pending={<PendingShell compact />}>
       <AccountThemeSync />
-      <TopBar />
-      <ViewportGuard tooSmall={tooSmall}>
-        <div className="flex h-[calc(100dvh-52px)]">
-          <NavRail roles={["learner"]} compact />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <main
-              id="main"
-              tabIndex={-1}
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              {children}
-            </main>
-            <StatusBar />
+      {/* The banners take their height from the panels, so the page still does not scroll. */}
+      <div className="flex min-h-dvh flex-col [@media(min-width:1280px)_and_(min-height:720px)]:h-dvh">
+        <TopBar />
+        <AccountBanners />
+        <ViewportGuard tooSmall={tooSmall}>
+          <div className="flex h-full">
+            <NavRail roles={["learner"]} compact />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <main
+                id="main"
+                tabIndex={-1}
+                className="flex min-h-0 flex-1 flex-col"
+              >
+                {children}
+              </main>
+              <StatusBar />
+            </div>
           </div>
-        </div>
-      </ViewportGuard>
+        </ViewportGuard>
+      </div>
     </SessionGuard>
   );
 }

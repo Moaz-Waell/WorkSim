@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AccountThemeSync } from "@/components/patterns/account-theme-sync";
 import type { UserRole } from "@/lib/api/contracts";
 
+import { AccountBanners } from "./account-banners";
 import { NavRail } from "./nav-rail";
 import { PendingShell } from "./pending-shell";
 import { SessionGuard } from "./session-guard";
@@ -20,6 +21,7 @@ export function AppShell({ allow, children }: AppShellProps) {
     <SessionGuard allow={allow} pending={<PendingShell />}>
       <AccountThemeSync />
       <TopBar />
+      <AccountBanners />
       <div className="flex">
         <NavRail roles={allow} />
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-6">
