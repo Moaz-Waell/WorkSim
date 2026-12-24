@@ -297,6 +297,7 @@ for (const variant of ["underline", "segmented"]) {
     await expect(second).toHaveAttribute("aria-selected", "true");
     // From the last enabled tab, the disabled one is skipped.
     await page.keyboard.press("End");
+    await expect(list.getByRole("tab", { name: "Focus" })).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(list.getByRole("tab", { name: "Overview" })).toBeFocused();
     await page.keyboard.press("Tab");
