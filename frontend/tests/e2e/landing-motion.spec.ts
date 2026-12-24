@@ -46,15 +46,63 @@ async function openPinned(page: Page, path = "/") {
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** Scrolls to a place in the pinned story: 2.5 is the middle of the third step. */
+/** The space between the header and the story: 0 while the story is pinned. */
+const pinGap = (page: Page) =>
+  page.evaluate(() => {
+    const box = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect();
+    return Math.round(box("[data-story]").top - box("header").bottom) || 0;
+  });
+
+/**
+ * Whether the window and the settings ask for the pinned form (R1). It does not look at the
+ * story, so that a pin that never comes still fails the test. 720 px is the lowest window in
+ * which the story has to pin.
+ */
+const expectsPin = (page: Page) =>
+  page.evaluate(
+    (key) =>
+      innerWidth >= 1024 &&
+      innerHeight >= 720 &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      localStorage.getItem(key) !== "always",
+    REDUCE_MOTION_KEY,
+  );
+
+/**
+ * Scrolls to a place in the pinned story: 2.5 is the middle of the third step. Inside the
+ * story it waits until the page really shows it under the header: the browser scrolls first,
+ * and GSAP pins in a later frame. Returns the scroll position that it asked for.
+ */
 async function scrollToStep(page: Page, position: number) {
-  await page.evaluate((at) => {
+  const goal = await page.evaluate((at) => {
     const header = document.querySelector("header")!.offsetHeight;
-    const spacer = document.querySelector(".pin-spacer")!;
-    const start = spacer.getBoundingClientRect().top + scrollY - header;
-    scrollTo({ top: start + at * (innerHeight - header), behavior: "instant" });
+    const start =
+      document
+        .querySelector(".pin-spacer, [data-story]")!
+        .getBoundingClientRect().top +
+      scrollY -
+      header;
+    const top = start + at * (innerHeight - header);
+    scrollTo({ top, behavior: "instant" });
+    return top;
   }, position);
+  if (position >= 0 && position <= LENGTH && (await expectsPin(page))) {
+    await expect
+      .poll(() => pinGap(page), "The story is pinned under the header")
+      .toBe(0);
+  }
+  return goal;
 }
+
+/** Two whole frames: what a scroll or a change of state starts has been done. */
+const twoFrames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
 
 async function expectStep(page: Page, step: number) {
   await expect(active(page)).toHaveCount(1);
@@ -295,10 +343,15 @@ test.describe("the pinned story", () => {
           return still;
         })
         .toBe(true);
-      const name = await active(page)
-        .getByRole("heading", { level: 3 })
-        .textContent();
-      return { at: last, step: STEPS.indexOf(name!) };
+      // The step follows in a later frame than the scroll, so it has to belong to the place.
+      const step = await page.evaluate(() => {
+        const header = document.querySelector("header")!.offsetHeight;
+        const spacer = document.querySelector(".pin-spacer")!;
+        const into = header - spacer.getBoundingClientRect().top;
+        return Math.floor(into / (innerHeight - header));
+      });
+      await expectStep(page, step);
+      return { at: last, step };
     };
     let before = await settled();
     for (const key of ["PageDown", "Space", "PageDown", "Space", "ArrowDown"]) {
@@ -330,6 +383,8 @@ test.describe("the pinned story", () => {
     const squad = heading(page, "Your squad");
     await expect(squad).toBeFocused();
     await expect(squad).toBeInViewport();
+    await expect.poll(() => top(squad)).toBeGreaterThanOrEqual(52);
+    await twoFrames(page);
     expect(await top(squad)).toBeGreaterThanOrEqual(52);
   });
 
@@ -398,6 +453,8 @@ test.describe("the pinned story", () => {
     await expectWebGl(page);
     await openPinned(page);
     await expect(slot(page, "hero")).toHaveAttribute("data-scene");
+    // Split, so that "always" has something to put back.
+    await expect(page.locator("#for-recruiters > *").first()).toBeAttached();
     await scrollToStep(page, 1.5);
     const other = await context.newPage();
     await other.goto("/sign-in");
@@ -410,7 +467,9 @@ test.describe("the pinned story", () => {
     await expectStaticStory(page);
     await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.locator("[data-scene]")).toHaveCount(0);
-    expect(await page.locator("#for-recruiters").innerHTML()).toBe(EVIDENCE);
+    await expect
+      .poll(() => page.locator("#for-recruiters").innerHTML())
+      .toBe(EVIDENCE);
     await set("system");
     await expect(story(page)).toHaveAttribute("data-pinned");
   });
@@ -459,6 +518,7 @@ test.describe("the pinned story", () => {
       }));
     await openPinned(page);
     await expect(slot(page, "hero")).toHaveAttribute("data-scene");
+    await expect(page.locator("#for-recruiters > *").first()).toBeAttached();
     const first = await counts();
     for (let visit = 0; visit < 2; visit += 1) {
       await scrollToStep(page, 2.5);
@@ -493,13 +553,17 @@ test.describe("keyboard focus in the story", () => {
     await page.getByRole("link", { name: "Skip story" }).focus();
     await page.keyboard.press("Tab");
     await expect(code(page)).toBeFocused();
-    await scrollToStep(page, 3.5);
+    const goal = await scrollToStep(page, 3.5);
     await expectStep(page, 3);
     await expect(story(page)).toBeFocused();
     await expect(
       page.getByRole("group", { name: "One ticket, start to merge" }),
     ).toBeFocused();
     // The focus did not scroll the page.
+    await twoFrames(page);
+    expect(
+      Math.abs((await page.evaluate(() => scrollY)) - goal),
+    ).toBeLessThanOrEqual(1);
     await expectStep(page, 3);
   });
 
@@ -567,9 +631,21 @@ test.describe("the 3D scene", () => {
     type Watched = {
       webgl: { draws: number; contexts: WebGL2RenderingContext[] };
     };
+    const draws = () =>
+      page.evaluate(() => (window as unknown as Watched).webgl.draws);
     return {
-      draws: () =>
-        page.evaluate(() => (window as unknown as Watched).webgl.draws),
+      draws,
+      /** Waits until the card has arrived: nothing has been drawn for 100 ms. */
+      rest: async () => {
+        await twoFrames(page);
+        await expect
+          .poll(async () => {
+            const before = await draws();
+            await page.waitForTimeout(100);
+            return (await draws()) - before;
+          })
+          .toBe(0);
+      },
       contexts: () =>
         page.evaluate(() =>
           (window as unknown as Watched).webgl.contexts.map((one) =>
@@ -587,6 +663,15 @@ test.describe("the 3D scene", () => {
 
   /** Where the orange dot of the card is in a slot, in percent of its size. */
   async function cardIn(page: Page, name: "hero" | "story") {
+    // While the canvas fades in, its colours are not those of the card.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            document.querySelector("[data-scene-host]")!.getAnimations().length,
+        ),
+      )
+      .toBe(0);
     const frame = slot(page, name).locator("> svg");
     const box = (await frame.boundingBox())!;
     const y = Math.max(box.y, 53);
@@ -661,6 +746,7 @@ test.describe("the 3D scene", () => {
     });
     const webgl = await watchWebGl(page);
     await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
     const poster = page.getByRole("img", { name: /./ }).first();
     const before = await poster.boundingBox();
     await expect(slot(page, "hero")).toHaveAttribute("data-scene");
@@ -674,6 +760,8 @@ test.describe("the 3D scene", () => {
           }
         ).log,
     );
+    expect(log.some(({ scene }) => !scene)).toBe(true);
+    expect(log.some(({ scene }) => scene)).toBe(true);
     for (const frame of log) {
       expect(frame.canvas).toBe(frame.scene);
       if (!frame.scene) expect(frame.poster).toBe(1);
@@ -718,17 +806,17 @@ test.describe("the 3D scene", () => {
       const owners: string[] = [];
       for (const at of positions) {
         await page.evaluate((y) => scrollTo(0, y), at);
-        await page.evaluate(
-          () =>
-            new Promise((resolve) =>
-              requestAnimationFrame(() => requestAnimationFrame(resolve)),
-            ),
-        );
+        await twoFrames(page);
+        // The last place is in the story, which gets the canvas when it is pinned.
+        if (at >= end)
+          await expect.poll(async () => (await look()).owner).toBe("story");
         const { heroShows, owner } = await look();
         if (owners.at(-1) !== owner) owners.push(owner!);
         if (!heroShows) continue;
         // Any part of the hero on the screen: the canvas is in it, with the card on it.
         expect(owner, `at ${at}`).toBe("hero");
+        // After the first frame the card still glides to its place.
+        if (at < 230) await webgl.rest();
         const card = at < 230 ? await cardIn(page, "hero") : null;
         if (at < 230) expect(card, `at ${at}`).not.toBeNull();
         if (card) seen.push({ at, ...card });
@@ -790,6 +878,7 @@ test.describe("the 3D scene", () => {
 
   test("the card stands at the station of each step", async ({ page }) => {
     await expectWebGl(page);
+    const webgl = await watchWebGl(page);
     await openPinned(page);
     await scrollToStep(page, 0.5);
     await expect(slot(page, "story").locator("> svg")).toHaveCSS(
@@ -800,7 +889,7 @@ test.describe("the 3D scene", () => {
     for (const step of STEPS.keys()) {
       await scrollToStep(page, step + 0.5);
       await expectStep(page, step);
-      await page.waitForTimeout(100);
+      await webgl.rest();
       at.push((await cardIn(page, "story"))!);
     }
     // Along the front to the lower right, then to the far side, and back to the upper left.
@@ -885,9 +974,12 @@ test.describe("the 3D scene", () => {
     await openPinned(page);
     await expect(slot(page, "hero")).toHaveAttribute("data-scene");
     for (const position of [-0.5, 0.5, 2.9]) {
+      const before = await webgl.draws();
       await scrollToStep(page, position);
       await page.waitForTimeout(1000);
       const rest = await webgl.draws();
+      // It did draw on the way, so the silence after it means something.
+      expect(rest, `on the way to ${position}`).toBeGreaterThan(before);
       await page.waitForTimeout(500);
       expect(await webgl.draws(), `at ${position}`).toBe(rest);
     }
@@ -927,9 +1019,11 @@ test.describe("the 3D scene", () => {
         this: HTMLCanvasElement,
         ...args: unknown[]
       ) {
-        return /webgl/.test(String(args[0]))
-          ? null
-          : getContext.apply(this, args as never);
+        if (!/webgl/.test(String(args[0]))) {
+          return getContext.apply(this, args as never);
+        }
+        Object.assign(window, { refused: true });
+        return null;
       } as typeof getContext;
     };
     const saveData = () => {
@@ -944,6 +1038,10 @@ test.describe("the 3D scene", () => {
         get: () => 2,
       });
     };
+
+    /** Otherwise the drawings are only there because the app has not tried yet. */
+    const expectRefused = (page: Page) =>
+      expect.poll(() => page.evaluate(() => "refused" in window)).toBe(true);
 
     const measure = async (page: Page) => {
       await scrollToStep(page, 0.5);
@@ -982,8 +1080,10 @@ test.describe("the 3D scene", () => {
         await page.addInitScript(script);
         await openPinned(page);
         await page.waitForLoadState("networkidle");
+        if (script === withoutWebGl) await expectRefused(page);
         await scrollToStep(page, 3.5);
         await expectStep(page, 3);
+        await twoFrames(page);
         await expectDrawings(page);
       });
     }
@@ -995,12 +1095,15 @@ test.describe("the 3D scene", () => {
       const webgl = await watchWebGl(page);
       await openPinned(page);
       await expect(slot(page, "hero")).toHaveAttribute("data-scene");
-      const withScene = await measure(page);
+      await scrollToStep(page, 0.5);
       await expect(slot(page, "story")).toHaveAttribute("data-scene");
+      const withScene = await measure(page);
       await webgl.lose();
       await expectDrawings(page);
       expect(await measure(page)).toEqual(withScene);
       await page.evaluate(() => scrollTo(0, 0));
+      await expect.poll(() => pinGap(page)).toBeGreaterThan(0);
+      await twoFrames(page);
       await expectDrawings(page);
     });
 
@@ -1008,10 +1111,12 @@ test.describe("the 3D scene", () => {
       await page.addInitScript(() => {
         // The context is there, but the renderer cannot be built with it.
         WebGL2RenderingContext.prototype.getContextAttributes = () => {
+          Object.assign(window, { refused: true });
           throw new Error("no renderer");
         };
       });
       await openPinned(page);
+      await expectRefused(page);
       await page.waitForLoadState("networkidle");
       await expectDrawings(page);
     });

@@ -66,6 +66,18 @@ test.describe("with motion", () => {
         const start = spacer.getBoundingClientRect().top + scrollY - header;
         scrollTo(0, start + at * (innerHeight - header));
       }, step - 0.6);
+      // Step 1 is active before the scroll, so the pin itself has to be there.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const box = (selector: string) =>
+              document.querySelector(selector)!.getBoundingClientRect();
+            return (
+              Math.round(box("[data-story]").top - box("header").bottom) || 0
+            );
+          }),
+        )
+        .toBe(0);
       await expect(page.locator("[data-step]").nth(step - 1)).toHaveAttribute(
         "data-active",
       );

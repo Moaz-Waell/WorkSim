@@ -62,6 +62,13 @@ async function readToTheEnd(page: Page) {
       scrollTo(0, at);
       await new Promise((resolve) => setTimeout(resolve, 30));
     }
+    // "networkidle" is over since the page has loaded, so it does not see what the scroll asks
+    // for: wait until nothing has arrived for 500 ms.
+    const arrived = () => performance.getEntriesByType("resource").length;
+    for (let last = -1; last !== arrived();) {
+      last = arrived();
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
   });
 }
 
@@ -138,6 +145,7 @@ test.describe("with motion", () => {
     await page.goto("/");
     await expect(page.locator("#for-recruiters > *").first()).toBeAttached();
     await readToTheEnd(page);
+    await expect(page.getByRole("contentinfo")).toBeInViewport();
     expect(await loaded()).toEqual(["gsap"]);
   });
 });
