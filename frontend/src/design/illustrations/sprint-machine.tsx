@@ -5,18 +5,23 @@ import { COLUMN_GLYPHS } from "@/design/glyphs/columns";
 import type { KanbanColumn } from "@/lib/api/contracts";
 import { cn } from "@/lib/utils";
 
+/* The 3D scene of the landing page (P1.2) shares the exported measures. */
+
+/** The size of the drawing. */
+export const SHEET = { width: 540, height: 420 };
 /** Pixels per unit of the table. */
-const UNIT = 26;
+export const UNIT = 26;
 const COS = Math.cos(Math.PI / 6);
 const SIN = 0.5;
-const ORIGIN = { x: 252, y: 52 };
+/** Where the back corner of the table top is on the sheet. */
+export const ORIGIN = { x: 252, y: 52 };
 
-type Point = readonly [x: number, y: number, z?: number];
+export type Point = readonly [x: number, y: number, z?: number];
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /** Isometric projection: x runs to the lower right, y to the lower left, z up. */
-const project = ([x, y, z = 0]: Point) => ({
+export const project = ([x, y, z = 0]: Point) => ({
   x: round(ORIGIN.x + (x - y) * COS * UNIT),
   y: round(ORIGIN.y + (x + y) * SIN * UNIT - z * UNIT),
 });
@@ -85,10 +90,15 @@ function Box({ at: [x, y, z = 0], size: [w, d, h], top }: BoxProps) {
   );
 }
 
-const TABLE = { width: 12, depth: 9 };
+export const TABLE = { width: 12, depth: 9 };
 
 /** The way of a ticket: along the front of the table, and back along the far side. */
-const STATIONS: { column: KanbanColumn; x: number; y: number; h: number }[] = [
+export const STATIONS: {
+  column: KanbanColumn;
+  x: number;
+  y: number;
+  h: number;
+}[] = [
   { column: "backlog", x: 2, y: 7.1, h: 0.3 },
   { column: "to_do", x: 6, y: 7.1, h: 0.5 },
   { column: "in_progress", x: 10, y: 7.1, h: 0.7 },
@@ -98,28 +108,51 @@ const STATIONS: { column: KanbanColumn; x: number; y: number; h: number }[] = [
 ];
 const BACK_TO_FRONT = STATIONS.toSorted((a, b) => a.x + a.y - b.x - b.y);
 /** Where the card is. The ways behind it are solid, the ways ahead dashed. */
-const CURRENT = 2;
+export const CURRENT = 2;
+/** The card floats this far above its plinth. */
+export const LIFT = 1.3;
+export const LEGS = [
+  [11.2, 0.2],
+  [0.2, 8.2],
+  [11.2, 8.2],
+] as const;
 
-/** A dimension line from one plinth to the next, with its two end ticks. */
-function Way({ from, done }: { from: number; done: boolean }) {
+/** The lines from one plinth to the next: the way, its two end ticks and its tip. */
+export function wayLines(from: number) {
   const [a, b] = [STATIONS[from]!, STATIONS[from + 1]!];
   const [dx, dy] = [Math.sign(b.x - a.x), Math.sign(b.y - a.y)];
   const start = [a.x + dx * 1.2, a.y + dy * 1.2] as const;
   const end = [b.x - dx * 1.2, b.y - dy * 1.2] as const;
-  const tick = ([x, y]: readonly [number, number]) =>
-    path([
-      [x - dy * 0.3, y - dx * 0.3],
-      [x + dy * 0.3, y + dx * 0.3],
-    ]);
-  const tip = path([
+  const tick = ([x, y]: readonly [number, number]): Point[] => [
+    [x - dy * 0.3, y - dx * 0.3],
+    [x + dy * 0.3, y + dx * 0.3],
+  ];
+  const tip: Point[] = [
     [end[0] - dx * 0.4 - dy * 0.2, end[1] - dy * 0.4 - dx * 0.2],
     end,
     [end[0] - dx * 0.4 + dy * 0.2, end[1] - dy * 0.4 + dx * 0.2],
-  ]);
+  ];
+  return { way: [start, end] as Point[], marks: [tick(start), tick(end), tip] };
+}
+
+/** The name in front of a plinth. */
+export function stationLabel({ column, x, y }: (typeof STATIONS)[number]) {
+  const name = en[`column.${column}`];
+  // The way to Code Review comes from the front, so its name stands beside it.
+  const beside = column === "code_review";
+  return {
+    at: [beside ? x + 0.35 : x - 1, y + 1.55] as Point,
+    lines: beside ? name.split(" ") : [name],
+  };
+}
+
+/** A dimension line from one plinth to the next, with its two end ticks. */
+function Way({ from, done }: { from: number; done: boolean }) {
+  const { way, marks } = wayLines(from);
   return (
     <g fill="none">
-      <path d={path([start, end])} strokeDasharray={done ? undefined : "4 4"} />
-      <path d={tick(start) + tick(end) + tip} />
+      <path d={path(way)} strokeDasharray={done ? undefined : "4 4"} />
+      <path d={marks.map((mark) => path(mark)).join("")} />
     </g>
   );
 }
@@ -137,13 +170,13 @@ interface SprintMachineProps {
  */
 export function SprintMachine({ ticketKey, className }: SprintMachineProps) {
   const card = STATIONS[CURRENT]!;
-  const z = card.h + 1.3;
+  const z = card.h + LIFT;
   const edge = TABLE.depth + 1;
   return (
     <svg
-      viewBox="0 0 540 420"
-      width={540}
-      height={420}
+      viewBox={`0 0 ${SHEET.width} ${SHEET.height}`}
+      width={SHEET.width}
+      height={SHEET.height}
       stroke="currentColor"
       strokeWidth={1.5}
       strokeLinejoin="round"
@@ -151,13 +184,7 @@ export function SprintMachine({ ticketKey, className }: SprintMachineProps) {
       aria-label={en["illustration.sprintMachine"]}
       className={cn("h-auto max-w-full text-ink", className)}
     >
-      {(
-        [
-          [11.2, 0.2],
-          [0.2, 8.2],
-          [11.2, 8.2],
-        ] as const
-      ).map(([x, y]) => (
+      {LEGS.map(([x, y]) => (
         <Box key={`${x} ${y}`} at={[x, y, -3]} size={[0.6, 0.6, 2.6]} />
       ))}
       <Box
@@ -168,26 +195,24 @@ export function SprintMachine({ ticketKey, className }: SprintMachineProps) {
       {STATIONS.slice(1).map(({ column }, index) => (
         <Way key={column} from={index} done={index < CURRENT} />
       ))}
-      {BACK_TO_FRONT.map(({ column, x, y, h }) => {
+      {BACK_TO_FRONT.map((station) => {
+        const { column, x, y, h } = station;
         const ColumnGlyph = COLUMN_GLYPHS[column];
+        const label = stationLabel(station);
         return (
           <g key={column} data-station={column}>
             <Box at={[x - 1, y - 1]} size={[2, 2, h]} />
             <Flat at={[x - 0.65, y - 0.65, h]}>
               <ColumnGlyph size={1.3} strokeWidth={1.3} />
             </Flat>
-            {/* The way to Code Review comes from the front, so its name stands beside it. */}
-            <Flat at={[column === "code_review" ? x + 0.35 : x - 1, y + 1.55]}>
+            <Flat at={label.at}>
               <text
                 fontSize={0.46}
                 fill="currentColor"
                 stroke="none"
                 className="font-mono max-md:hidden"
               >
-                {(column === "code_review"
-                  ? en[`column.${column}`].split(" ")
-                  : [en[`column.${column}`]]
-                ).map((line, index) => (
+                {label.lines.map((line, index) => (
                   <tspan key={line} x={0} dy={index * 0.5}>
                     {line}
                   </tspan>

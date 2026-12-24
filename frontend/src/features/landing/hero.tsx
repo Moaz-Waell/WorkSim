@@ -3,12 +3,16 @@ import { CornerTicks } from "@/design/drafting/corner-ticks";
 import { GridPaper } from "@/design/drafting/grid-paper";
 import { SprintMachine } from "@/design/illustrations/sprint-machine";
 
+import { SceneHost } from "./scene/scene-host";
+import { drawingInSlot } from "./scene/scene-progress";
+import { SceneSlot } from "./scene/scene-slot";
 import { CONTENT } from "./section";
 import { StartLink } from "./start-link";
 
 /**
  * Section 2 of S-01: the promise on the left, the Sprint Machine on the right. The sheet
- * starts behind the header. The link to a sample portfolio joins in P9.2 (FU-027).
+ * starts behind the header. The drawing is the poster of the 3D scene. The headline stays
+ * still: it is painted before any script could split it (P1.2, R2). The link to a sample portfolio joins in P9.2 (FU-027).
  */
 export function Hero({ ticketKey }: { ticketKey: string }) {
   return (
@@ -32,9 +36,13 @@ export function Hero({ ticketKey }: { ticketKey: string }) {
           </p>
           <StartLink size="lg" />
         </div>
-        <div className="flex justify-center lg:col-span-5 lg:-mr-4 lg:-ml-14">
-          <SprintMachine ticketKey={ticketKey} />
-        </div>
+        <SceneSlot
+          name="hero"
+          className="relative flex justify-center lg:col-span-5 lg:-mr-4 lg:-ml-14"
+        >
+          <SprintMachine ticketKey={ticketKey} className={drawingInSlot} />
+        </SceneSlot>
+        <SceneHost />
       </div>
     </section>
   );

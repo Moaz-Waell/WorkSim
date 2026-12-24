@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { HeadlineReveal } from "./motion/headline-reveal";
+
 /** The content width of the marketing pages (§2.4). */
 export const CONTENT = "mx-auto w-full max-w-[1200px] px-6 max-md:px-4";
 
@@ -10,6 +12,8 @@ interface SectionProps {
   title: string;
   intro: string;
   className?: string;
+  /** The headline comes in line by line. For two headlines of the page only (R2). */
+  reveal?: boolean;
   children: ReactNode;
 }
 
@@ -19,6 +23,7 @@ export function Section({
   title,
   intro,
   className,
+  reveal = false,
   children,
 }: SectionProps) {
   return (
@@ -31,6 +36,7 @@ export function Section({
         >
           {title}
         </h2>
+        {reveal && <HeadlineReveal id={id} />}
         <p className="type-body-lg mt-3 text-ink-muted">{intro}</p>
         {children}
       </div>
