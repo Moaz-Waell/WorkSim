@@ -250,7 +250,18 @@ test.describe("the pinned story", () => {
     await scrollToStep(page, 0);
     await page.mouse.move(640, 400);
     const pinned = await top(story(page));
-    for (let turn = 0; turn < 40; turn += 1) {
+    // Only as many turns as the story is long. A slow computer shows "Done" late, and more turns
+    // would leave the story at its end.
+    const turns = await page.evaluate(
+      (length) =>
+        Math.floor(
+          (length *
+            (innerHeight - document.querySelector("header")!.offsetHeight)) /
+            200,
+        ),
+      LENGTH,
+    );
+    for (let turn = 0; turn < turns; turn += 1) {
       await page.mouse.wheel(0, 200);
       if ((await order()).at(-1) === "done") break;
       await page.waitForTimeout(30);
