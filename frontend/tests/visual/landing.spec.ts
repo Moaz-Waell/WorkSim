@@ -41,3 +41,43 @@ for (const width of [1280, 360]) {
       .toHaveScreenshot(shot("footer"));
   });
 }
+
+test.describe("with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  /**
+   * With `saveData` there is no canvas, and the drawn route is in its place. The picture of
+   * WebGL comes from software here and differs between computers.
+   */
+  test("landing story at the steps 1, 4 and 6", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, "connection", {
+        configurable: true,
+        get: () => ({ saveData: true }),
+      });
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-story]")).toHaveAttribute("data-pinned");
+    await page.evaluate(() => document.fonts.ready);
+    for (const step of [1, 4, 6]) {
+      await page.evaluate((at) => {
+        const header = document.querySelector("header")!.offsetHeight;
+        const spacer = document.querySelector(".pin-spacer")!;
+        const start = spacer.getBoundingClientRect().top + scrollY - header;
+        scrollTo(0, start + at * (innerHeight - header));
+      }, step - 0.6);
+      await expect(page.locator("[data-step]").nth(step - 1)).toHaveAttribute(
+        "data-active",
+      );
+      if (step === 6) {
+        await expect(page.locator("[data-active] [data-stamp]")).toHaveCSS(
+          "opacity",
+          "1",
+        );
+      }
+      await expect
+        .soft(page)
+        .toHaveScreenshot(`landing-story-step-${step}-1280.png`);
+    }
+  });
+});
