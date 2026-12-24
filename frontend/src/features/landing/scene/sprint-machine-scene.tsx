@@ -31,7 +31,8 @@ import {
   type Point,
 } from "@/design/illustrations/sprint-machine";
 
-import { cardAt, posterFrame, toScene } from "./card-path";
+import { CARD, cardAt, posterFrame, toScene } from "./card-path";
+import { HEADROOM } from "./scene-progress";
 import { createFrameMonitor, startDpr } from "./frame-monitor";
 import { artwork, traceGlyph, write } from "./label-texture";
 import { readSceneColors, type SceneColors } from "./token-colors";
@@ -165,7 +166,6 @@ function Flat({ at: [x, y, z = 0], size: [w, d], map, colors }: FlatProps) {
 const GLYPH = 1.3;
 /** A little larger than the table: "In Progress" ends right at its edge. */
 const NAMES = { width: TABLE.width + 1, depth: TABLE.depth + 1 };
-const CARD = { width: 3, depth: 2.2, height: 0.12 };
 
 /** The labels, glyphs and the ticket key. Nothing is loaded: the fonts are on the page. */
 function drawArtwork(poster: SVGSVGElement) {
@@ -417,7 +417,12 @@ export default async function mountScene({
     gl: () =>
       new WebGLRenderer({ canvas, context, antialias: true, alpha: true }),
     camera: Object.assign(camera, { manual: true as const }),
-    size: { ...SHEET, top: 0, left: 0 },
+    size: {
+      width: SHEET.width,
+      height: SHEET.height + HEADROOM,
+      top: 0,
+      left: 0,
+    },
     dpr: startDpr(window.devicePixelRatio),
     frameloop: "demand",
     // No tone mapping: a token has to arrive on the screen as it is.

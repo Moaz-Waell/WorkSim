@@ -92,6 +92,9 @@ export const stage = {
   },
 };
 
+/** Pixels of the picture above the sheet of the poster: the card at Done is higher than it. */
+export const HEADROOM = 24;
+
 /**
  * For the drawing in a slot. It fades out as the scene fades in, and is back at once when
  * the canvas leaves: the transition belongs to the state with a scene.

@@ -14,6 +14,7 @@ import {
   placeInPin,
 } from "@/features/landing/motion/scroll-anchor";
 import {
+  CARD,
   cardAt,
   posterFrame,
   toScene,
@@ -24,6 +25,7 @@ import {
 } from "@/features/landing/scene/frame-monitor";
 import {
   HANDOVER_MARGIN,
+  HEADROOM,
   heroPlace,
   sceneOwner,
   stage,
@@ -98,7 +100,30 @@ it("the camera sees every point where the poster draws it", () => {
     const drawn = project(point);
     // `project` rounds to a tenth of a pixel.
     expect(((seen.x + 1) / 2) * SHEET.width).toBeCloseTo(drawn.x, 0);
-    expect(((1 - seen.y) / 2) * SHEET.height).toBeCloseTo(drawn.y, 0);
+    const y = ((1 - seen.y) / 2) * (SHEET.height + HEADROOM) - HEADROOM;
+    expect(y).toBeCloseTo(drawn.y, 0);
+  }
+});
+
+it("keeps the whole card in the picture on its way", () => {
+  const { left, right, top, bottom, near, far } = posterFrame();
+  const camera = new OrthographicCamera(left, right, top, bottom, near, far);
+  camera.position.set(30, 30, 30);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  for (let place = 0; place <= 5; place += 0.05) {
+    for (const x of [-0.5, 0.5]) {
+      for (const z of [-0.5, 0.5]) {
+        const corner = cardAt(place);
+        corner.x += x * CARD.width;
+        corner.y += CARD.height;
+        corner.z += z * CARD.depth;
+        corner.project(camera);
+        // Two pixels are left for the edge line.
+        expect(Math.abs(corner.x), `x at ${place}`).toBeLessThan(0.99);
+        expect(Math.abs(corner.y), `y at ${place}`).toBeLessThan(0.99);
+      }
+    }
   }
 });
 

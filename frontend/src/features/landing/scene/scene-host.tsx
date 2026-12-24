@@ -8,6 +8,7 @@ import { headerHeight } from "@/features/landing/motion/scroll-anchor";
 import { useSceneAllowed } from "@/features/landing/motion/use-landing-motion";
 
 import {
+  HEADROOM,
   heroPlace,
   sceneOwner,
   stage,
@@ -67,8 +68,9 @@ function runScene(): () => void {
       one.getBoundingClientRect(),
     ) as [DOMRect, DOMRect];
     host.style.left = `${inner.left - outer.left}px`;
-    host.style.top = `${inner.top - outer.top}px`;
-    host.style.scale = `${inner.width / SHEET.width}`;
+    const scale = inner.width / SHEET.width;
+    host.style.top = `${inner.top - outer.top - HEADROOM * scale}px`;
+    host.style.scale = `${scale}`;
   };
 
   const leave = () => {
