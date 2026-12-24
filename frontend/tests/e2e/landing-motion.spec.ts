@@ -331,33 +331,38 @@ test.describe("the pinned story", () => {
     page,
   }) => {
     await openPinned(page);
-    await scrollToStep(page, 0.1);
+    // Two equal readings are not enough for "at rest": a smooth scroll can pause on a slow
+    // computer. The browser itself says when it is over.
+    await page.evaluate(() => {
+      const ends: number[] = [];
+      Object.assign(window, { ends });
+      document.addEventListener("scrollend", () => ends.push(scrollY));
+    });
+    const lastEnd = () =>
+      page.evaluate(() =>
+        (window as unknown as { ends: number[] }).ends.at(-1),
+      );
+    const goal = await scrollToStep(page, 0.1);
+    await expect
+      .poll(async () => Math.abs(((await lastEnd()) ?? 0) - goal))
+      .toBeLessThanOrEqual(1);
     await expectStep(page, 0);
+    /** The step at this place. It follows in a later frame than the scroll. */
     const settled = async () => {
-      let last = -1;
-      await expect
-        .poll(async () => {
-          const now = await page.evaluate(() => scrollY);
-          const still = now === last;
-          last = now;
-          return still;
-        })
-        .toBe(true);
-      // The step follows in a later frame than the scroll, so it has to belong to the place.
-      const step = await page.evaluate(() => {
+      const { at, step } = await page.evaluate(() => {
         const header = document.querySelector("header")!.offsetHeight;
         const spacer = document.querySelector(".pin-spacer")!;
         const into = header - spacer.getBoundingClientRect().top;
-        return Math.floor(into / (innerHeight - header));
+        return { at: scrollY, step: Math.floor(into / (innerHeight - header)) };
       });
       await expectStep(page, step);
-      return { at: last, step };
+      return { at, step };
     };
     let before = await settled();
     for (const key of ["PageDown", "Space", "PageDown", "Space", "ArrowDown"]) {
       await page.keyboard.press(key);
       await expect
-        .poll(() => page.evaluate(() => scrollY), key)
+        .poll(lastEnd, `${key} scrolls the page down, and the scroll ends`)
         .toBeGreaterThan(before.at);
       const now = await settled();
       expect(now.step - before.step, key).toBeLessThanOrEqual(1);
@@ -366,7 +371,7 @@ test.describe("the pinned story", () => {
     expect(before.step).toBeGreaterThanOrEqual(3);
     await page.keyboard.press("PageUp");
     await expect
-      .poll(() => page.evaluate(() => scrollY))
+      .poll(lastEnd, "PageUp scrolls the page up, and the scroll ends")
       .toBeLessThan(before.at);
   });
 
@@ -728,8 +733,14 @@ test.describe("the reader's place", () => {
           options: never,
         ) {
           const slow: EventListener = (event) => {
-            if (late.by > 0) setTimeout(() => run.call(this, event), late.by);
-            else run.call(this, event);
+            if (late.by === 0) return run.call(this, event);
+            // The time starts in the second frame, so the first one has been painted. A slow
+            // computer may not paint at all during a delay that starts at once.
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() =>
+                setTimeout(() => run.call(this, event), late.by),
+              ),
+            );
           };
           return add.call(this, type, type === "scroll" ? slow : run, options);
         } as never;
@@ -769,8 +780,8 @@ test.describe("the reader's place", () => {
       });
       return { unpinned, moved, steps: [...steps] };
     });
-    // Without a late pin this test would prove nothing.
-    expect(seen.unpinned).toBeGreaterThan(0);
+    // Without a late pin this test would prove nothing. Between two frames there is a paint.
+    expect(seen.unpinned).toBeGreaterThan(1);
     expect(seen.moved).toBeLessThanOrEqual(1);
     expect(seen.steps).toEqual(["backlog"]);
     expect(await pinGap(page)).toBe(0);
@@ -870,15 +881,24 @@ test.describe("the 3D scene", () => {
       page.evaluate(() => (window as unknown as Watched).webgl.draws);
     return {
       draws,
-      /** Waits until the card has arrived: nothing has been drawn for 100 ms. */
+      /**
+       * Waits until the card has arrived: nothing has been drawn for 100 ms and for three
+       * frames. While it moves, every frame draws; a slow computer has none in 100 ms.
+       */
       rest: async () => {
         await twoFrames(page);
         await expect
-          .poll(async () => {
-            const before = await draws();
-            await page.waitForTimeout(100);
-            return (await draws()) - before;
-          })
+          .poll(() =>
+            page.evaluate(async () => {
+              const { webgl } = window as unknown as Watched;
+              const before = webgl.draws;
+              await new Promise((resolve) => setTimeout(resolve, 100));
+              for (let frame = 0; frame < 3; frame += 1) {
+                await new Promise(requestAnimationFrame);
+              }
+              return webgl.draws - before;
+            }),
+          )
           .toBe(0);
       },
       contexts: () =>
@@ -1378,10 +1398,11 @@ test.describe("quality", () => {
     browserName,
     page,
   }) => {
-    test.skip(browserName !== "chromium", "Only Chromium reports both.");
     await expectWebGl(page);
     await page.addInitScript(() => {
-      const vitals = { lcp: 0, element: "", cls: 0 };
+      const shifts =
+        PerformanceObserver.supportedEntryTypes.includes("layout-shift");
+      const vitals = { lcp: 0, element: "", cls: 0, shifts };
       Object.assign(window, { vitals });
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries() as (PerformanceEntry & {
@@ -1391,6 +1412,7 @@ test.describe("quality", () => {
           vitals.element = entry.element?.id || entry.element?.tagName || "";
         }
       }).observe({ type: "largest-contentful-paint", buffered: true });
+      // Only Chromium has this one; the places below are compared in every browser.
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries() as (PerformanceEntry & {
           value: number;
@@ -1402,15 +1424,34 @@ test.describe("quality", () => {
     });
     await openPinned(page);
     await expect(slot(page, "hero")).toHaveAttribute("data-scene");
+    // Where the sections are in the page, and how long it is.
+    const places = () =>
+      page.evaluate(() => [
+        document.documentElement.scrollHeight,
+        ...["#how-it-works", ".pin-spacer", "#for-recruiters", "#metrics"].map(
+          (one) =>
+            Math.round(
+              document.querySelector(one)!.getBoundingClientRect().top +
+                scrollY,
+            ),
+        ),
+      ]);
+    const before = await places();
     for (let at = 0; at <= LENGTH + 1; at += 0.5) {
       await scrollToStep(page, at - 1);
       await page.waitForTimeout(50);
+      expect(await places(), `at ${at - 1}`).toEqual(before);
     }
     const vitals = await page.evaluate(
       () =>
         (
           window as unknown as {
-            vitals: { lcp: number; element: string; cls: number };
+            vitals: {
+              lcp: number;
+              element: string;
+              cls: number;
+              shifts: boolean;
+            };
           }
         ).vitals,
     );
@@ -1420,6 +1461,7 @@ test.describe("quality", () => {
     });
     expect(vitals.element).toBe("hero");
     expect(vitals.lcp).toBeLessThanOrEqual(2500);
+    if (browserName === "chromium") expect(vitals.shifts).toBe(true);
     expect(vitals.cls).toBeLessThanOrEqual(0.1);
   });
 });
