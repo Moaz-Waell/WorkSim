@@ -30,7 +30,11 @@ export function ViewportGuard({ tooSmall, children }: ViewportGuardProps) {
   return (
     <>
       {!fits && tooSmall}
-      {(fits || opened) && <div hidden={!fits}>{children}</div>}
+      {(fits || opened) && (
+        <div hidden={!fits} className={fits ? "min-h-0 flex-1" : undefined}>
+          {children}
+        </div>
+      )}
     </>
   );
 }

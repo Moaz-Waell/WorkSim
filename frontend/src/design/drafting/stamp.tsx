@@ -7,6 +7,7 @@ const INKS = {
   merged: "text-success",
   void: "text-danger",
   recorded: "text-primary",
+  verified: "text-success",
 };
 
 export type StampKind = keyof typeof INKS;

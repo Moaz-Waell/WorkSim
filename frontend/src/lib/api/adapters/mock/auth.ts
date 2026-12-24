@@ -7,6 +7,7 @@ import {
 import type { AuthApi } from "../../ports";
 
 import type { ShiftVersion } from "./engine/clock";
+import { identityService, toSession, toUserView } from "./engine/identity";
 import type { SimEngine } from "./engine/sim-engine";
 import type { UserRow } from "./engine/tables";
 
@@ -16,16 +17,19 @@ const toWindow = ({
   workdays,
 }: ShiftVersion): ShiftWindow => ({ timezone, shiftStart, workdays });
 
-function toProfile(
-  { shiftVersions, emailVerifiedAt, theme, ...user }: UserRow,
-  now: number,
-): ProfileView {
+/** Field by field: a row also holds what must never leave the engine (NFR-12). */
+function toProfile(user: UserRow, now: number): ProfileView {
+  const { bio, skillTags, githubUrl, linkedinUrl, shiftVersions } = user;
   const inForce = shiftVersions.findLast((v) => v.effectiveFrom <= now);
   const next = shiftVersions.find((v) => v.effectiveFrom > now);
   return {
-    ...user,
-    emailVerified: Boolean(emailVerifiedAt),
-    uiTheme: theme,
+    ...toUserView(user),
+    ...(bio !== undefined && { bio }),
+    skillTags,
+    ...(githubUrl !== undefined && { githubUrl }),
+    ...(linkedinUrl !== undefined && { linkedinUrl }),
+    uiTheme: user.theme,
+    emailDigestEnabled: user.emailDigestEnabled,
     ...(inForce && { shiftWindow: toWindow(inForce) }),
     ...(next && {
       nextShiftWindow: {
@@ -36,26 +40,14 @@ function toProfile(
   };
 }
 
-/** 15 minutes, in ms. The mock never ends it by itself: tests inject `TokenExpired`. */
-const ACCESS_TOKEN_LIFE = 900_000;
-
-/** The other operations come with the auth screens (P1.3) and Settings (P9.1). */
+/** Data export, deletion and the shift window come with Settings (P9.1). */
 export function mockAuth(
   engine: SimEngine,
-): Pick<AuthApi, "me" | "updateProfile" | "refresh" | "logout"> {
+): Omit<AuthApi, "requestDataExport" | "requestDeletion"> {
   return {
+    ...identityService(engine),
     refresh: () =>
-      engine.read("auth.refresh", ({ user, now }) => {
-        const { id, fullName, email, emailVerified, role, status } = toProfile(
-          user,
-          now,
-        );
-        return {
-          user: { id, fullName, email, emailVerified, role, status },
-          expiresAt: new Date(now + ACCESS_TOKEN_LIFE).toISOString(),
-        };
-      }),
-    logout: () => engine.write("auth.logout", ({ signOut }) => signOut()),
+      engine.read("auth.refresh", ({ user, now }) => toSession(user, now)),
     me: () => engine.read("auth.me", ({ user, now }) => toProfile(user, now)),
     updateProfile: (body) =>
       engine.write("auth.updateProfile", ({ user, now }) => {

@@ -10,7 +10,9 @@ import { COLUMN_GLYPHS } from "@/design/glyphs/columns";
 import { ROLE_GLYPHS } from "@/design/glyphs/roles";
 import { TICKET_GLYPHS } from "@/design/glyphs/tickets";
 import { DeskAtNight } from "@/design/illustrations/desk-at-night";
+import { DeskLampOff } from "@/design/illustrations/desk-lamp-off";
 import { EmptyTable } from "@/design/illustrations/empty-table";
+import { Envelope } from "@/design/illustrations/envelope";
 import { JammedPlotter } from "@/design/illustrations/jammed-plotter";
 import { LockedSheet } from "@/design/illustrations/locked-sheet";
 import { MisplacedSheet } from "@/design/illustrations/misplaced-sheet";
@@ -25,6 +27,8 @@ afterEach(cleanup);
 
 const ILLUSTRATIONS = {
   DeskAtNight,
+  DeskLampOff,
+  Envelope,
   SquadTable,
   EmptyTable,
   MisplacedSheet,
@@ -155,6 +159,7 @@ describe("Stamp", () => {
     "merged",
     "void",
     "recorded",
+    "verified",
   ];
 
   it.each(kinds)("%s is a word, and lands only when it arrives", (kind) => {

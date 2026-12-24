@@ -20,6 +20,8 @@ const schema = Object.fromEntries(
 
 const TABLES = {
   UserRow: "users",
+  OneTimeTokenRow: "one_time_tokens",
+  FederatedIdentityRow: "federated_identities",
   SimulationRow: "simulations",
   VersionRow: "simulation_versions",
   EnrollmentRow: "enrollments",

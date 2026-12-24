@@ -105,7 +105,7 @@ export function RailFrame({
     <div
       data-rail={compact ? "compact" : "full"}
       style={{ zIndex: z.rail }}
-      className="sticky top-13 flex h-[calc(100dvh-52px)] w-16 shrink-0 flex-col gap-1 overflow-y-auto border-r border-line-strong bg-surface py-3 pr-[11px] pl-3 rail-open:w-58"
+      className="sticky top-13 flex h-[calc(100dvh-52px)] max-h-full w-16 shrink-0 flex-col gap-1 overflow-y-auto border-r border-line-strong bg-surface py-3 pr-[11px] pl-3 rail-open:w-58"
     >
       {children}
     </div>

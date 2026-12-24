@@ -10,6 +10,7 @@ import type {
   EnrollmentId,
   EnrollmentStatus,
   FileChange,
+  IdpProvider,
   Instant,
   KanbanColumn,
   MetricValue,
@@ -67,6 +68,8 @@ export interface UserRow {
   role: UserRole;
   email: string;
   emailVerifiedAt?: Instant;
+  /** Salted (`hashPassword`). It never leaves the engine. */
+  passwordHash?: string;
   fullName: string;
   bio?: string;
   skillTags: string[];
@@ -77,6 +80,26 @@ export interface UserRow {
   status: AccountStatus;
   /** Not a column: `shift_window_versions`, oldest first (ADR-030). */
   shiftVersions: ShiftVersion[];
+}
+
+/** A link in an email. Only the hash of its token is kept, as in the real table. */
+export interface OneTimeTokenRow {
+  id: string;
+  userId: UserId;
+  purpose: "email_verification" | "password_reset";
+  tokenHash: string;
+  createdAt: Instant;
+  expiresAt: Instant;
+  consumedAt?: Instant;
+}
+
+export interface FederatedIdentityRow {
+  id: string;
+  userId: UserId;
+  provider: IdpProvider;
+  subject: string;
+  emailAtLink: string;
+  linkedAt: Instant;
 }
 
 export interface SimulationRow {
@@ -267,6 +290,8 @@ type Table<Row> = Record<string, Row>;
 
 export interface Tables {
   users: Table<UserRow>;
+  oneTimeTokens: Table<OneTimeTokenRow>;
+  federatedIdentities: Table<FederatedIdentityRow>;
   simulations: Table<SimulationRow>;
   versions: Table<VersionRow>;
   enrollments: Table<EnrollmentRow>;
@@ -284,9 +309,31 @@ export interface Tables {
   metrics: Table<MetricsRow>;
 }
 
+/**
+ * Not columns: the counters that the real system keeps in Redis (`login_failures`,
+ * `account_lock`, `verify_resend`) and the cookie of a sign-in that waits for a password.
+ * Times are in ms since 1970, and emails are in lower case.
+ */
+export interface IdentityState {
+  /** The failures that still count, by email, also for an email without an account. */
+  failedLogins: Record<string, number[]>;
+  /** The end of a lockout, by email. */
+  lockedUntil: Record<string, number>;
+  /** When the last verification link was sent, by user. */
+  verificationSentAt: Record<UserId, number>;
+  /** `ws_link` (I-88). */
+  pendingLink: {
+    provider: IdpProvider;
+    subject: string;
+    email: string;
+    expiresAt: number;
+  } | null;
+}
+
 export interface EngineState {
   seedId: string;
   /** Who is signed in. The ports never carry it (FE-R5). */
   sessionUserId: UserId | null;
+  identity: IdentityState;
   tables: Tables;
 }

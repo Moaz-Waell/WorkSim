@@ -128,7 +128,7 @@ test("Start your first sprint opens the registration", async ({ page }) => {
     .click();
   await expect(page).toHaveURL("/register");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Register" }),
+    page.getByRole("heading", { level: 1, name: "Create your account" }),
   ).toBeVisible();
   await expect(page).toHaveTitle("Register · WorkSim");
 });
