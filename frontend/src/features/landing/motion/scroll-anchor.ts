@@ -2,7 +2,8 @@ import { stepAt, STORY_LENGTH } from "@/features/landing/scene/scene-progress";
 
 /** Where the reader is: before the story, in one of its steps, or after it. */
 export type Place =
-  | { at: "before" }
+  /** `top` is the heading above the story, if the reader has come as far as that. */
+  | { at: "before"; top?: number }
   | { at: "step"; step: number }
   | { at: "after"; top: number };
 
@@ -11,17 +12,28 @@ interface Box {
   bottom: number;
 }
 
-/** In the stacked form. `line` is the lower edge of the header. */
+/**
+ * A heading less than this far below the header is what the reader reads: the end of the text
+ * before it does not count. Less than the shortest step that has another one below it (234 px).
+ */
+const READING = 200;
+
+/**
+ * In the stacked form. `next` is the section after the story, `line` the lower edge of the
+ * header. The first step has to reach the line: nobody is pulled into the story.
+ */
 export function placeInList(
-  story: Box,
-  steps: readonly Box[],
-  after: number,
+  story: Box & { heading: number },
+  steps: readonly { top: number }[],
+  next: { top: number; heading: number },
   line: number,
 ): Place {
   // A few pixels of tolerance: browsers land on whole or on half pixels.
-  if (story.top > line + 1) return { at: "before" };
-  if (story.bottom <= line + 1) return { at: "after", top: after };
-  const step = steps.findLastIndex(({ top }) => top <= line + 1);
+  if (story.top > line + 1) return { at: "before", top: story.heading };
+  if (story.bottom <= line + 1 || next.heading < line + READING) {
+    return { at: "after", top: next.top };
+  }
+  const step = steps.findLastIndex(({ top }) => top < line + READING);
   return { at: "step", step: Math.max(step, 0) };
 }
 
@@ -35,8 +47,13 @@ export function placeInPin(position: number, after: number): Place {
 const top = (element: Element | null | undefined) =>
   element?.getBoundingClientRect().top ?? 0;
 
-const nextSection = (story: Element) =>
-  story.closest("[data-section]")?.nextElementSibling;
+const section = (story: Element) => story.closest("[data-section]");
+
+const nextSection = (story: Element) => section(story)?.nextElementSibling;
+
+/** Without a heading there is nothing to come to. */
+const headingOf = (part: Element | null | undefined) =>
+  part?.querySelector("h2")?.getBoundingClientRect().top ?? Infinity;
 
 export const afterStory = (story: Element) => top(nextSection(story));
 
@@ -57,11 +74,15 @@ export function followList(
 ) {
   const look = () => {
     if (story.dataset.pinned !== undefined) return;
+    const { top, bottom } = story.getBoundingClientRect();
     onPlace(
       placeInList(
-        story.getBoundingClientRect(),
+        { top, bottom, heading: headingOf(section(story)) },
         steps(story).map((step) => step.getBoundingClientRect()),
-        afterStory(story),
+        {
+          top: afterStory(story),
+          heading: headingOf(nextSection(story)),
+        },
         headerHeight(),
       ),
     );
@@ -85,11 +106,18 @@ export function restorePlace(
   place: Place,
   stepTop: (step: number) => number,
 ): void {
-  if (place.at === "before") return;
-  const target =
-    place.at === "after"
-      ? window.scrollY + afterStory(story) - place.top
-      : stepTop(place.step);
+  let target: number;
+  if (place.at === "step") {
+    target = stepTop(place.step);
+  } else if (place.at === "after") {
+    target = window.scrollY + afterStory(story) - place.top;
+  } else {
+    // In the hero nothing has to be put back. Below it, a wider window makes the hero lower,
+    // and that would pull the reader into the story.
+    const { top = Infinity } = place;
+    if (window.scrollY <= 0 || top >= window.innerHeight) return;
+    target = window.scrollY + headingOf(section(story)) - top;
+  }
   if (Math.abs(target - window.scrollY) >= 1) {
     window.scrollTo({ top: target, behavior: "instant" });
   }

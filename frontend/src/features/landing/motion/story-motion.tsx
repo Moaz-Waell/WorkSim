@@ -76,7 +76,9 @@ export function StoryMotion({ labelledBy, children }: StoryMotionProps) {
     <div
       ref={story}
       data-story
-      className="group/story data-pinned:flex data-pinned:h-[calc(100svh-var(--header))] data-pinned:items-center"
+      // No scroll anchoring while pinned: when the pin comes late, WebKit takes it for content
+      // that has moved, and scrolls on until the story is over.
+      className="group/story data-pinned:flex data-pinned:h-[calc(100svh-var(--header))] data-pinned:items-center data-pinned:[overflow-anchor:none]"
     >
       {children}
       {pinned && (

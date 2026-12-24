@@ -542,6 +542,241 @@ test.describe("the pinned story", () => {
   });
 });
 
+/**
+ * What the reader has in front of them while the story is a list: which heading, and how far
+ * below the header. A step counts from 200 px on; the first one only when it is at the header.
+ */
+const READING = [
+  { name: "the first step not reached yet", at: 0, below: 60, step: "before" },
+  { name: "the headline above the story", at: 0, below: 300, step: "before" },
+  { name: "the first step at the header", at: 0, below: 0, step: 0 },
+  { name: "the second step at the header", at: 1, below: 0, step: 1 },
+  ...[1, 2, 3, 4, 5].map((at) => ({
+    name: `"${STEPS[at]}" 100 px below the header`,
+    at,
+    below: 100,
+    step: at,
+  })),
+  { name: "a step 190 px below the header", at: 2, below: 190, step: 2 },
+  { name: "a step 210 px below the header", at: 2, below: 210, step: 1 },
+  { name: "the next section 190 px below", at: 6, below: 190, step: "after" },
+  { name: "the next section 210 px below", at: 6, below: 210, step: 5 },
+] as const;
+
+/** Scrolls the list: heading `at` (6 is "Your squad") comes to `below` px below the header. */
+async function readList(page: Page, at: number, below: number) {
+  await expect(story(page)).not.toHaveAttribute("data-pinned");
+  const target = heading(page, [...STEPS, "Your squad"][at]!);
+  const gap = () =>
+    target.evaluate(
+      (one) =>
+        one.getBoundingClientRect().top -
+        document.querySelector("header")!.getBoundingClientRect().bottom,
+    );
+  await target.evaluate((one, distance) => {
+    const line = document.querySelector("header")!.offsetHeight + distance;
+    scrollTo({
+      top: Math.ceil(one.getBoundingClientRect().top + scrollY - line),
+      behavior: "instant",
+    });
+  }, below);
+  await expect
+    .poll(async () => Math.abs((await gap()) - below))
+    .toBeLessThanOrEqual(1);
+  await twoFrames(page);
+}
+
+/** After the list has become the pinned form. */
+async function expectSamePlace(
+  page: Page,
+  { below, step }: (typeof READING)[number],
+  /** Where the headline of the story was on the screen. */
+  before: number,
+) {
+  const headline = page.locator("#how-it-works");
+  await expect(story(page)).toHaveAttribute("data-pinned");
+  await expect(page.locator(".pin-spacer")).toHaveCount(1);
+  const check = async () => {
+    if (step === "before") {
+      // Still above it: the story has not been pinned, and shows its first step.
+      expect(await pinGap(page)).toBeGreaterThan(0);
+      expect(Math.abs((await top(headline)) - before)).toBeLessThanOrEqual(2);
+      await expectStep(page, 0);
+    } else if (step === "after") {
+      const line = await page.evaluate(
+        () => document.querySelector("header")!.offsetHeight,
+      );
+      const squad = await top(heading(page, "Your squad"));
+      expect(Math.abs(squad - line - below)).toBeLessThanOrEqual(2);
+    } else {
+      await expect.poll(() => pinGap(page)).toBe(0);
+      await expectStep(page, step);
+    }
+  };
+  await twoFrames(page);
+  await check();
+  await page.waitForTimeout(300);
+  await check();
+}
+
+test.describe("the reader's place", () => {
+  for (const reading of READING) {
+    test(`is kept when the page loads late: ${reading.name}`, async ({
+      page,
+    }) => {
+      let open = () => {};
+      const gate = new Promise<void>((resolve) => {
+        open = resolve;
+      });
+      let held = 0;
+      await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+        held += 1;
+        await gate;
+        await route.continue();
+      });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      // Not `fonts.ready`: in WebKit that waits for the scripts.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const states = [...document.fonts].map(({ status }) => status);
+            return states.includes("loaded") && !states.includes("loading");
+          }),
+        )
+        .toBe(true);
+      await readList(page, reading.at, reading.below);
+      expect(held).toBeGreaterThan(0);
+      const before = await top(page.locator("#how-it-works"));
+      open();
+      await expectSamePlace(page, reading, before);
+    });
+  }
+
+  for (const reading of READING) {
+    test(`is kept when the window becomes wide: ${reading.name}`, async ({
+      page,
+    }) => {
+      await openPinned(page);
+      await page.setViewportSize({ width: 900, height: 720 });
+      await readList(page, reading.at, reading.below);
+      const before = await top(page.locator("#how-it-works"));
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await expectSamePlace(page, reading, before);
+    });
+  }
+
+  test('is kept with "Always reduce" and back', async ({ context, page }) => {
+    await openPinned(page);
+    const other = await context.newPage();
+    await other.goto("/sign-in");
+    const set = (value: string) =>
+      other.evaluate(
+        ([key, next]) => localStorage.setItem(key!, next!),
+        [REDUCE_MOTION_KEY, value],
+      );
+    await scrollToStep(page, 3.5);
+    await expectStep(page, 3);
+    await set("always");
+    await expectStaticStory(page);
+    await expect(heading(page, "Code Review")).toBeInViewport();
+    await set("system");
+    await expect(story(page)).toHaveAttribute("data-pinned");
+    await expect.poll(() => pinGap(page)).toBe(0);
+    await expectStep(page, 3);
+
+    await set("always");
+    await expectStaticStory(page);
+    await readList(page, 2, 100);
+    await set("system");
+    await expect(story(page)).toHaveAttribute("data-pinned");
+    await expect.poll(() => pinGap(page)).toBe(0);
+    await expectStep(page, 2);
+  });
+
+  test("is kept when the reader comes back with Back", async ({ page }) => {
+    await openPinned(page);
+    for (const step of [1, 4]) {
+      await scrollToStep(page, step + 0.5);
+      await expectStep(page, step);
+      await page
+        .getByRole("banner")
+        .getByRole("link", { name: "Sign in" })
+        .click();
+      await expect(page).toHaveURL(/\/sign-in$/);
+      await expect(page.locator("[data-story]")).toHaveCount(0);
+      await page.goBack();
+      await expect(story(page)).toHaveAttribute("data-pinned");
+      await expect.poll(() => pinGap(page)).toBe(0);
+      await expectStep(page, step);
+    }
+  });
+
+  // Seen in WebKit: its scroll anchoring took a late pin for content that had moved, and
+  // scrolled on until the last step.
+  test("does not move when the page reacts late to a jump", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const late = { by: 0 };
+      Object.assign(window, { late });
+      for (const target of [window, document]) {
+        const add = target.addEventListener;
+        target.addEventListener = function (
+          this: Window,
+          type: string,
+          run: EventListener,
+          options: never,
+        ) {
+          const slow: EventListener = (event) => {
+            if (late.by > 0) setTimeout(() => run.call(this, event), late.by);
+            else run.call(this, event);
+          };
+          return add.call(this, type, type === "scroll" ? slow : run, options);
+        } as never;
+      }
+    });
+    await openPinned(page);
+    const seen = await page.evaluate(async () => {
+      const root = document.querySelector("[data-story]")!;
+      const header = document.querySelector("header")!.offsetHeight;
+      const start =
+        document.querySelector(".pin-spacer")!.getBoundingClientRect().top +
+        scrollY -
+        header;
+      (window as unknown as { late: { by: number } }).late.by = 300;
+      scrollTo({
+        top: Math.round(start + 0.5 * (innerHeight - header)),
+        behavior: "instant",
+      });
+      const from = scrollY;
+      let unpinned = 0;
+      let moved = 0;
+      let pinnedAt = 0;
+      const steps = new Set<string | undefined>();
+      await new Promise<void>((done) => {
+        const look = () => {
+          const gap = root.getBoundingClientRect().top - header;
+          if (Math.abs(gap) > 1) unpinned += 1;
+          else pinnedAt ||= performance.now();
+          moved = Math.max(moved, Math.abs(scrollY - from));
+          steps.add(
+            root.querySelector<HTMLElement>("[data-active]")?.dataset.step,
+          );
+          if (pinnedAt && performance.now() - pinnedAt > 2000) done();
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      });
+      return { unpinned, moved, steps: [...steps] };
+    });
+    // Without a late pin this test would prove nothing.
+    expect(seen.unpinned).toBeGreaterThan(0);
+    expect(seen.moved).toBeLessThanOrEqual(1);
+    expect(seen.steps).toEqual(["backlog"]);
+    expect(await pinGap(page)).toBe(0);
+  });
+});
+
 test.describe("keyboard focus in the story", () => {
   const code = (page: Page) =>
     story(page).getByRole("region", { name: "app/routes/deliveries.py" });

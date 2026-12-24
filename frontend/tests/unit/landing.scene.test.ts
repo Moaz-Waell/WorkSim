@@ -164,20 +164,41 @@ describe("the place of the reader", () => {
   const list = [0, 400, 800].map((top) => ({ top, bottom: top + 400 }));
   const from = (scrolled: number) =>
     placeInList(
-      { top: -scrolled, bottom: 1200 - scrolled },
+      { top: -scrolled, bottom: 1200 - scrolled, heading: -100 - scrolled },
       list.map(({ top, bottom }) => ({
         top: top - scrolled,
         bottom: bottom - scrolled,
       })),
-      1300 - scrolled,
+      { top: 1300 - scrolled, heading: 1380 - scrolled },
       53,
     );
 
   it("in the list", () => {
-    expect(from(-200)).toEqual({ at: "before" });
+    expect(from(-200)).toEqual({ at: "before", top: 100 });
     expect(from(0)).toEqual({ at: "step", step: 0 });
     expect(from(500)).toEqual({ at: "step", step: 1 });
     expect(from(1200)).toEqual({ at: "after", top: 100 });
+  });
+
+  it("is the step whose heading is less than 200 px below the header", () => {
+    // The heading of the second step, then of the third, 199 and 200 px below the header.
+    expect(from(400 - 53 - 199)).toEqual({ at: "step", step: 1 });
+    expect(from(400 - 53 - 200)).toEqual({ at: "step", step: 0 });
+    expect(from(800 - 53 - 199)).toEqual({ at: "step", step: 2 });
+    expect(from(800 - 53 - 200)).toEqual({ at: "step", step: 1 });
+    // A heading right under the header wins over the next one.
+    expect(from(400 - 53)).toEqual({ at: "step", step: 1 });
+  });
+
+  it("is not the first step before that has reached the header", () => {
+    expect(from(-53 - 2)).toEqual({ at: "before", top: -45 });
+    expect(from(-53 - 150)).toEqual({ at: "before", top: 103 });
+    expect(from(-53)).toEqual({ at: "step", step: 0 });
+  });
+
+  it("is after the story when the next heading is less than 200 px below the header", () => {
+    expect(from(1380 - 53 - 199)).toEqual({ at: "after", top: 172 });
+    expect(from(1380 - 53 - 200)).toEqual({ at: "step", step: 2 });
   });
 
   it("in the pinned story", () => {
