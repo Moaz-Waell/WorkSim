@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
   // Pin the workspace root so a stray lockfile in a parent folder is never picked up.
   turbopack: { root: path.resolve(import.meta.dirname) },
   pageExtensions: devTools ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
+  // The address of these pages carries a one-time token. Their <meta name="referrer"> comes too
+  // late for the page's own scripts and styles, which would send it on as the referrer.
+  headers: () =>
+    ["/verify-email/confirm", "/reset-password"].map((source) => ({
+      source,
+      headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+    })),
   ...(variant && {
     distDir: `.next-${variant}`,
     typescript: { tsconfigPath: `tsconfig.${variant}.json` },
