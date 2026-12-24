@@ -4,21 +4,21 @@
 
 ## 1. Status Overview
 
-| Phase                                            | Tasks | Done | Status                         | Last Playwright run               |
-| ------------------------------------------------ | ----- | ---- | ------------------------------ | --------------------------------- |
-| 0 — Foundations                                  | 6     | 6    | Done; closed 2026-12-19        | 2026-12-19: 621 passed, 3 skipped |
-| 1 — Public & authentication                      | 3     | 3    | Done; Pair 1 closed 2026-12-24 | 2026-12-24: 1297 passed, 3 skipped                           |
-| 2 — Dashboard, catalog, enrollment               | 2     | 0    | Not started                    | –                                 |
-| 3 — Project Genesis                              | 2     | 0    | Not started                    | –                                 |
-| 4 — Workspace & board                            | 3     | 0    | Not started                    | –                                 |
-| 5 — Editor & console                             | 3     | 0    | Not started                    | –                                 |
-| 6 — Squad chat                                   | 2     | 0    | Not started                    | –                                 |
-| 7 — Pull requests                                | 2     | 0    | Not started                    | –                                 |
-| 8 — Sprint lifecycle                             | 2     | 0    | Not started                    | –                                 |
-| 9 — Settings & portfolio                         | 3     | 0    | Not started                    | –                                 |
-| 10 — Administration                              | 2     | 0    | Not started                    | –                                 |
-| 11 — Certification «C» (Tier 2, kept by D-UI-09) | 2     | 0    | Not started                    | –                                 |
-| 12 — Hardening                                   | 3     | 0    | Not started                    | –                                 |
+| Phase                                            | Tasks | Done | Status                         | Last Playwright run                |
+| ------------------------------------------------ | ----- | ---- | ------------------------------ | ---------------------------------- |
+| 0 — Foundations                                  | 6     | 6    | Done; closed 2026-12-19        | 2026-12-19: 621 passed, 3 skipped  |
+| 1 — Public & authentication                      | 3     | 3    | Done; Pair 1 closed 2026-12-24 | 2026-12-24: 1297 passed, 3 skipped |
+| 2 — Dashboard, catalog, enrollment               | 2     | 0    | Not started                    | –                                  |
+| 3 — Project Genesis                              | 2     | 0    | Not started                    | –                                  |
+| 4 — Workspace & board                            | 3     | 0    | Not started                    | –                                  |
+| 5 — Editor & console                             | 3     | 0    | Not started                    | –                                  |
+| 6 — Squad chat                                   | 2     | 0    | Not started                    | –                                  |
+| 7 — Pull requests                                | 2     | 0    | Not started                    | –                                  |
+| 8 — Sprint lifecycle                             | 2     | 0    | Not started                    | –                                  |
+| 9 — Settings & portfolio                         | 3     | 0    | Not started                    | –                                  |
+| 10 — Administration                              | 2     | 0    | Not started                    | –                                  |
+| 11 — Certification «C» (Tier 2, kept by D-UI-09) | 2     | 0    | Not started                    | –                                  |
+| 12 — Hardening                                   | 3     | 0    | Not started                    | –                                  |
 
 Phase 0 was closed on 2026-12-19. Moaz uploaded the plan to the Project at this close.
 
