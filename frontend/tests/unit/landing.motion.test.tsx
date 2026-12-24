@@ -97,7 +97,7 @@ it("keeps the place of the reader while the story is a list", async () => {
     scrolled = top;
     window.dispatchEvent(new Event("scroll"));
   };
-  expect(now).toEqual({ at: "before" });
+  expect(now).toEqual({ at: "before", top: Infinity });
   scrollTo(1400);
   expect(now).toEqual({ at: "step", step: 1 });
   scrollTo(1850);
@@ -109,11 +109,19 @@ it("keeps the place of the reader while the story is a list", async () => {
   expect(now).toEqual({ at: "after", top: 50 });
   delete story.dataset.pinned;
   await Promise.resolve();
-  expect(now).toEqual({ at: "before" });
+  expect(now).toEqual({ at: "before", top: Infinity });
 
   stop();
   scrollTo(1400);
-  expect(now).toEqual({ at: "before" });
+  expect(now).toEqual({ at: "before", top: Infinity });
+
+  // Infinity never reaches a scroll call, also when a heading is there by now.
+  const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  vi.spyOn(window, "scrollY", "get").mockReturnValue(500);
+  restorePlace(story, { at: "before", top: Infinity }, () => 5000);
+  story.before(document.createElement("h2"));
+  restorePlace(story, { at: "before", top: Infinity }, () => 5000);
+  expect(scroll).not.toHaveBeenCalled();
 });
 
 it("goes back to the place, and does not move a reader before the story", () => {
