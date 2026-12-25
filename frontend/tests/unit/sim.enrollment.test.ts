@@ -409,6 +409,27 @@ describe("one write (UC-10 A5, A7)", () => {
   });
 });
 
+it("shows on the dashboard, and can start again after a withdrawal there", async () => {
+  const { api, saved } = open("default");
+  const request = {
+    simulationId: idOf(saved(), "Expense Claims"),
+    track: "backend",
+  } as const;
+  const { id } = await api.enrollment.enroll(request);
+  const card = (await api.enrollment.myEnrollments()).find(
+    (row) => row.id === id,
+  );
+  expect(card).toMatchObject({
+    simulationTitle: "Expense Claims",
+    status: "onboarding",
+    genesisConfirmed: 0,
+    sprintCount: 3,
+  });
+  await api.enrollment.withdraw(id);
+  const again = await api.enrollment.enroll(request);
+  expect(again.id).not.toBe(id);
+});
+
 describe("the scenarios (R13)", () => {
   const openRows = ({ tables }: EngineState) =>
     Object.values(tables.enrollments).filter(({ status }) =>

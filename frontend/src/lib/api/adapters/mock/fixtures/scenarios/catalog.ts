@@ -38,6 +38,7 @@ export const catalog: Scenarios = {
     variant(({ tables }) => {
       for (const enrollment of Object.values(tables.enrollments)) {
         enrollment.status = "withdrawn";
+        enrollment.withdrawnAt = "2026-12-13T16:00:00.000Z";
       }
     }),
   "catalog.unverified": () =>
