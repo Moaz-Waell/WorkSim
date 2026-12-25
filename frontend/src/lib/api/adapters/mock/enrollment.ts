@@ -1,13 +1,13 @@
-import type {
-  CatalogEntry,
-  CatalogFilter,
-  EnrollmentStatus,
-} from "../../contracts";
+import type { CatalogEntry, CatalogFilter } from "../../contracts";
 import type { EnrollmentApi } from "../../ports";
 
+import {
+  createEnrollment,
+  openEnrollments,
+  publishedVersion,
+  toEnrollmentView,
+} from "./engine/enrollment-service";
 import type { SimEngine } from "./engine/sim-engine";
-
-const OPEN: EnrollmentStatus[] = ["onboarding", "active", "paused"];
 
 function matches(entry: CatalogEntry, filter: CatalogFilter): boolean {
   const { search, track, difficulties, domains } = filter;
@@ -20,42 +20,54 @@ function matches(entry: CatalogEntry, filter: CatalogFilter): boolean {
   );
 }
 
-/** Enrolling comes in P2.2, onboarding in P3.1. */
+/** The other enrollment operations are in `enrollment-status.ts`, onboarding comes in P3.1. */
 export function mockEnrollment(
   engine: SimEngine,
-): Pick<EnrollmentApi, "catalog"> {
+): Pick<EnrollmentApi, "catalog" | "enroll"> {
   return {
     catalog: (filter) =>
-      engine.read("enrollment.catalog", ({ tables, user }) =>
-        Object.values(tables.versions)
-          .filter(({ status }) => status === "published")
-          .map((version): CatalogEntry => {
-            const simulation = tables.simulations[version.simulationId]!;
-            const enrollment = Object.values(tables.enrollments).find(
-              (row) =>
-                row.learnerId === user.id &&
-                OPEN.includes(row.status) &&
-                row.simulationId === simulation.id,
+      engine.read("enrollment.catalog", ({ tables, user }) => {
+        const open = openEnrollments(tables, user.id);
+        return Object.values(tables.simulations)
+          .flatMap((simulation): CatalogEntry[] => {
+            const version = publishedVersion(tables, simulation.id);
+            if (!version) return [];
+            const enrollment = open.find(
+              (row) => row.simulationId === simulation.id,
             );
-            return {
-              ...simulation,
-              versionNo: version.versionNo,
-              difficulty: version.difficulty,
-              estimatedSprints: version.estimatedSprints,
-              baselineCompetencies: version.baselineCompetencies,
-              description: version.description,
-              tracks: version.tracks,
-              ...(enrollment && {
-                enrollment: {
-                  id: enrollment.id,
-                  track: enrollment.track,
-                  status: enrollment.status,
-                  currentSprintNo: enrollment.currentSprintNo,
-                },
-              }),
-            };
+            return [
+              {
+                ...simulation,
+                versionNo: version.versionNo,
+                difficulty: version.difficulty,
+                estimatedSprints: version.estimatedSprints,
+                baselineCompetencies: version.baselineCompetencies,
+                description: version.description,
+                tracks: version.tracks,
+                ...(enrollment && {
+                  enrollment: {
+                    id: enrollment.id,
+                    track: enrollment.track,
+                    status: enrollment.status,
+                    currentSprintNo: enrollment.currentSprintNo,
+                  },
+                }),
+              },
+            ];
           })
-          .filter((entry) => matches(entry, filter)),
+          .filter((entry) => matches(entry, filter));
+      }),
+    enroll: ({ simulationId, track }) =>
+      engine.write("enrollment.enroll", ({ tables, user, now }) =>
+        toEnrollmentView(
+          tables,
+          createEnrollment(tables, {
+            simulationId,
+            track,
+            learnerId: user.id,
+            now,
+          }),
+        ),
       ),
   };
 }

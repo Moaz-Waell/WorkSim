@@ -9,6 +9,8 @@ import type {
   VersionRow,
 } from "../engine/tables";
 
+import { catalogRows, trackOffers } from "./catalog";
+
 export const DEFAULT_SEED = "default";
 
 /** The password of every seeded user. Demo data: it opens nothing but this mock. */
@@ -258,20 +260,10 @@ const TICKETS: TicketSource[] = [
   },
 ];
 
-const TRACKS: VersionRow["tracks"] = [
-  {
-    track: "frontend",
-    languages: ["TypeScript", "React"],
-    testTools: ["Vitest", "React Testing Library", "ESLint"],
-    summary: "Build the dispatcher screens on top of the deliveries API.",
-  },
-  {
-    track: "backend",
-    languages: ["Python", "FastAPI"],
-    testTools: ["pytest", "httpx", "ruff"],
-    summary: "Build the deliveries API that the dispatcher screens use.",
-  },
-];
+const TRACKS: VersionRow["tracks"] = trackOffers(
+  "Build the dispatcher screens on top of the deliveries API.",
+  "Build the deliveries API that the dispatcher screens use.",
+);
 
 export const GENESIS_STAGES: GenesisStage[] = [1, 2, 3, 4, 5, 6];
 
@@ -377,6 +369,7 @@ export function createSeed(seedId: string): EngineState {
   const notifications = notificationsFor(enrollmentId).map(
     (row): NotificationRow => ({ id: notificationId(), userId, ...row }),
   );
+  const others = catalogRows(seedId);
 
   // Cloned, so that two engines never share an object of this module.
   return structuredClone<EngineState>({
@@ -421,6 +414,7 @@ export function createSeed(seedId: string): EngineState {
           title: "Courier Dispatch",
           businessDomain: "Logistics",
         },
+        ...others.simulations,
       },
       versions: {
         [versionId]: {
@@ -440,6 +434,7 @@ export function createSeed(seedId: string): EngineState {
             "A small courier company replaces its paper schedule with a dispatch system.",
           tracks: TRACKS,
         },
+        ...others.versions,
       },
       enrollments: {
         [enrollmentId]: {
