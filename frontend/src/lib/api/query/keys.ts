@@ -1,6 +1,7 @@
 import type {
   CatalogFilter,
   EnrollmentId,
+  EnrollmentStatus,
   GenesisStage,
   KnowledgeCheckId,
   PullRequestId,
@@ -21,6 +22,10 @@ export const queryKeys = {
   },
   enrollment: {
     all: ["enrollment"] as const,
+    mine: () => ["enrollment", "mine"] as const,
+    /** With the status, so that a pause or a resume asks again (I-92). */
+    shift: (id: EnrollmentId, status: EnrollmentStatus) =>
+      ["enrollment", "shift", id, status] as const,
     catalog: (filter: CatalogFilter = {}) =>
       ["enrollment", "catalog", filter] as const,
     onboarding: (id: EnrollmentId) => ["enrollment", "onboarding", id] as const,
@@ -34,6 +39,7 @@ export const queryKeys = {
   kanban: {
     all: ["kanban"] as const,
     board: (id: EnrollmentId) => ["kanban", "board", id] as const,
+    sprints: (id: EnrollmentId) => ["kanban", "sprints", id] as const,
   },
   workspace: {
     all: ["workspace"] as const,
