@@ -1,2 +1,67 @@
 /** UI strings of the "catalog" area. Only the task that builds this area adds keys. */
-export const catalog = {} as const satisfies Record<string, string>;
+export const catalog = {
+  "catalog.search": "Search simulations",
+  "catalog.filters": "Filters",
+  "catalog.difficulty": "Difficulty",
+  "catalog.domain": "Domain",
+  "catalog.allTracks": "All",
+  "catalog.results": "Simulations",
+  "catalog.count.one": "1 simulation",
+  "catalog.count.other": "{count} simulations",
+  "catalog.noMatch": "No simulations match these filters.",
+  "catalog.clearFilters": "Clear filters",
+  "catalog.nonePublished": "No simulation is available yet. Check back soon.",
+  "catalog.sprints": "≈ {count} sprints",
+  "catalog.more": "+{count}",
+  "catalog.moreLabel": "and {count} more",
+  "catalog.enrolled": "Enrolled · {place}",
+  "catalog.inSprint": "Sprint {number}",
+  "catalog.inOnboarding": "Onboarding",
+  "difficulty.beginner": "Beginner",
+  "difficulty.intermediate": "Intermediate",
+  "difficulty.advanced": "Advanced",
+
+  "simulation.back": "Back to catalog",
+  "simulation.length": "Length",
+  "simulation.build": "What you'll build",
+  "simulation.tracks": "Tracks",
+  "simulation.track": "{track} track",
+  "simulation.languages": "Languages",
+  "simulation.testTools": "Test tools",
+  "simulation.competencies": "Baseline competencies",
+  "simulation.competenciesNote":
+    "You should know the basics of these before you start.",
+  "simulation.squad": "Your squad",
+  "simulation.squadNote":
+    "You work with seven AI teammates. The Peer Developer takes the other track.",
+  "simulation.progress": "How progress works",
+  "simulation.progress.sprints": "Sprints open one after the other",
+  "simulation.progress.sprintsText":
+    "The next sprint starts when the required stories and incidents of this one are done and you have submitted its knowledge check.",
+  "simulation.progress.deadlines": "Deadlines are soft",
+  "simulation.progress.deadlinesText":
+    "A late ticket is marked overdue and counts in your on-time record. It never blocks your work.",
+  "simulation.progress.checks": "Knowledge checks have no timer",
+  "simulation.progress.checksText":
+    "Your first attempt is the score of record. Wrong answers never stop you from moving on.",
+
+  "enroll.action": "Enroll in {track} track",
+  "enroll.verifyFirst": "Verify your email to enroll",
+  "enroll.limitReached": "You can have at most 2 active simulations",
+  "enroll.already": "You're already enrolled ({track} track)",
+  "enroll.open": "Open",
+  "enroll.title": "Enroll in the {track} track?",
+  "enroll.version": "Content version v{number} (fixed for this enrollment)",
+  "enroll.rules": "Enrollment rules",
+  "enroll.rule.perSimulation": "One active enrollment per simulation",
+  "enroll.rule.total": "At most two active enrollments",
+  "enroll.rule.track": "The track can't be changed later",
+  "enroll.running": "Creating your enrollment. This can take a moment.",
+  "enroll.step.repository": "Creating your repository…",
+  "enroll.step.backlog": "Seeding Sprint 1 backlog…",
+  "enroll.step.squad": "Assembling your squad…",
+  "enroll.error.one_per_simulation":
+    "You already have an active enrollment in this simulation. Open that one, or withdraw from it first.",
+  "enroll.error.max_two_active":
+    "You already have 2 active simulations. Finish or withdraw from one first.",
+} as const satisfies Record<string, string>;

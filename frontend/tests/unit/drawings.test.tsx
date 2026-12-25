@@ -9,6 +9,7 @@ import { Stamp, type StampKind } from "@/design/drafting/stamp";
 import { COLUMN_GLYPHS } from "@/design/glyphs/columns";
 import { ROLE_GLYPHS } from "@/design/glyphs/roles";
 import { TICKET_GLYPHS } from "@/design/glyphs/tickets";
+import { BlankCatalog } from "@/design/illustrations/blank-catalog";
 import { DeskAtNight } from "@/design/illustrations/desk-at-night";
 import { DeskLampOff } from "@/design/illustrations/desk-lamp-off";
 import { EmptyTable } from "@/design/illustrations/empty-table";
@@ -16,6 +17,10 @@ import { Envelope } from "@/design/illustrations/envelope";
 import { JammedPlotter } from "@/design/illustrations/jammed-plotter";
 import { LockedSheet } from "@/design/illustrations/locked-sheet";
 import { MisplacedSheet } from "@/design/illustrations/misplaced-sheet";
+import {
+  ProductDrawing,
+  type ProductKind,
+} from "@/design/illustrations/product-drawing";
 import { SprintMachine } from "@/design/illustrations/sprint-machine";
 import { SquadTable } from "@/design/illustrations/squad-table";
 import { ViewportSheet } from "@/design/illustrations/viewport-sheet";
@@ -26,6 +31,8 @@ import { fromRoot } from "../support/files";
 afterEach(cleanup);
 
 const ILLUSTRATIONS = {
+  BlankCatalog,
+  ProductDrawing,
   DeskAtNight,
   DeskLampOff,
   Envelope,
@@ -129,6 +136,40 @@ describe("SquadTable (IL-14)", () => {
     expect(seats.map((seat) => seat.getAttribute("data-seat"))).toEqual(
       Object.keys(ROLE_GLYPHS),
     );
+  });
+});
+
+describe("ProductDrawing (S-22)", () => {
+  const partOf = (kind?: ProductKind) => {
+    const { container } = render(<ProductDrawing kind={kind} />);
+    const part = container.querySelector("[data-product]")!;
+    const screen = container.querySelector("[data-screen]")!;
+    const result = [part.innerHTML, screen.innerHTML];
+    expect(
+      container.querySelectorAll("circle[fill='var(--signal)']"),
+    ).toHaveLength(1);
+    expectTokenPaint(container);
+    cleanup();
+    return result;
+  };
+  const KINDS: ProductKind[] = [
+    "parcel",
+    "meal",
+    "calendar",
+    "receipt",
+    "books",
+    "ticket",
+  ];
+
+  it("is one drawing whose parts differ", () => {
+    const drawn = KINDS.map(partOf);
+    expect(new Set(drawn.map(([part]) => part)).size).toBe(KINDS.length);
+    expect(new Set(drawn.map(([, screen]) => screen)).size).toBe(1);
+  });
+
+  it("has a neutral part when there is no kind", () => {
+    const parts = KINDS.map((kind) => partOf(kind)[0]);
+    expect(parts).not.toContain(partOf()[0]);
   });
 });
 
