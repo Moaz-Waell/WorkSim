@@ -45,6 +45,7 @@ export function Dashboard({ drawings }: { drawings: Drawings }) {
               running={cards?.find(
                 ({ status }) => status === "active" || status === "paused",
               )}
+              loading={!cards && !failed}
             />
             <SealsPanel
               cards={cards}

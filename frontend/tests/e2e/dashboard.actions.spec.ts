@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "../fixtures";
+import { expect, settleAnimations, test } from "../fixtures";
 import { DEV_TOOLS_URL } from "../servers";
 import { openIn } from "../support/auth";
 
@@ -35,6 +35,40 @@ const confirm = (page: Page) =>
 
 test.beforeEach(async ({ clock }) => {
   await clock.setFixedTime("2026-12-14T08:00:00Z");
+});
+
+/** The dialog and the menu leave with an animation here, and can hand the focus back late. */
+test.describe("the focus, with motion (AC7)", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("Cancel goes back to the menu button, Withdraw to the heading", async ({
+    page,
+  }) => {
+    await openIn(page, "default", "/dashboard");
+    await askToWithdraw(page);
+    await dialog(page).getByRole("button", { name: "Cancel" }).press("Enter");
+    await expect(dialog(page)).toHaveCount(0);
+    await settleAnimations(page);
+    await expect(
+      page.getByRole("button", { name: /^More actions/ }),
+    ).toBeFocused();
+
+    await askToWithdraw(page);
+    await confirm(page).press("Enter");
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(sheet(page)).toHaveCount(0);
+    await settleAnimations(page);
+    await expect(listHeading(page)).toBeFocused();
+  });
+
+  test("Resume goes on to the next step", async ({ page }) => {
+    await openIn(page, "dashboard.paused", "/dashboard");
+    await page.getByRole("button", { name: "Resume now" }).press("Enter");
+    const next = page.getByRole("link", { name: "Open workspace" });
+    await expect(next).toBeVisible();
+    await settleAnimations(page);
+    await expect(next).toBeFocused();
+  });
 });
 
 test.describe("resume (R6, I-91)", () => {

@@ -73,13 +73,21 @@ interface ShiftPanelProps {
   shiftWindow: ShiftWindow | undefined;
   /** The first enrollment that is active or paused. */
   running: EnrollmentCard | undefined;
+  /** The enrollments are not known yet. */
+  loading: boolean;
 }
 
-export function ShiftPanel({ shiftWindow, running }: ShiftPanelProps) {
+export function ShiftPanel({ shiftWindow, running, loading }: ShiftPanelProps) {
   return (
     <Panel title={en["shift.title"]}>
       {shiftWindow ? (
         <>
+          {loading && (
+            // The room for the state, so that the week below stays where it is.
+            <div className="min-h-11 px-4 pt-3">
+              <Skeleton variant="text" count={1} />
+            </div>
+          )}
           {running && <ShiftNow card={running} />}
           <div className="p-4">
             <ShiftWeek shift={shiftWindow} />

@@ -35,6 +35,27 @@ test("changes at the end of the shift, and asks nothing before (AC4, I-92)", asy
   await expect(shift(page)).toContainText("Off shift until Tue 09:00");
 });
 
+test("keeps the room for the state while it loads (R5)", async ({
+  clock,
+  page,
+}) => {
+  await clock.setFixedTime("2026-12-14T08:00:00Z");
+  await openIn(page, "default", "/forbidden");
+  await page.getByRole("link", { name: /^Go to / }).waitFor();
+  await page.evaluate(() => window.__WORKSIM_MOCK__!.setLatency(900));
+  await page.goto("/dashboard");
+  /** From the top of the panel to the week. */
+  const offset = async () => {
+    const week = await shift(page).getByRole("figure").boundingBox();
+    return week!.y - (await shift(page).boundingBox())!.y;
+  };
+  await expect(shift(page).getByRole("figure")).toBeVisible();
+  await expect(shift(page)).not.toContainText("On shift");
+  const loading = await offset();
+  await expect(shift(page)).toContainText("On shift until 17:00");
+  expect(await offset()).toBe(loading);
+});
+
 test("on the last day of the week it names the next working day", async ({
   clock,
   page,
