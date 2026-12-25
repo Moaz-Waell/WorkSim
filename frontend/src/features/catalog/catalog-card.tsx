@@ -25,7 +25,7 @@ export function CatalogCard({ entry }: { entry: CatalogEntry }) {
   return (
     <article className="relative flex h-full flex-col rounded-md border border-line-strong bg-surface hover:border-primary has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
       <div className="grid gap-1 px-4 pt-4">
-        <h2 className="type-heading-md">
+        <h2 className="type-heading-sm">
           <Link
             href={`/catalog/${entry.id}`}
             // Safari leaves plain links out of the Tab order.
