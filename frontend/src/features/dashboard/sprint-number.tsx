@@ -39,7 +39,7 @@ export function SprintNumber({ value, from }: SprintNumberProps) {
   return (
     <span
       data-sprint-number
-      className="relative inline-block overflow-hidden tabular-nums"
+      className="relative inline-block overflow-hidden align-top tabular-nums"
     >
       <span ref={next} className="inline-block">
         {value}
