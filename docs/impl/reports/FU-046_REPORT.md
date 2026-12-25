@@ -7,9 +7,9 @@
 | Member | Shahd Osama |
 | Agent / model | Claude Code — Opus 5.6 |
 | Branch | `fix/FU-046-mock-tabs` |
-| PR | not opened yet |
+| PR | https://github.com/Moaz-Waell/WorkSim/pull/14 |
 | Rebased on `origin/dev` at | `4f06511` |
-| Overall status | ⚠️ Waiting for CI |
+| Overall status | ✅ Done; the PR waits for its review |
 
 ## 1. Summary
 
@@ -94,7 +94,7 @@ The full browser suite was not repeated locally, as agreed: CI runs it (§4.3).
 ### 4.2 UI Completion Report
 
 **Result:** Done
-**Playwright:** §4.3, from CI
+**Playwright:** chromium-paper 302/302 · chromium-night 301/301 · firefox-paper 301/301 · webkit-paper 301/301 · visual 100/100 (CI, §4.3) · axe serious/critical: 0 · console errors: 0
 **Unit tests:** 892/892 (874 before) · **Typecheck / Lint / Boundaries:** pass · **Budgets:** met
 **Screens / components delivered:** none; behaviour of the unverified banner and of M-14 with two tabs
 **Design review:** N/A (no visual change); visual baselines added or updated: 0
@@ -104,7 +104,29 @@ The full browser suite was not repeated locally, as agreed: CI runs it (§4.3).
 
 ### 4.3 CI results
 
-Pending.
+[Run 51693587063](https://github.com/Moaz-Waell/WorkSim/actions/runs/51693587063) at `ff0806a`, first try.
+
+| Job | Passed | Skipped | Failed | Flaky | Length |
+|---|---|---|---|---|---|
+| browser (chromium-paper) | 302 | 0 | 0 | 0 | 6:30 |
+| browser (chromium-night) | 301 | 1 | 0 | 0 | 6:34 |
+| browser (firefox-paper) | 301 | 1 | 0 | 0 | 8:35 |
+| browser (webkit-paper) | 301 | 1 | 0 | 0 | 7:46 |
+| visual | 100 | 0 | 0 | 0 | 4:22 |
+| **Total** | **1305** | **3** | **0** | **0** | |
+
+As expected: the 1297 of FU-048 and the two new tests in four projects.
+
+**Budgets** (KB, mock build): landing 168.2 / 220 · dashboard 183.5 / 200 · workspace 183.6 / 300 · public portfolio 137.5 / 160.
+
+| Check | Result |
+|---|---|
+| agent-docs | pass |
+| protected-docs | pass |
+| no-ai-attribution | pass |
+| ci-gate (frontend, browser, visual) | pass |
+
+The `ci` run of the first push, `a5b0211`, was cancelled by the next push (§5, row 3). The push of this report starts one more run. Its result is on the PR.
 
 ## 4b. Live checks (low-RAM machines)
 
@@ -116,6 +138,7 @@ Not needed.
 |---|---|---|---|
 | 1 | `api.spec.ts:25` failed in all four projects | §2: a paused clock holds back the answer. Users are not affected, their clock does not stop. Loading before the answer time would avoid it, but a read could then return an old state | One line in the test, approved |
 | 2 | A read took the lock twice and loaded the state twice (own first version) | Reads passed an empty `prepare` | Removed before the first commit |
+| 3 | The first push had a progress fragment that was not formatted | A chained local command hid that Prettier had not formatted it | Formatted and pushed as `ff0806a` before CI had finished; no code or test changed |
 
 ## 6. Unresolved issues / known limitations
 
