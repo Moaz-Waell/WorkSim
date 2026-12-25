@@ -160,7 +160,7 @@ No test had a timing weakness that had to be fixed after it was written. One new
 
 | # | Issue | Impact | Suggested next step / owning task |
 |---|---|---|---|
-| 1 | WebKit without a GPU paints 1 to 4 frames in the first 3 seconds of the landing page (§4.4) | Slow tests. Not known for real devices without a GPU | Decide whether it needs a follow-up; none was opened |
+| 1 | WebKit without a GPU paints 1 to 4 frames in the first 3 seconds of the landing page (§4.4) | Slow tests. Not known for real devices without a GPU | FU-050, P12.2 |
 | 2 | A resize that does not change whether the story fits does not end the wait | None: nothing would switch in the old code either | None |
 | 3 | The hero `h1` wraps when the real font arrives late | CLS 0.08, inside the limit | FU-049, P12.2 |
 | 4 | If the code of the story cannot be loaded, the list stays, and the end of the next scroll tries again | None | None |
