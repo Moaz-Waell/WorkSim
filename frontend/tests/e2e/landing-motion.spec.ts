@@ -641,38 +641,315 @@ async function expectSamePlace(
   await check();
 }
 
+/**
+ * Opens the landing page on a slow connection: the scripts wait until the returned function is
+ * called. The text and its fonts are there, and nothing else moves the page.
+ */
+async function openLate(page: Page) {
+  let open = () => {};
+  const gate = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  let held = 0;
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    held += 1;
+    await gate;
+    await route.continue();
+  });
+  await countShifts(page);
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await fontsLoaded(page);
+  expect(held).toBeGreaterThan(0);
+  return open;
+}
+
+/** Not `fonts.ready`: in WebKit that waits for the scripts. */
+const fontsLoaded = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(() => {
+        const states = [...document.fonts].map(({ status }) => status);
+        return states.includes("loaded") && !states.includes("loading");
+      }),
+    )
+    .toBe(true);
+
+/** The page has loaded and has the code of the story: it has split a headline further down. */
+const codeArrived = (page: Page) =>
+  expect(page.locator("#for-recruiters > *").first()).toBeAttached();
+
+/** Adds up the layout shifts, from the start of the page. Only Chromium reports them. */
+const countShifts = (page: Page) =>
+  page.addInitScript(() => {
+    const shifts = { cls: 0 };
+    Object.assign(window, { shifts });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        value: number;
+        hadRecentInput: boolean;
+      })[]) {
+        if (!entry.hadRecentInput) shifts.cls += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+
+async function expectNoShift(page: Page, browserName: string) {
+  const { cls, reported } = await page.evaluate(() => ({
+    cls: (window as unknown as { shifts: { cls: number } }).shifts.cls,
+    reported: PerformanceObserver.supportedEntryTypes.includes("layout-shift"),
+  }));
+  test.info().annotations.push({ type: "cls", description: String(cls) });
+  if (browserName === "chromium") expect(reported).toBe(true);
+  expect(cls).toBeLessThanOrEqual(0.1);
+}
+
+/**
+ * Notes in every frame how far a text moves on the screen, and whether the story is pinned.
+ * With `below` the page first jumps, so that the text is this far below the header.
+ */
+const watchText = (target: Locator, below?: number) =>
+  target.evaluate((one, distance) => {
+    if (distance !== undefined) {
+      const line = document.querySelector("header")!.offsetHeight + distance;
+      scrollTo({
+        top: Math.round(one.getBoundingClientRect().top + scrollY - line),
+        behavior: "instant",
+      });
+    }
+    const from = one.getBoundingClientRect().top;
+    const watched = { from, moved: 0, frames: 0, pinned: false };
+    const host = window as unknown as { watched?: typeof watched };
+    host.watched = watched;
+    const look = () => {
+      if (host.watched !== watched) return;
+      watched.frames += 1;
+      const now = one.getBoundingClientRect().top;
+      watched.moved = Math.max(watched.moved, Math.abs(now - from));
+      watched.pinned ||= document.querySelector("[data-pinned]") !== null;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }, below);
+
+/** The text has not moved since `watchText`, and the list has or has not been pinned. */
+async function expectTextStayed(page: Page, pinned: boolean) {
+  const watched = () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            watched: { moved: number; frames: number; pinned: boolean };
+          }
+        ).watched,
+    );
+  await expect
+    .poll(async () => (await watched()).frames, "the page paints frames")
+    .toBeGreaterThan(2);
+  const seen = await watched();
+  expect(seen.moved).toBeLessThanOrEqual(2);
+  expect(seen.pinned).toBe(pinned);
+}
+
+/** The list that waits: it is complete, and the text that the reader reads does not move. */
+async function expectListStays(page: Page) {
+  await codeArrived(page);
+  await page.waitForTimeout(500);
+  await expectTextStayed(page, false);
+  await expectStaticStory(page);
+}
+
+/** The reader leaves the list: it is pinned, and the text on the screen does not move. */
+async function leaveList(page: Page, to: "up" | "down") {
+  const text =
+    to === "up" ? page.locator("#how-it-works") : heading(page, "Your squad");
+  await watchText(text, 100);
+  await expect(story(page)).toHaveAttribute("data-pinned");
+  await expect(page.locator(".pin-spacer")).toHaveCount(1);
+  await page.waitForTimeout(300);
+  await expectTextStayed(page, true);
+  await expect(text).toBeInViewport();
+}
+
+/** Back in the story, from above or from below. */
+async function comeBack(page: Page, from: "up" | "down") {
+  await scrollToStep(page, from === "up" ? 0.5 : 5.3);
+  await expectStep(page, from === "up" ? 0 : 5);
+}
+
 test.describe("the reader's place", () => {
   for (const reading of READING) {
+    // The story has crossed the lower edge of the header.
+    const inStory = reading.step !== "before";
     test(`is kept when the page loads late: ${reading.name}`, async ({
+      browserName,
       page,
     }) => {
-      let open = () => {};
-      const gate = new Promise<void>((resolve) => {
-        open = resolve;
-      });
-      let held = 0;
-      await page.route(/\/_next\/static\/.*\.js/, async (route) => {
-        held += 1;
-        await gate;
-        await route.continue();
-      });
-      await page.goto("/", { waitUntil: "domcontentloaded" });
-      // Not `fonts.ready`: in WebKit that waits for the scripts.
-      await expect
-        .poll(() =>
-          page.evaluate(() => {
-            const states = [...document.fonts].map(({ status }) => status);
-            return states.includes("loaded") && !states.includes("loading");
-          }),
-        )
-        .toBe(true);
+      const open = await openLate(page);
       await readList(page, reading.at, reading.below);
-      expect(held).toBeGreaterThan(0);
       const before = await top(page.locator("#how-it-works"));
+      if (!inStory) {
+        open();
+        return expectSamePlace(page, reading, before);
+      }
+      const names = [...STEPS, "Your squad"];
+      await watchText(heading(page, names[reading.at]!));
       open();
-      await expectSamePlace(page, reading, before);
+      await expectListStays(page);
+      const way = reading.at < 3 ? "up" : "down";
+      await leaveList(page, way);
+      await expectNoShift(page, browserName);
+      await comeBack(page, way);
     });
   }
+
+  test("is kept when the reader is back before the code has arrived", async ({
+    page,
+  }) => {
+    let open = () => {};
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    let asked = false;
+    await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+      const response = await route.fetch();
+      if ((await response.text()).includes("pin-spacer")) {
+        asked = true;
+        await gate;
+      }
+      await route.fulfill({ response });
+    });
+    await page.goto("/");
+    await fontsLoaded(page);
+    await readList(page, 3, 0);
+    await expect.poll(() => asked).toBe(true);
+    // Out of the story, for long enough that the scroll has ended, and in again.
+    await readList(page, 0, 300);
+    await page.waitForTimeout(300);
+    await readList(page, 3, 0);
+    await watchText(heading(page, "Code Review"));
+    open();
+    await expectListStays(page);
+    await leaveList(page, "down");
+    await comeBack(page, "down");
+  });
+
+  for (const [link, way] of [
+    ["Skip story", "down"],
+    ["How it works", "up"],
+    ["Metrics", "down"],
+  ] as const) {
+    test(`the list that waits is complete, and "${link}" leaves it`, async ({
+      page,
+    }) => {
+      const open = await openLate(page);
+      await readList(page, 2, 0);
+      await watchText(heading(page, "In Progress"));
+      open();
+      await expectListStays(page);
+      for (const name of STEPS) {
+        await expect(heading(page, name)).toBeVisible();
+      }
+      // The code of "In Progress" scrolls by itself, so the keyboard has to reach it.
+      await story(page).getByRole("region").focus();
+      await expect(story(page).getByRole("region")).toBeFocused();
+      if (link === "Skip story") {
+        await page.keyboard.press("Shift+Tab");
+        await expect(page.getByRole("link", { name: link })).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect(heading(page, "Your squad")).toBeFocused();
+      } else {
+        await page
+          .getByRole("banner")
+          .getByRole("link", { name: link, exact: true })
+          .click();
+      }
+      const goal = {
+        "Skip story": heading(page, "Your squad"),
+        "How it works": page.locator("#how-it-works"),
+        Metrics: page.locator("#metrics"),
+      }[link];
+      await expect(story(page)).toHaveAttribute("data-pinned");
+      await expect(goal).toBeInViewport();
+      await twoFrames(page);
+      expect(await top(goal)).toBeGreaterThanOrEqual(52);
+      await comeBack(page, way);
+    });
+  }
+
+  for (const change of ["the window", '"Always reduce"'] as const) {
+    test(`is kept when ${change} changes while the list waits`, async ({
+      context,
+      page,
+    }) => {
+      const open = await openLate(page);
+      await readList(page, 3, 0);
+      await watchText(heading(page, "Code Review"));
+      open();
+      await expectListStays(page);
+      if (change === "the window") {
+        await page.setViewportSize({ width: 900, height: 720 });
+        await readList(page, 3, 0);
+        await page.setViewportSize({ width: 1280, height: 720 });
+      } else {
+        const other = await context.newPage();
+        await other.goto("/sign-in");
+        for (const value of ["always", "system"]) {
+          await other.evaluate(
+            ([key, next]) => localStorage.setItem(key!, next!),
+            [REDUCE_MOTION_KEY, value],
+          );
+          // Each change has to reach the page before the next one.
+          await page.waitForTimeout(300);
+        }
+      }
+      await expect(story(page)).toHaveAttribute("data-pinned");
+      await expect.poll(() => pinGap(page)).toBe(0);
+      await expectStep(page, 3);
+    });
+  }
+
+  test("is kept when a page that loaded narrow becomes wide", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 900, height: 720 });
+    await page.goto("/");
+    await codeArrived(page);
+    await fontsLoaded(page);
+    await readList(page, 3, 0);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(story(page)).toHaveAttribute("data-pinned");
+    await expect.poll(() => pinGap(page)).toBe(0);
+    await expectStep(page, 3);
+  });
+
+  test("is kept with Back when the list was waiting", async ({ page }) => {
+    const open = await openLate(page);
+    await readList(page, 3, 0);
+    await watchText(heading(page, "Code Review"));
+    open();
+    await expectListStays(page);
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name: "Sign in" })
+      .click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(story(page)).toHaveCount(0);
+    await page.goBack();
+    await expect(story(page)).toHaveAttribute("data-pinned");
+    await expect.poll(() => pinGap(page)).toBe(0);
+    await expectStep(page, 3);
+  });
+
+  test("a large window that opens normally pins the story", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1200 });
+    await openPinned(page);
+    await expect(page.locator(".pin-spacer")).toHaveCount(1);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await scrollToStep(page, 2.5);
+    await expectStep(page, 2);
+  });
 
   for (const reading of READING) {
     test(`is kept when the window becomes wide: ${reading.name}`, async ({

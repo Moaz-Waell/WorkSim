@@ -87,6 +87,7 @@ function pinStory(
   root.setAttribute("aria-labelledby", labelledBy);
   const { show, end } = createSwitch(root);
   show(0);
+  const focused = document.activeElement;
 
   // Not a part of the scroll: a reader who stops there would see half a stamp.
   const stamp = gsap.fromTo(
@@ -160,6 +161,16 @@ function pinStory(
   );
   ScrollTrigger.update();
   follow(trigger);
+  // GSAP has moved the story into its spacer, and the browser takes the focus away from an
+  // element that moves.
+  if (
+    focused instanceof HTMLElement &&
+    focused !== document.activeElement &&
+    root.contains(focused)
+  ) {
+    const hidden = focused.closest("[data-step]:not([data-active])");
+    (hidden ? root : focused).focus({ preventScroll: true });
+  }
 
   return () => {
     end();

@@ -32,12 +32,27 @@ function onLayout(listener: () => void) {
  */
 export function useMotionAllowed(): boolean {
   const reduced = useReducedMotion();
-  const loaded = useSyncExternalStore(
+  return usePageLoaded() && !reduced;
+}
+
+/** False on the server and while React hydrates. */
+export function usePageLoaded(): boolean {
+  return useSyncExternalStore(
     onLoad,
     () => document.readyState === "complete",
     () => false,
   );
-  return loaded && !reduced;
+}
+
+const never = () => () => {};
+
+/** True only in the renders in which React hydrates the page that the server has sent. */
+export function useHydrating(): boolean {
+  return useSyncExternalStore(
+    never,
+    () => false,
+    () => true,
+  );
 }
 
 export function useSceneAllowed(): boolean {

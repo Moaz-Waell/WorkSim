@@ -18,6 +18,11 @@ interface Box {
  */
 const READING = 200;
 
+/** The story crosses `line`, the lower edge of the header: its text is what the reader reads. */
+export const isInStory = ({ top, bottom }: Box, line: number) =>
+  // A few pixels of tolerance: browsers land on whole or on half pixels.
+  top <= line + 1 && bottom > line + 1;
+
 /**
  * In the stacked form. `next` is the section after the story, `line` the lower edge of the
  * header. The first step has to reach the line: nobody is pulled into the story.
@@ -28,7 +33,7 @@ export function placeInList(
   next: { top: number; heading: number },
   line: number,
 ): Place {
-  // A few pixels of tolerance: browsers land on whole or on half pixels.
+  // The same tolerance as in `isInStory`.
   if (story.top > line + 1) return { at: "before", top: story.heading };
   if (story.bottom <= line + 1 || next.heading < line + READING) {
     return { at: "after", top: next.top };
@@ -64,6 +69,17 @@ export const steps = (story: Element) => [
 export const headerHeight = () =>
   document.querySelector("header")?.getBoundingClientRect().height ?? 0;
 
+/** Where the reader is now, while the story is a list. */
+export function lookAtList(story: Element): Place {
+  const { top, bottom } = story.getBoundingClientRect();
+  return placeInList(
+    { top, bottom, heading: headingOf(section(story)) },
+    steps(story).map((step) => step.getBoundingClientRect()),
+    { top: afterStory(story), heading: headingOf(nextSection(story)) },
+    headerHeight(),
+  );
+}
+
 /**
  * Keeps the place of the reader up to date while the story is a list. After a resize it is
  * too late to look: the text has moved by then, and the page has not.
@@ -74,18 +90,7 @@ export function followList(
 ) {
   const look = () => {
     if (story.dataset.pinned !== undefined) return;
-    const { top, bottom } = story.getBoundingClientRect();
-    onPlace(
-      placeInList(
-        { top, bottom, heading: headingOf(section(story)) },
-        steps(story).map((step) => step.getBoundingClientRect()),
-        {
-          top: afterStory(story),
-          heading: headingOf(nextSection(story)),
-        },
-        headerHeight(),
-      ),
-    );
+    onPlace(lookAtList(story));
   };
   look();
   const released = new MutationObserver(look);
