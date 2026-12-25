@@ -1,7 +1,7 @@
 import type { EngineState } from "./tables";
 
 /** Raise this when the shape of the tables changes: the old data is then dropped. */
-export const STORAGE_VERSION = 5;
+export const STORAGE_VERSION = 6;
 const PREFIX = "worksim-mock-v";
 export const STORAGE_KEY = `${PREFIX}${STORAGE_VERSION}`;
 

@@ -96,6 +96,34 @@ describe("seed", () => {
       expect(tables.enrollments).toHaveProperty(row.enrollmentId);
     for (const row of Object.values(tables.tickets))
       expect(tables.sprints).toHaveProperty(row.sprintId);
+    for (const row of Object.values(tables.genesisConfirmations))
+      expect(tables.enrollments).toHaveProperty(row.enrollmentId);
+    for (const row of Object.values(tables.notifications)) {
+      expect(tables.users).toHaveProperty(row.userId);
+      if (row.enrollmentId)
+        expect(tables.enrollments).toHaveProperty(row.enrollmentId);
+    }
+  });
+
+  it("keeps its ids when a table is added", () => {
+    const { tables, sessionUserId } = createSeed("default");
+    expect({
+      user: sessionUserId,
+      enrollment: Object.keys(tables.enrollments),
+      sprint: Object.keys(tables.sprints),
+      users: Object.keys(tables.users).length,
+    }).toMatchInlineSnapshot(`
+      {
+        "enrollment": [
+          "5739b18c-069b-4716-8203-a85d6a73d908",
+        ],
+        "sprint": [
+          "93dbf881-58a8-4b5c-8795-2bce918ca98d",
+        ],
+        "user": "a05da7e2-0bac-4b70-842e-cff7f5477e17",
+        "users": 3,
+      }
+    `);
   });
 
   it("has a learner and a peer ticket in each column, a blocked one and an incident", () => {

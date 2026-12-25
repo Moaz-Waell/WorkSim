@@ -25,7 +25,10 @@ const TABLES = {
   SimulationRow: "simulations",
   VersionRow: "simulation_versions",
   EnrollmentRow: "enrollments",
+  GenesisConfirmationRow: "genesis_confirmations",
   SprintRow: "sprints",
+  KnowledgeCheckRow: "knowledge_checks",
+  QuizAttemptRow: "quiz_attempts",
   TicketRow: "tickets",
   ActivityRow: "ticket_activities",
   WorkingCopyRow: "working_copies",
@@ -36,6 +39,7 @@ const TABLES = {
   RoundRow: "review_rounds",
   CommentRow: "review_comments",
   PortfolioRow: "portfolios",
+  NotificationRow: "notifications",
 } as const;
 
 const snake = (name: string) =>

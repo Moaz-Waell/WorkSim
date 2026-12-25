@@ -13,6 +13,17 @@ const ready = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
 };
 
+/** The dashboard shows dates and the shift of today. Before the page loads. */
+const MONDAY = "2026-12-14T08:00:00Z";
+/** Each part of the dashboard has its answer. */
+const dashboardReady = async (page: Page) => {
+  const main = page.getByRole("main");
+  await expect(main).toContainText("required points done");
+  await expect(main).toContainText("Welcome to WorkSim");
+  await expect(main).toContainText("On shift until 17:00");
+  await expect(main).toContainText("Close a sprint to earn your first seal.");
+};
+
 const SHELLS: { name: string; path: string; role?: Role }[] = [
   { name: "learner", path: "/dashboard" },
   { name: "admin", path: "/admin", role: "admin" },
@@ -25,21 +36,26 @@ const SHELLS: { name: string; path: string; role?: Role }[] = [
 ];
 
 for (const { name, path, role = "learner" } of SHELLS) {
-  test(`${name} shell`, async ({ mock, page }) => {
+  test(`${name} shell`, async ({ clock, mock, page }) => {
+    if (name === "learner") await clock.setFixedTime(MONDAY);
     await mock.signInAs(role);
     await page.goto(path);
     await ready(page);
     if (name === "forbidden") {
       await expect(page.getByRole("main").getByRole("link")).toBeVisible();
     }
+    if (name === "learner") await dashboardReady(page);
     await expect(page).toHaveScreenshot(`shell-${name}.png`);
   });
 }
 
 test("learner shell with the rail collapsed, and its menus", async ({
+  clock,
   page,
 }) => {
+  await clock.setFixedTime(MONDAY);
   await page.goto("/dashboard");
+  await dashboardReady(page);
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await page.mouse.move(640, 600);
   await page.getByRole("button", { name: /^Account/ }).press("Enter");
@@ -66,9 +82,11 @@ test("the error page", async ({ page }) => {
   });
 });
 
-test("the expired session", async ({ page }) => {
+test("the expired session", async ({ clock, page }) => {
+  await clock.setFixedTime(MONDAY);
   await page.goto("/dashboard");
   await ready(page);
+  await dashboardReady(page);
   await page.evaluate(() =>
     window.__WORKSIM_MOCK__!.injectFault("auth.logout", "TokenExpired", 2),
   );
