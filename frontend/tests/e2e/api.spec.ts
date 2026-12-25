@@ -39,6 +39,8 @@ test("shows nothing, then the skeleton after 300 ms, then the data", async ({
   await expect(skeleton).toBeVisible();
   await expect(catalog(page)).toHaveCount(0);
   await page.clock.runFor(2_000);
+  // The engine reads the saved state in real time; a paused clock holds back the page update.
+  await page.clock.resume();
   await expect(entry(page)).toBeVisible();
   await expect(skeleton).toHaveCount(0);
 });

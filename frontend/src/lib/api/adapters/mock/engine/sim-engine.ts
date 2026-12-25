@@ -9,7 +9,12 @@ import { createState } from "../fixtures/scenarios";
 import { DEFAULT_SEED } from "../fixtures/seed";
 
 import { ClockService } from "./clock";
-import { memoryPersistence, type Persistence } from "./persistence";
+import {
+  createQueue,
+  memoryPersistence,
+  type Exclusive,
+  type Persistence,
+} from "./persistence";
 import { createRandom } from "./random";
 import { memorySettings, takeFault, type SettingsStore } from "./settings";
 import type {
@@ -77,8 +82,6 @@ export class SaveThenReject {
 type Prepare<P> = (state: Readonly<EngineState>) => Promise<P>;
 type Work<C, P, T> = (context: C, prepared: P) => T | SaveThenReject;
 
-const nothing = () => Promise.resolve(undefined);
-
 type EngineContext = PublicContext & Pick<Context, "clockOf">;
 
 /** The guard of every operation that is not public (FR-09, FR-100). */
@@ -94,14 +97,23 @@ const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * The in-process backend. It owns the data and runs every operation the same way: wait,
- * fail when a fault is set, then work on a copy and keep the copy only when it succeeds.
+ * The in-process backend. It runs every operation the same way: wait, fail when a fault is
+ * set, then load the latest state, work on a copy and save the copy only when it succeeds.
+ * The saved state is the truth, like a database: other tabs change it too (FU-046).
  */
 export class SimEngine {
-  /** Read it directly and never through an awaited promise, which could be out of date. */
+  /** The state as this tab last loaded or saved it. Use it only through `latest`. */
   private current?: EngineState;
-  private loading?: Promise<void>;
+  /** Kept, because a seed can depend on the time at which it is made. */
+  private seed?: EngineState;
+  /**
+   * The storage failed once. From then on `current` is the truth of this tab: loading again
+   * could go back to an older state, and saving would undo the work of the other tabs.
+   */
+  private detached = false;
   private readonly persistence: Persistence;
+  /** Every use of the state is one step in here. A step must not start another one. */
+  private readonly exclusive: Exclusive;
   private readonly settings: SettingsStore;
   /** The dev hook listens here. Without it, nobody ever sees an email or its token. */
   onMail?: (mail: SentMail) => void;
@@ -109,6 +121,7 @@ export class SimEngine {
 
   constructor(private readonly options: EngineOptions = {}) {
     this.persistence = options.persistence ?? memoryPersistence();
+    this.exclusive = this.persistence.exclusive ?? createQueue();
     this.settings = options.settings ?? memorySettings();
     this.jitter = createRandom(`latency:${options.seedId ?? DEFAULT_SEED}`);
   }
@@ -118,7 +131,7 @@ export class SimEngine {
   }
 
   read<T>(operation: OperationName, work: (context: Context) => T): Promise<T> {
-    return this.run(operation, signedIn(work), nothing, false);
+    return this.run(operation, signedIn(work), undefined, false);
   }
 
   write<T, P = undefined>(
@@ -134,7 +147,7 @@ export class SimEngine {
     operation: OperationName,
     work: (context: PublicContext) => T,
   ): Promise<T> {
-    return this.run(operation, work, nothing, false);
+    return this.run(operation, work, undefined, false);
   }
 
   writePublic<T, P = undefined>(
@@ -147,17 +160,37 @@ export class SimEngine {
 
   /** Starts again from a seed: forgets every change, and the injected faults and latency. */
   async reset(seedId: string): Promise<void> {
-    await this.load();
     const { clockOffset } = this.settings.read();
     this.settings.write({ clockOffset, faults: {} });
-    this.current = createState(seedId);
-    await this.persistence.save(this.current);
+    await this.exclusive(() => this.keep(createState(seedId)));
   }
 
-  private load(): Promise<void> {
-    return (this.loading ??= this.persistence.load().then((saved) => {
-      this.current = saved ?? createState(this.options.seedId ?? DEFAULT_SEED);
-    }));
+  /** Only inside a step of `exclusive`, like `keep`. */
+  private async latest(): Promise<EngineState> {
+    const isShared = this.persistence.exclusive !== undefined;
+    if (!this.detached && (isShared || !this.current)) {
+      try {
+        this.current = (await this.persistence.load()) ?? this.initial();
+      } catch {
+        this.detached = true;
+      }
+    }
+    return (this.current ??= this.initial());
+  }
+
+  private initial(): EngineState {
+    return (this.seed ??= createState(this.options.seedId ?? DEFAULT_SEED));
+  }
+
+  private async keep(state: EngineState): Promise<void> {
+    this.current = state;
+    if (this.detached) return;
+    try {
+      await this.persistence.save(state);
+    } catch {
+      // Blocked or full.
+      this.detached = true;
+    }
   }
 
   private async run<T, P>(
@@ -166,42 +199,42 @@ export class SimEngine {
     prepare: Prepare<P> | undefined,
     isWrite: boolean,
   ): Promise<T> {
-    await this.load();
     if (this.options.latency) await wait(this.answerTime());
     const fault = takeFault(this.settings, operation);
     if (fault) throw this.failure(fault);
     if (isWrite && this.options.readOnly) throw new ApiError("Forbidden");
 
     // Only a write with something to prepare has a type for it.
-    const prepared = (await prepare?.(this.current!)) as P;
+    const prepared = (prepare &&
+      (await prepare(await this.exclusive(() => this.latest())))) as P;
 
-    // From here to the assignment nothing is asynchronous, so writes cannot overlap.
-    const state = this.current!;
-    const draft = isWrite ? structuredClone(state) : state;
     const mails: SentMail[] = [];
-    const outcome = work(this.context(draft, mails), prepared);
-    const result =
-      outcome instanceof SaveThenReject ? outcome : structuredClone(outcome);
-    if (isWrite) {
-      this.current = draft;
-      await this.persistence.save(draft);
-      for (const mail of mails) this.onMail?.(mail);
-    }
+    const result = await this.exclusive(async () => {
+      const state = await this.latest();
+      // From here to the end of the work nothing is asynchronous.
+      const draft = isWrite ? structuredClone(state) : state;
+      const outcome = work(this.context(draft, mails), prepared);
+      const answer =
+        outcome instanceof SaveThenReject ? outcome : structuredClone(outcome);
+      if (isWrite) await this.keep(draft);
+      return answer;
+    });
+    for (const mail of mails) this.onMail?.(mail);
     if (result instanceof SaveThenReject) throw result.error;
     return result;
   }
 
   /** Puts a user of a role into the session, or no one. For the dev hook only. */
-  async signInAs(role: UserRole | null): Promise<void> {
-    await this.load();
-    const state = structuredClone(this.current!);
-    const user = Object.values(state.tables.users).find(
-      (row) => row.role === role,
-    );
-    if (role && !user) throw new Error(`The seed has no ${role}`);
-    state.sessionUserId = user?.id ?? null;
-    this.current = state;
-    await this.persistence.save(state);
+  signInAs(role: UserRole | null): Promise<void> {
+    return this.exclusive(async () => {
+      const state = structuredClone(await this.latest());
+      const user = Object.values(state.tables.users).find(
+        (row) => row.role === role,
+      );
+      if (role && !user) throw new Error(`The seed has no ${role}`);
+      state.sessionUserId = user?.id ?? null;
+      await this.keep(state);
+    });
   }
 
   private context(state: EngineState, mails: SentMail[]): EngineContext {
