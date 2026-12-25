@@ -14,6 +14,7 @@ import { createMockApi } from "@/lib/api/adapters/mock/create-api";
 import { SimEngine } from "@/lib/api/adapters/mock/engine/sim-engine";
 import {
   ApiError,
+  type CatalogEntry,
   type EnrollmentView,
   type SimulationId,
 } from "@/lib/api/contracts";
@@ -265,6 +266,40 @@ describe("the enrollment dialog (R8)", () => {
       expect(push).not.toHaveBeenCalled();
     },
   );
+
+  it("the focus stays near when the fresh catalog comes after Cancel (A5)", async () => {
+    await open("default");
+    const box = await openDialog();
+    const { finish } = holdTheCall();
+    fireEvent.click(await confirm());
+    await waitFor(() => expect(api.enrollment.enroll).toHaveBeenCalled());
+
+    const fresh = (await api.enrollment.catalog({})).map(
+      (entry): CatalogEntry =>
+        entry.title === "Campus Library"
+          ? {
+              ...entry,
+              enrollment: { id: "e", track: "backend", status: "onboarding" },
+            }
+          : entry,
+    );
+    let answer!: (entries: CatalogEntry[]) => void;
+    vi.spyOn(api.enrollment, "catalog").mockImplementation(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
+    await finish(
+      new ApiError("EnrollmentLimit", { rule: "one_per_simulation" }),
+    );
+    fireEvent.click(within(box).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(document.activeElement).toBe(button()));
+
+    // This takes the button away.
+    await act(async () => answer(fresh));
+    await screen.findByText("You're already enrolled (Backend track)");
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: "Tracks" }),
+    );
+  });
 
   it("EmailNotVerified comes with a Resend link that works (UC-10 A2)", async () => {
     await open("default");

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -45,6 +46,18 @@ export function EnrollSection({ entry, catalog }: EnrollSectionProps) {
       : catalog.filter(({ enrollment }) => enrollment).length >= MAX_OPEN
         ? en["enroll.limitReached"]
         : undefined;
+
+  /** The button that opened the dialog can be gone. Then the focus goes to the heading. */
+  const keepFocus = () => {
+    if (document.activeElement === document.body) heading.current?.focus();
+  };
+  // After a refusal the catalog is asked again. Its answer takes the buttons away, and it can
+  // come before the dialog has closed (`onGone`) or after (here).
+  const enrolled = current !== undefined;
+  const asked = chosen !== undefined && !open;
+  useEffect(() => {
+    if (enrolled && asked) keepFocus();
+  }, [enrolled, asked]);
 
   const ask = (offer: TrackView) => (event: MouseEvent<HTMLButtonElement>) => {
     // Safari does not focus a clicked button, and the focus has to come back to it.
@@ -99,12 +112,7 @@ export function EnrollSection({ entry, catalog }: EnrollSectionProps) {
           offer={chosen}
           open={open}
           onClose={() => setOpen(false)}
-          onGone={() => {
-            // The button may be gone: the catalog was asked again after a refusal.
-            if (document.activeElement === document.body) {
-              heading.current?.focus();
-            }
-          }}
+          onGone={keepFocus}
         />
       )}
     </section>
