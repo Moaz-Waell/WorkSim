@@ -1,7 +1,9 @@
-import type { UserRole } from "../../../contracts";
+import type { EnrollmentId, GenesisStage, UserRole } from "../../../contracts";
 import { createIds, createRandom } from "../engine/random";
 import type {
   EngineState,
+  GenesisConfirmationRow,
+  NotificationRow,
   PeerStage,
   TicketRow,
   VersionRow,
@@ -271,6 +273,60 @@ const TRACKS: VersionRow["tracks"] = [
   },
 ];
 
+export const GENESIS_STAGES: GenesisStage[] = [1, 2, 3, 4, 5, 6];
+
+/** The rows for the first stages of an enrollment, under their keys. */
+export const confirmedStages = (
+  enrollmentId: EnrollmentId,
+  count: number,
+  confirmedAt: string,
+): Record<string, GenesisConfirmationRow> =>
+  Object.fromEntries(
+    GENESIS_STAGES.slice(0, count).map((stage) => [
+      `${enrollmentId}:${stage}`,
+      { enrollmentId, stage, confirmedAt },
+    ]),
+  );
+
+/** What the first day of the sprint left in the inbox. Every link leads to a page that exists. */
+const notificationsFor = (
+  enrollmentId: EnrollmentId,
+): Omit<NotificationRow, "id" | "userId">[] => [
+  {
+    enrollmentId,
+    type: "review_verdict",
+    title: "SIM-6 was approved",
+    body: "The Tech Lead approved your pull request. It is with QA now.",
+    linkPath: `/w/${enrollmentId}`,
+    createdAt: "2026-12-13T12:40:00.000Z",
+  },
+  {
+    enrollmentId,
+    type: "incident",
+    title: "SIM-22: the map service does not answer",
+    body: "Route planning fails. The ticket is in To Do.",
+    linkPath: `/w/${enrollmentId}`,
+    createdAt: "2026-12-13T10:15:00.000Z",
+  },
+  {
+    enrollmentId,
+    type: "sprint_transition",
+    title: "Sprint 1 has started",
+    body: "The Scrum Master planned your first tickets.",
+    linkPath: `/w/${enrollmentId}`,
+    createdAt: "2026-12-13T07:05:00.000Z",
+    readAt: "2026-12-13T07:20:00.000Z",
+  },
+  {
+    type: "account",
+    title: "Welcome to WorkSim",
+    body: "Add a short bio and your skills to your profile.",
+    linkPath: "/settings/profile",
+    createdAt: "2026-12-13T07:00:00.000Z",
+    readAt: "2026-12-13T07:02:00.000Z",
+  },
+];
+
 /** The same seed id always gives the same data, ids included. */
 export function createSeed(seedId: string): EngineState {
   const id = createIds(createRandom(`ids:${seedId}`));
@@ -315,6 +371,12 @@ export function createSeed(seedId: string): EngineState {
     status: "active" as const,
     shiftVersions: [],
   }));
+
+  // From a generator of their own, so that the ids above stay as they are.
+  const notificationId = createIds(createRandom(`notifications:${seedId}`));
+  const notifications = notificationsFor(enrollmentId).map(
+    (row): NotificationRow => ({ id: notificationId(), userId, ...row }),
+  );
 
   // Cloned, so that two engines never share an object of this module.
   return structuredClone<EngineState>({
@@ -393,6 +455,7 @@ export function createSeed(seedId: string): EngineState {
           pauses: [],
         },
       },
+      genesisConfirmations: confirmedStages(enrollmentId, 6, START),
       sprints: {
         [sprintId]: {
           id: sprintId,
@@ -402,6 +465,8 @@ export function createSeed(seedId: string): EngineState {
           status: "active",
         },
       },
+      knowledgeChecks: {},
+      quizAttempts: {},
       tickets: Object.fromEntries(tickets.map((ticket) => [ticket.id, ticket])),
       activity: {},
       workingCopies: {},
@@ -413,6 +478,9 @@ export function createSeed(seedId: string): EngineState {
       comments: {},
       portfolios: {},
       metrics: {},
+      notifications: Object.fromEntries(
+        notifications.map((row) => [row.id, row]),
+      ),
     },
   });
 }

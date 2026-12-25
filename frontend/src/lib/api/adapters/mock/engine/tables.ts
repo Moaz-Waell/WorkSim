@@ -3,6 +3,7 @@ import type {
   ActivityKind,
   ActorKind,
   AgentRole,
+  AttemptStatus,
   BusinessDate,
   CommentId,
   CommentView,
@@ -10,13 +11,18 @@ import type {
   EnrollmentId,
   EnrollmentStatus,
   FileChange,
+  GenesisStage,
   IdpProvider,
   Instant,
   KanbanColumn,
+  KnowledgeCheckId,
   MetricValue,
+  NotificationId,
+  NotificationType,
   PortfolioEnrollment,
   PrStatus,
   PullRequestId,
+  QuizAttemptId,
   RoundKind,
   RunKind,
   RunStatus,
@@ -131,7 +137,9 @@ export interface EnrollmentRow {
   status: EnrollmentStatus;
   currentSprintNo?: number;
   createdAt: Instant;
+  activatedAt?: Instant;
   completedAt?: Instant;
+  withdrawnAt?: Instant;
   /** Not a column: the newest `main_revisions.seq` of its repository. */
   mainRevision: number;
   /** Not a column: `pause_intervals`. */
@@ -144,6 +152,33 @@ export interface SprintRow {
   sprintNo: number;
   goal: string;
   status: SprintStatus;
+  startedAt?: Instant;
+  closedAt?: Instant;
+  completedPoints?: number;
+}
+
+/** Its key in the table is `{enrollmentId}:{stage}`. */
+export interface GenesisConfirmationRow {
+  enrollmentId: EnrollmentId;
+  stage: GenesisStage;
+  confirmedAt: Instant;
+}
+
+/** Unlocked when its sprint closes (FR-78). */
+export interface KnowledgeCheckRow {
+  id: KnowledgeCheckId;
+  enrollmentId: EnrollmentId;
+  sprintId: SprintId;
+  createdAt: Instant;
+}
+
+export interface QuizAttemptRow {
+  id: QuizAttemptId;
+  knowledgeCheckId: KnowledgeCheckId;
+  attemptNo: number;
+  status: AttemptStatus;
+  scorePct?: number;
+  submittedAt?: Instant;
 }
 
 export interface TicketRow {
@@ -286,6 +321,18 @@ export interface MetricsRow {
   knowledgeScores: PortfolioEnrollment["knowledgeScores"];
 }
 
+export interface NotificationRow {
+  id: NotificationId;
+  userId: UserId;
+  enrollmentId?: EnrollmentId;
+  type: NotificationType;
+  title: string;
+  body: string;
+  linkPath: string;
+  createdAt: Instant;
+  readAt?: Instant;
+}
+
 type Table<Row> = Record<string, Row>;
 
 export interface Tables {
@@ -295,7 +342,10 @@ export interface Tables {
   simulations: Table<SimulationRow>;
   versions: Table<VersionRow>;
   enrollments: Table<EnrollmentRow>;
+  genesisConfirmations: Table<GenesisConfirmationRow>;
   sprints: Table<SprintRow>;
+  knowledgeChecks: Table<KnowledgeCheckRow>;
+  quizAttempts: Table<QuizAttemptRow>;
   tickets: Table<TicketRow>;
   activity: Table<ActivityRow>;
   workingCopies: Table<WorkingCopyRow>;
@@ -307,6 +357,7 @@ export interface Tables {
   comments: Table<CommentRow>;
   portfolios: Table<PortfolioRow>;
   metrics: Table<MetricsRow>;
+  notifications: Table<NotificationRow>;
 }
 
 /**

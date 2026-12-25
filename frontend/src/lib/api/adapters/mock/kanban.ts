@@ -1,6 +1,7 @@
 import {
   ApiError,
   type BoardView,
+  type SprintSummary,
   type TicketId,
   type TicketView,
 } from "../../contracts";
@@ -15,7 +16,7 @@ import {
   type TicketFacts,
 } from "./engine/kanban-rules";
 import type { Context, SimEngine } from "./engine/sim-engine";
-import type { ActivityRow, TicketRow } from "./engine/tables";
+import type { ActivityRow, SprintRow, TicketRow } from "./engine/tables";
 import { ownEnrollment } from "./ownership";
 
 /** FR-23: the default. */
@@ -113,6 +114,46 @@ function toView({ tables, user, now }: Context, ticket: TicketRow): TicketView {
   };
 }
 
+const pointsOf = (tickets: TicketRow[]) =>
+  tickets.reduce((total, { storyPoints = 0 }) => total + storyPoints, 0);
+
+/** The first attempt is the score of record; a retake changes nothing here (FR-81). */
+function knowledgeCheckOf(
+  { tables }: Context,
+  sprint: SprintRow,
+): SprintSummary["knowledgeCheck"] {
+  const check = Object.values(tables.knowledgeChecks).find(
+    ({ sprintId }) => sprintId === sprint.id,
+  );
+  if (!check) return { state: "not_unlocked" };
+  const first = Object.values(tables.quizAttempts).find(
+    ({ knowledgeCheckId, attemptNo }) =>
+      knowledgeCheckId === check.id && attemptNo === 1,
+  );
+  return first?.status === "submitted"
+    ? { checkId: check.id, state: "submitted", scorePct: first.scorePct }
+    : { checkId: check.id, state: "available" };
+}
+
+function toSummary(context: Context, sprint: SprintRow): SprintSummary {
+  const required = Object.values(context.tables.tickets).filter(
+    (ticket) => ticket.sprintId === sprint.id && ticket.required,
+  );
+  return {
+    sprintNo: sprint.sprintNo,
+    goal: sprint.goal,
+    status: sprint.status,
+    startedAt: sprint.startedAt,
+    closedAt: sprint.closedAt,
+    completedPoints: sprint.completedPoints,
+    requiredPoints: pointsOf(required),
+    donePoints: pointsOf(
+      required.filter(({ kanbanColumn }) => kanbanColumn === "done"),
+    ),
+    knowledgeCheck: knowledgeCheckOf(context, sprint),
+  };
+}
+
 function enforce(decision: Decision) {
   if (decision.allowed) return decision.code;
   throw new ApiError("RuleViolation", { rule: decision.rule });
@@ -139,8 +180,17 @@ const invalid = (field: string, message: string) =>
 /** The standup comes with the chat (P6.2). */
 export function mockKanban(
   engine: SimEngine,
-): Omit<KanbanApi, "answerStandup" | "sprints"> {
+): Omit<KanbanApi, "answerStandup"> {
   return {
+    sprints: (enrollmentId) =>
+      engine.read("kanban.sprints", (context) => {
+        const { id } = ownEnrollment(context, enrollmentId);
+        return Object.values(context.tables.sprints)
+          .filter((sprint) => sprint.enrollmentId === id)
+          .toSorted((a, b) => a.sprintNo - b.sprintNo)
+          .map((sprint) => toSummary(context, sprint));
+      }),
+
     board: (enrollmentId) =>
       engine.read("kanban.board", (context): BoardView => {
         const enrollment = ownEnrollment(context, enrollmentId);
