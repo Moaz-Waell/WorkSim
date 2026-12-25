@@ -49,12 +49,21 @@ for (const [name, seedId, path] of [
   ["banner", "auth.unverified", "/dashboard"],
   ["banner-workspace", "auth.unverified", "/w/enr-1"],
 ] as const) {
-  test(name, async ({ page }) => {
+  test(name, async ({ clock, page }) => {
+    // The dashboard shows dates and the shift of today.
+    if (name === "banner") await clock.setFixedTime("2026-12-14T08:00:00Z");
     await openIn(page, seedId, path);
     if (name.startsWith("banner")) {
       await expect(
         page.getByRole("button", { name: "Resend link" }),
       ).toBeVisible();
+    }
+    if (name === "banner") {
+      const main = page.getByRole("main");
+      await expect(main).toContainText("required points done");
+      await expect(main).toContainText("Welcome to WorkSim");
+      await expect(main).toContainText("On shift until 17:00");
+      await expect(main).toContainText("Close a sprint to earn");
     }
     if (name === "bad-link" || name === "already-verified") {
       await expect(page).toHaveURL("/verify-email/confirm");
