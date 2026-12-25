@@ -1,13 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { flushSync } from "react-dom";
 
 import { SHEET } from "@/design/illustrations/sprint-machine";
 import { onDemand } from "@/lib/on-demand";
 
 import { canPin, WIDE } from "./capabilities";
-import { followList, headerHeight, steps, type Place } from "./scroll-anchor";
-import { useFits, useMotionAllowed } from "./use-landing-motion";
+import { whenOutside, whenRestored } from "./first-switch";
+import {
+  followList,
+  headerHeight,
+  lookAtList,
+  steps,
+  type Place,
+} from "./scroll-anchor";
+import {
+  useFits,
+  useHydrating,
+  useMotionAllowed,
+  usePageLoaded,
+} from "./use-landing-motion";
 
 const StoryTimeline = onDemand(async () => ({
   default: (await import("./story-timeline")).StoryTimeline,
@@ -38,6 +58,9 @@ function tallestStep(story: Element): number {
   );
 }
 
+/** How far the page was scrolled when the reader last left it with the story as a list. */
+let leftList: number | undefined;
+
 interface StoryMotionProps {
   /** The heading that names the story when the focus has to move to it. */
   labelledBy: string;
@@ -62,7 +85,7 @@ export function StoryMotion({ labelledBy, children }: StoryMotionProps) {
       }),
     [motion],
   );
-  const pinned = useFits(fits);
+  const canBePinned = useFits(fits);
 
   const place = useRef<Place>({ at: "before" });
   useEffect(
@@ -72,6 +95,51 @@ export function StoryMotion({ labelledBy, children }: StoryMotionProps) {
       }),
     [],
   );
+
+  // The first change of form after a full page load does not happen in front of a reader who
+  // is in the story (FU-040). A change of the window or of the motion setting ends the wait.
+  // When a link or Back has opened the page, it had loaded before and nothing waits, except
+  // for the scroll position of a list.
+  const loaded = usePageLoaded();
+  const hydrating = useHydrating();
+  const [restore] = useState(hydrating ? undefined : leftList);
+  const [waits, setWaits] = useState(hydrating || restore !== undefined);
+  if (waits && loaded && !motion) setWaits(false);
+  /** The size of a window in which the story could not be pinned after the page had loaded. */
+  const tooSmall = useRef<string>(undefined);
+  useEffect(() => {
+    if (!waits || !loaded) return;
+    const size = `${window.innerWidth}x${window.innerHeight}`;
+    if (!canBePinned) {
+      tooSmall.current = size;
+      return;
+    }
+    // At once: the reader must not scroll between the last look and the change.
+    const pin = () => flushSync(() => setWaits(false));
+    if (tooSmall.current !== undefined && tooSmall.current !== size) {
+      // The window has changed. The place is the one from before: the text has moved by now.
+      queueMicrotask(pin);
+      return;
+    }
+    const root = story.current!;
+    const lookAndPin = () => {
+      place.current = lookAtList(root);
+      pin();
+    };
+    return restore === undefined
+      ? whenOutside(root, StoryTimeline.preload, lookAndPin)
+      : whenRestored(restore, lookAndPin);
+  }, [waits, loaded, canBePinned, restore]);
+  // A layout effect: at its cleanup the page still has its length and its place.
+  useLayoutEffect(() => {
+    const root = story.current!;
+    return () => {
+      const isList = root.dataset.pinned === undefined;
+      leftList = isList && window.scrollY > 0 ? window.scrollY : undefined;
+    };
+  }, []);
+  const pinned = canBePinned && !waits;
+
   return (
     <div
       ref={story}
