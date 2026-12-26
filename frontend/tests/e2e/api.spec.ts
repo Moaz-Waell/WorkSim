@@ -18,7 +18,7 @@ test("the seeded catalog comes through hook, query, port and mock", async ({
   page,
 }) => {
   await expect(page.getByText("Signed in as Nour Adel")).toBeVisible();
-  await expect(catalog(page).getByRole("listitem")).toHaveCount(1);
+  await expect(catalog(page).getByRole("listitem")).toHaveCount(6);
   await expectNoA11yViolations(page);
 });
 

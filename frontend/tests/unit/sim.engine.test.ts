@@ -324,12 +324,23 @@ describe("board through the port", () => {
 
 describe("catalog filters", () => {
   it.each([
-    [{}, 1],
+    [{}, 6],
     [{ search: "  COURIER " }, 1],
     [{ search: "bank" }, 0],
-    [{ track: "backend" }, 1],
-    [{ difficulties: ["beginner"] }, 0],
+    [{ track: "backend" }, 6],
+    [{ difficulties: ["beginner"] }, 2],
+    [{ difficulties: ["beginner", "advanced"] }, 3],
     [{ difficulties: [], domains: ["Logistics"] }, 1],
+    [{ domains: ["Logistics", "Fintech"] }, 2],
+    [
+      {
+        search: "claims",
+        track: "frontend",
+        difficulties: ["beginner"],
+        domains: ["Fintech", "Education"],
+      },
+      1,
+    ],
     [
       { track: "frontend", difficulties: ["intermediate"], domains: ["Bank"] },
       0,
@@ -458,7 +469,7 @@ describe("engine", () => {
     await engine.reset("default");
     expect(settings.read()).toEqual({ clockOffset: 60_000, faults: {} });
     expect((await api.auth.me()).fullName).toBe("Nour Adel");
-    expect(await api.enrollment.catalog({})).toHaveLength(1);
+    expect(await api.enrollment.catalog({})).toHaveLength(6);
   });
 
   it("names the operations that are not built yet", async () => {
